@@ -1,6 +1,6 @@
 # Enterprise Platform
 
-多租户运营管理平台。**Stage 0（仓库与骨架）、Stage 1（数据库与 Flyway）、Stage 2（公共基础设施）、Stage 3（认证授权）与 Stage 4（RBAC/组织/菜单/数据权限）已完成**：当前有可运行的后端认证与 RBAC 管理 API、前后端骨架、V1–V5 数据库迁移与统一的基础设施层；除认证授权和组织/RBAC/数据范围管理外不含业务模块逻辑，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）、Stage 1（数据库与 Flyway）、Stage 2（公共基础设施）、Stage 3（认证授权）、Stage 4（RBAC/组织/菜单/数据权限）与 Stage 5（前端骨架与权限接入）已完成**：当前有可运行的后端认证与 RBAC 管理 API、带登录/动态路由/按钮权限的 Vue 3 前端骨架、V1–V5 数据库迁移与统一的基础设施层；除认证授权和组织/RBAC/数据范围管理外不含业务模块逻辑，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
@@ -8,7 +8,8 @@
 - 公共基础设施（`common`）：`Result`/`PageResult`/`ErrorCode`/`BusinessException`/全局异常处理、`TenantContext` + `CurrentUserProvider`、MyBatis-Plus 租户拦截与自动填充、`@AuditLog` 异步审计、TraceId、Jackson 3 配置。
 - 认证授权（`module-iam`）：Spring Security 7 无状态过滤链、JWT Access 30min + Redis Refresh 7d 轮换、图形验证码、失败锁定、登出黑名单、登录日志、权限缓存、`/auth/*` 接口；当前用户由 `SecurityContext` 提供。
 - RBAC / 组织 / 菜单 / 数据权限（`module-iam`）：租户感知登录（可选 `tenantCode`）、部门物化 path 树、用户/角色/菜单/权限管理接口、`@DataScope`（ALL/DEPT/DEPT_AND_CHILDREN/SELF/CUSTOM）、动态菜单双过滤、角色分配与权限缓存失效；权限矩阵见 [docs/permission-matrix.md](./docs/permission-matrix.md)。
-- 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios。
+- 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios；Stage 5 起含动态路由/权限指令/布局/暗黑主题/轻量 i18n 与 Vitest 单测。
+- 前端权限接入（Stage 5）：Pinia auth store（Access 仅内存、Refresh 仅 sessionStorage）、axios 请求层（Result 解包、401 单飞 Refresh + 重试一次）、`/auth/me` 菜单树→动态路由、`v-auth`/`<Auth>`、多标签 keep-alive 布局、暗黑模式与主题色、i18n 骨架；见 [docs/stage5-acceptance.md](./docs/stage5-acceptance.md)。
 - 基础设施：MySQL 8.4 LTS、Redis 7、MinIO 兼容对象存储（Silo）。
 - 工具链：Spotless、ESLint、Prettier、Husky、commitlint、GitHub Actions。
 - 后续接入：TanStack Query、VueUse、ECharts、MapStruct、Lombok 等 AGENTS.md 中的技术栈留到对应阶段，不替换它们。
@@ -31,14 +32,18 @@
 │       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2/3/4 自测入口 + dataScope demo
 │       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子、V5 RBAC/数据范围
 ├── frontend/
-│   ├── src/api/                  # axios 健康检查客户端
-│   ├── src/stores/               # Pinia health store
-│   ├── src/router/               # Vue Router 4
-│   ├── src/views/HomeView.vue    # 占位页：调用 /api/actuator/health
-│   └── src/{components,layouts,directives,hooks,utils,types}/  # 预留目录
+│   ├── src/api/                  # http 请求层（Result 解包/401 单飞刷新）、/auth/*、health
+│   ├── src/stores/               # auth/tabs/app/health（Pinia；Access 只在内存）
+│   ├── src/router/               # 守卫、/auth/me 菜单树→动态路由、懒加载视图映射
+│   ├── src/layouts/              # DefaultLayout + 侧边栏/顶栏/多标签/子菜单
+│   ├── src/views/                # login、dashboard、placeholder、error（403/404/500）
+│   ├── src/{components,directives,i18n,utils,types,test}/
+│   └── src/**/__tests__/         # Vitest：6 文件 40 条
+├── docs/stage5-acceptance.md      # Stage 5 验收报告；证据 docs/evidence/stage5/
+├── docs/evidence/stage5/          # E2E 原始结果 JSON + 截图
 ├── .github/workflows/
 │   ├── backend.yml               # 后端 lint + test
-│   └── frontend.yml              # 前端 lint + build
+│   └── frontend.yml              # 前端 lint + format + test + build
 ├── .husky/                       # pre-commit / commit-msg hooks
 ├── docs/permission-matrix.md      # 角色 × 权限点 × 数据范围矩阵
 └── docs/STATE.md
@@ -171,9 +176,11 @@ pnpm install
 pnpm dev
 ```
 
-打开 <http://localhost:5173>。占位页通过 Vite 的 `/api` 代理请求
-`http://localhost:8080/actuator/health`，页面显示后端健康状态为 `UP`，并可点击「重新检查」。
+打开 <http://localhost:5173> 进入登录页（租户默认 `default`，本地超管 `admin` / `Admin@123456`）。
+登录成功后进入工作台，侧边栏菜单、动态路由和按钮权限全部来自 `GET /auth/me`（先调 `/auth/captcha`，
+登录请求为 `POST /auth/login`，可带可选 `tenantCode`）。工作台卡片会通过 `/api` 代理显示后端健康状态为 `UP`。
 代理目标可用 `frontend/.env.local` 的 `VITE_API_PROXY_TARGET` 覆盖（默认 `http://localhost:8080`）。
+Access Token 只在 Pinia 内存；Refresh Token 只在 sessionStorage；F5 会自动 refresh、重新拉 `/auth/me` 并重建动态路由。
 
 ## 验证命令
 
@@ -181,16 +188,17 @@ pnpm dev
 # 后端格式化门禁 + 测试（52 个测试；H2 test profile，Flyway 在测试中关闭，不依赖外部 Redis）
 mvn -B -ntp -f backend/pom.xml spotless:check test
 
-# 前端 lint、格式检查、类型检查 + 构建
-pnpm lint
-pnpm format:check
-pnpm build
+# 前端单测、lint、格式检查、类型检查 + 构建
+pnpm --filter @enterprise-platform/frontend test
+pnpm --filter @enterprise-platform/frontend lint
+pnpm --filter @enterprise-platform/frontend format:check
+pnpm --filter @enterprise-platform/frontend build
 ```
 
 CI 由两个独立 workflow 组成：
 
 - [.github/workflows/backend.yml](./.github/workflows/backend.yml)：`mvn spotless:check` + `mvn test`
-- [.github/workflows/frontend.yml](./.github/workflows/frontend.yml)：ESLint + Prettier 检查 + `pnpm build`
+- [.github/workflows/frontend.yml](./.github/workflows/frontend.yml)：ESLint + Prettier 检查 + `pnpm test`（Vitest）+ `pnpm build`
 
 ## 自测入口（dev/test）
 
@@ -222,6 +230,13 @@ CI 由两个独立 workflow 组成：
 - Stage 4：V5（`sys_role_dept`、crm_customer.dept_id、data_scope 2/3 校正）、tenantCode 多租户登录、部门物化 path、
   用户/角色/菜单/权限管理、`@DataScope` 五种范围（AOP + QueryWrapper）、动态菜单双过滤、角色分配缓存失效、
   数据范围 demo、权限矩阵文档、52 个测试（10 个 Stage3 集成 + 11 个 Stage4 集成 + 9 个数据范围单元 + 22 个既有）。
+- Stage 5：前端骨架与权限接入——axios 请求层（Result 解包、401 单飞 refresh + 重试一次、刷新失败跳登录）、
+  Pinia auth store（Access 仅内存 / Refresh 仅 sessionStorage）、`/auth/me` 菜单树→动态路由与 meta.perms 守卫、
+  `v-auth`/`<Auth>`、多级折叠侧栏/顶栏/面包屑/多标签 keep-alive 布局、登录页（tenantCode 可选可折叠）、工作台占位、
+  403/404/500、暗黑模式/主题色、zh-CN/en i18n 骨架；Vitest 40 条、真实 MySQL+Redis 无头浏览器验收 23/23 PASS，
+  验收报告 [docs/stage5-acceptance.md](./docs/stage5-acceptance.md)。
+- 当前边界：管理列表仍只有 `@PreAuthorize` + tenant 校验，`@DataScope` 只接 crm_customer demo；Stage 6 的真实管理页面尚未实现，
+  未命中的菜单 componentPath 仍落到 `RoutePlaceholder`；字典/参数/审计/登录日志的后端查询接口尚未提供。
 - `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口；Stage 3 起必须认证，未认证为 401，带有效 JWT
   仍返回初始的 `{"status":"ok"}` 形状。
-- 当前只实现认证授权与组织/RBAC/数据范围管理，不含其余业务模块逻辑；不引入 Spring Cloud。
+- 当前后端只实现认证授权与组织/RBAC/数据范围管理，前端为 Stage 5 可登录/动态路由/权限骨架（真实管理页留 Stage 6），不含其余业务模块逻辑；不引入 Spring Cloud。

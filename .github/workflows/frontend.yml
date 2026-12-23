@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   frontend:
-    name: Frontend lint and build
+    name: Frontend lint, test and build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -35,6 +35,9 @@ jobs:
 
       - name: Check formatting
         run: pnpm --filter @enterprise-platform/frontend format:check
+
+      - name: Test frontend
+        run: pnpm --filter @enterprise-platform/frontend test
 
       - name: Build frontend
         run: pnpm --filter @enterprise-platform/frontend build
