@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-23（Asia/Shanghai）
-> 当前阶段：Stage 0 · 仓库与骨架 ✅（阶段 0-B 已完成并通过本地验证）
+> 当前阶段：Stage 0 · 仓库与骨架 ✅（阶段 0-B 已完成，并完成本机 MySQL / Redis 收尾）
 
 ## 14 阶段进度表
 
@@ -67,11 +67,27 @@
   无头 Chrome 实际渲染页面后出现「后端健康状态：UP」。
 - Compose：YAML 解析通过，并通过 compose-spec JSON Schema 静态校验。
 
+### 本机 MySQL / Redis 收尾
+
+- 本机 Homebrew MySQL 26.7.0 已用 root 连接成功；创建 `enterprise_platform`
+  （`utf8mb4` / `utf8mb4_0900_ai_ci`）、`'app'@'localhost'` 并授予该库全部权限。
+- 非交互检查：`MYSQL_PWD=app123456 mysql -uapp -papp123456 enterprise_platform -e "SELECT 1"`
+  返回 1，退出码 0；通过 `127.0.0.1` TCP 连接也验证成功。
+- Docker Desktop 可用；Compose 的 `redis` 与 `minio` 为 healthy。通过
+  `docker compose exec redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping'`
+  返回 `PONG`。
+- `.env` 已写入本机开发连接变量（`DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`、
+  `REDIS_HOST`、`REDIS_PORT`）；`application-dev.yml` 的 JDBC URL/账号、Redis 配置引用这些变量。
+  收尾只改配置与文档，没有改 Java/业务代码。
+
 ## 已知限制 / 待确认
 
-- **本机没有 `docker` 命令**：`docker-compose.yml` 已落盘并静态校验，但未执行
-  `docker compose up -d` / `docker ps`，三容器 healthy 需在有 Docker 的环境验证：
-  `cp .env.example .env && docker compose up -d && docker compose ps`。
+- 本次验收按修订口径使用**本机 Homebrew MySQL**（26.7.0）与**已启动的 Compose Redis**；
+  因本机 MySQL 占用 3306，Compose 的 `mysql` 容器未启动（Created），
+  `docker ps` 不会同时出现三个 healthy 容器。若要使用 Compose MySQL，需先停掉本机 MySQL，
+  并让 `DB_*` 与 `MYSQL_*` 一致。
+- Stage 0 尚未引入 JDBC 驱动/Redis 客户端依赖；`application-dev.yml` 的变量引用已就位，
+  实际数据访问留待后续阶段。
 - MinIO 官方镜像不可用，compose 使用 MinIO 兼容的 Silo 分支。
 - 上一轮与新版 AGENTS 技术栈不符的旧草稿仍在 `git stash`（`stash@{0}`），未纳入本阶段。
 - 生产 profile 默认关闭 springdoc；staging/prod 需按需用环境变量开启。

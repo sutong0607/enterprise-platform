@@ -65,13 +65,46 @@ docker compose ps
 - 端口、账号、库名和桶名见 [.env.example](./.env.example) 及 [docker-compose.yml](./docker-compose.yml)。请在本地 `.env` 中修改默认开发口令。
 - 停止：`docker compose down`；清空数据卷：`docker compose down -v`（会删除 MySQL、Redis、MinIO 的本地数据）。
 
-> **Docker 未就绪时**：`docker-compose.yml` 已完整落盘，但必须先安装并启动 Docker，再执行上面的 `docker compose up -d`。当前交付环境没有 `docker` 命令，因此三容器 healthy 尚未实机验证。
+> **若本机没有 Docker 命令**：先安装并启动 Docker Desktop，再执行上面的 `docker compose up -d`。
 
 **关于 MinIO 镜像**：MinIO 官方社区镜像已停止公开发布并从 Docker Hub 下架。这里使用社区维护、保持 S3 API 与数据格式兼容的 Silo（`pgsty/silo`，固定 RELEASE 标签）；服务名和环境变量仍为 `minio` / `MINIO_*`。
+
+### 本地 MySQL / Redis 配置（Stage 0 收尾）
+
+`application-dev.yml` 的 JDBC URL 和账号读取 `.env` 变量：
+`DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`；Redis 配置读取
+`REDIS_HOST`、`REDIS_PORT`、`REDIS_PASSWORD`。Spring Boot 不会自动加载 `.env`，启动前需导出：
+
+```bash
+set -a
+source .env
+set +a
+```
+
+本地 MySQL 的 `enterprise_platform` 库与 `app` 用户已经初始化，非交互检查：
+
+```bash
+MYSQL_PWD=app123456 mysql -uapp enterprise_platform -e "SELECT 1"
+```
+
+Redis 使用已启动的 Compose 容器，可在容器内执行 `redis-cli`：
+
+```bash
+docker compose exec redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping'
+```
+
+说明：`MYSQL_*` 是 Compose 中 `mysql` 服务的初始化变量；Spring Boot 的本地连接使用 `DB_*`。
+如改用 Compose 的 MySQL，需要停掉占用 3306 的本机 MySQL，并让 `DB_*` 与 `MYSQL_*` 保持一致。
+Stage 0 尚未引入 JDBC 驱动/Redis 客户端依赖，数据源与 Redis 配置先就位，供后续阶段直接接入。
 
 ### 2. 启动后端
 
 ```bash
+# 将 .env 中的 DB_* / REDIS_* 导出到当前 shell
+set -a
+source .env
+set +a
+
 # 一次性构建并安装全部模块（让 admin-api 能解析 common）
 mvn -f backend/pom.xml clean install -DskipTests
 
