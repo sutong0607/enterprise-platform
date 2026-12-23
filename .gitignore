@@ -1,0 +1,39 @@
+# 环境变量（只提交示例）
+.env
+.env.*
+!.env.example
+
+# 操作系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+backend/**/target/
+
+# Node / pnpm
+node_modules/
+.pnpm-store/
+frontend/dist/
+frontend/dist-ssr/
+frontend/coverage/
+*.tsbuildinfo
+frontend/node_modules/.tmp/
+dist/
+
+# 测试与日志
+*.log
+logs/
+coverage/
+playwright-report/
+test-results/
+
+# Husky 生成物（构建钩子本身仍提交）
+.husky/_
