@@ -1,15 +1,16 @@
 # Enterprise Platform
 
-多租户运营管理平台。**Stage 0（仓库与骨架）、Stage 1（数据库与 Flyway）与 Stage 2（公共基础设施）已完成**：当前有可运行的基础设施、前后端骨架、V1–V4 数据库迁移与统一的基础设施层，不包含业务逻辑，也不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）、Stage 1（数据库与 Flyway）、Stage 2（公共基础设施）与 Stage 3（认证授权）已完成**：当前有可运行的后端认证 API、前后端骨架、V1–V4 数据库迁移与统一的基础设施层；除认证授权外不含业务模块逻辑，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
 - 后端：JDK 21、Spring Boot 4.0.11、Maven 多模块（`common` + 10 个 `module-*` + `admin-api`）；数据库层已接入 MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j。
-- 公共基础设施（`common`）：`Result`/`PageResult`/`ErrorCode`/`BusinessException`/全局异常处理、`TenantContext` + 当前用户占位、MyBatis-Plus 租户拦截与自动填充、`@AuditLog` 异步审计、TraceId、Jackson 3 配置。
+- 公共基础设施（`common`）：`Result`/`PageResult`/`ErrorCode`/`BusinessException`/全局异常处理、`TenantContext` + `CurrentUserProvider`、MyBatis-Plus 租户拦截与自动填充、`@AuditLog` 异步审计、TraceId、Jackson 3 配置。
+- 认证授权（`module-iam`）：Spring Security 7 无状态过滤链、JWT Access 30min + Redis Refresh 7d 轮换、图形验证码、失败锁定、登出黑名单、登录日志、权限缓存、`/auth/*` 接口；当前用户由 `SecurityContext` 提供。
 - 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios。
 - 基础设施：MySQL 8.4 LTS、Redis 7、MinIO 兼容对象存储（Silo）。
 - 工具链：Spotless、ESLint、Prettier、Husky、commitlint、GitHub Actions。
-- 后续接入：Spring Security 7、TanStack Query、VueUse、ECharts 等 AGENTS.md 中的技术栈留到对应阶段，不替换它们。
+- 后续接入：TanStack Query、VueUse、ECharts、MapStruct、Lombok 等 AGENTS.md 中的技术栈留到对应阶段，不替换它们。
 
 ## 目录结构
 
@@ -22,10 +23,11 @@
 ├── backend/
 │   ├── pom.xml                   # Maven 父 POM（Java 21、Boot 4.0.11、Spotless）
 │   ├── common/                   # Result/异常/TenantContext/审计/Trace/Jackson/MyBatis-Plus 处理器
-│   ├── module-iam/ ... module-crm/  # 10 个业务模块占位，各有一个 pom.xml
-│   └── admin-api/                # 唯一可启动应用：Actuator + springdoc + 占位 Controller
-│       ├── src/main/java/.../config/  # MyBatis-Plus(租户→分页→乐观锁)、springdoc 分组、审计配置
-│       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2 自测入口
+│   ├── module-iam/               # Stage 3 认证授权已实现（SecurityConfig、JWT、验证码、登录、权限缓存）
+│   ├── module-tenant/ ... module-crm/  # Stage 4+ 业务模块边界占位，各有一个 pom.xml
+│   └── admin-api/                # 唯一可启动应用：Actuator + springdoc + 自测入口
+│       ├── src/main/java/.../config/  # MyBatis-Plus(租户→分页→乐观锁)、MapperScan、springdoc 分组、审计配置
+│       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2/3 自测入口
 │       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子
 ├── frontend/
 │   ├── src/api/                  # axios 健康检查客户端
@@ -99,12 +101,15 @@ docker compose exec redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping'
 
 说明：`MYSQL_*` 是 Compose 中 `mysql` 服务的初始化变量；Spring Boot 的本地连接使用 `DB_*`。
 如改用 Compose 的 MySQL，需要停掉占用 3306 的本机 MySQL，并让 `DB_*` 与 `MYSQL_*` 保持一致。
-Stage 1 已接入 JDBC、MyBatis-Plus 与 Flyway；Redis 客户端依赖仍留待后续阶段，`spring.data.redis` 配置已预留。
+Stage 1 已接入 JDBC、MyBatis-Plus 与 Flyway；Stage 3 已接入 Spring Data Redis（Lettuce）与 Spring Security 7。
+Redis 连接配置在 `application-dev.yml` 的 `spring.data.redis.*`，读取 `REDIS_HOST`、`REDIS_PORT`、`REDIS_PASSWORD`。
+JWT 签名密钥由 `JWT_SECRET` 提供（至少 32 字节；`.env.example` 有占位，可用 `openssl rand -hex 32` 生成）；
+TTL、失败锁定次数、权限缓存时长在 `application.yml` 的 `platform.security.*`。**`.env` 不提交。**
 
 ### 2. 启动后端
 
 ```bash
-# 将 .env 中的 DB_* / REDIS_* 导出到当前 shell
+# 将 .env 中的 DB_* / REDIS_* / JWT_SECRET 导出到当前 shell
 set -a
 source .env
 set +a
@@ -112,6 +117,7 @@ set +a
 # 一次性构建并安装全部模块（让 admin-api 能解析 common）
 mvn -f backend/pom.xml clean install -DskipTests
 
+# 改过 common 后必须先 install（否则 spring-boot:run 会加载 ~/.m2 的旧 common）
 # 启动 admin-api；默认 dev profile，监听 http://localhost:8080
 mvn -f backend/pom.xml -pl admin-api spring-boot:run
 ```
@@ -121,11 +127,21 @@ mvn -f backend/pom.xml -pl admin-api spring-boot:run
 | 地址 | 说明 |
 | --- | --- |
 | `http://localhost:8080/actuator/health` | 返回 `{"status":"UP"}` |
-| `http://localhost:8080/placeholder` | 占位 Controller，HTTP 200 |
-| `http://localhost:8080/swagger-ui.html` | Swagger UI |
+| `http://localhost:8080/auth/captcha` | 获取 `{uuid, imageBase64}` 验证码 |
+| `http://localhost:8080/auth/login` | 用户名 + 密码 + 验证码登录，返回 Access/Refresh 双令牌、用户与权限码 |
+| `http://localhost:8080/auth/refresh` | 用 Refresh Token 轮换新双令牌 |
+| `http://localhost:8080/auth/me` | Bearer Access Token；返回用户、角色、权限码与菜单树 |
+| `http://localhost:8080/placeholder` | 示例 Controller；现在需要 Bearer 认证，未认证 401 |
+| `http://localhost:8080/swagger-ui.html` | Swagger UI（Platform 组包含 `/auth/**`）；有 bearerAuth Authorize 按钮 |
 | `http://localhost:8080/v3/api-docs` | OpenAPI JSON |
 
 默认 profile 为 `dev`。生产用 `SPRING_PROFILES_ACTIVE=prod` 启动；生产默认关闭 springdoc，健康检查不显示细节。端口可用 `SERVER_PORT` 覆盖。
+
+登录流程：`GET /auth/captcha` 取 `uuid` 和图片中的 4 位码 → `POST /auth/login` 传
+`{"username":"admin","password":"Admin@123456","uuid":"...","code":"..."}` → 后续请求带
+`Authorization: Bearer <accessToken>`。Access Token 30min，Refresh Token 7d 且每次使用即轮换；
+接口字段与错误契约详见 [HANDOFF.md](./HANDOFF.md) 的“Stage 3 交付记录”。`/auth/logout` 需要 Bearer，
+`POST /auth/refresh` 与 `/auth/captcha`、`/auth/login` 放行；其余接口默认需要认证。
 
 首次启动（或空库启动）时，Flyway 自动执行 `src/main/resources/db/migration/` 下的
 `V1__init_platform.sql`、`V2__init_workflow.sql`、`V3__init_crm.sql`、`V4__init_seed.sql`，
@@ -152,9 +168,8 @@ pnpm dev
 ## 验证命令
 
 ```bash
-# 后端格式化门禁 + 测试（22 个测试；使用 H2 test profile，Flyway 在测试中关闭）
-mvn -f backend/pom.xml spotless:check
-mvn -f backend/pom.xml test
+# 后端格式化门禁 + 测试（32 个测试；H2 test profile，Flyway 在测试中关闭，不依赖外部 Redis）
+mvn -B -ntp -f backend/pom.xml spotless:check test
 
 # 前端 lint、格式检查、类型检查 + 构建
 pnpm lint
@@ -167,21 +182,30 @@ CI 由两个独立 workflow 组成：
 - [.github/workflows/backend.yml](./.github/workflows/backend.yml)：`mvn spotless:check` + `mvn test`
 - [.github/workflows/frontend.yml](./.github/workflows/frontend.yml)：ESLint + Prettier 检查 + `pnpm build`
 
-## Stage 2 自测入口（dev/test）
+## 自测入口（dev/test）
 
 - 开关：`platform.test.enabled`（`application-dev.yml` 读取 `TEST_ENDPOINTS_ENABLED`，默认 true；设为 false 即关闭）。
   相关 `TestController`、`TestContextFilter` 只在开关为 true 时注册，生产 profile 默认不加载。
-- 租户/用户模拟头：`X-Test-Tenant-Id`、`X-Test-User-Id`；不传时使用占位 `CurrentUserProvider`（`admin`，用户 1 / 租户 1）。
+- 租户/用户模拟头：`X-Test-Tenant-Id`、`X-Test-User-Id`；Stage 3 已删除占位 admin Provider，
+  **两个头同时提供**才得到完整的测试上下文（只给一个时缺失一侧为 0）；没有头也没有 JWT 时没有 TenantContext。
+  `/test/**` 仅在开关开启时放行，否则走默认认证。
 - `GET /test/errors/{business|unknown|unauthorized|forbidden}`、`POST /test/validation`、`GET /test/trace`、
-  `GET /test/serialization`、`POST|GET|PUT|DELETE /test/crud/configs`（基于真实 `sys_config`，验证 tenant_id、
-  created_by、乐观锁、逻辑删除与跨租户隔离；写接口带 `@AuditLog`）。
-- 测试 profile 的 H2 schema 只创建 `sys_config` 与 `sys_audit_log`，不执行 MySQL 专用 Flyway 脚本。
+  `GET /test/serialization`、`GET /test/security/forbidden`（方法级 `@PreAuthorize` 403 用例）、
+  `POST|GET|PUT|DELETE /test/crud/configs`（基于真实 `sys_config`，验证 tenant_id、created_by、乐观锁、
+  逻辑删除与跨租户隔离；写接口带 `@AuditLog`）。
+- 测试 profile 的 H2 `test-schema.sql` 创建 `sys_config`、`sys_audit_log` 与 IAM 认证的 8 张表/种子
+  （admin BCrypt、SUPER_ADMIN、4 个测试权限、菜单树）；不执行 MySQL 专用 Flyway 脚本。
+  AuthStore 在 test profile 使用内存替身（同一 Redis key 规范和 TTL 语义），staging/dev 才用真实 Redis。
 
 ## 当前阶段范围
 
 - Stage 0：模块目录/POM、启动类、配置、健康检查、springdoc、占位 Controller、前端占位页、基础设施和 CI。
 - Stage 1：V1–V4 迁移（28 张表：平台/工作流/CRM）与种子数据；MyBatis-Plus 3.5.17、Flyway 11.14.1。
 - Stage 2：统一 Result/异常与校验、多租户上下文/拦截、自动填充、逻辑删除/乐观锁/分页、异步审计与脱敏、
-  TraceId、Jackson（Long→String、时间格式）、springdoc 分组 + Bearer、自测入口与 22 个测试。
-- `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口，仍保留初始的 `{"status":"ok"}` 形状。
-- 不写业务逻辑；不引入 Spring Cloud。
+  TraceId、Jackson（Long→String、时间格式）、springdoc 分组 + Bearer、自测入口与 22 个测试（Stage 2 时点）。
+- Stage 3：Spring Security 7 无状态链、UserPrincipal/JwtAuthenticationFilter、Access JWT 30min 与
+  Refresh 7d 轮换、验证码、失败锁定、登出黑名单、登录日志、权限缓存、`/auth/*` 与 10 个认证集成测试
+  （共 32 tests）；真实 MySQL + Redis 的 F 1–9 验收 PASS。JWT 选用 JJWT 0.13.0。
+- `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口；Stage 3 起必须认证，未认证为 401，带有效 JWT
+  仍返回初始的 `{"status":"ok"}` 形状。
+- 除认证授权外不写其他业务逻辑；不引入 Spring Cloud。

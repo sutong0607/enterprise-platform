@@ -1,6 +1,5 @@
 /**
- * IAM module boundary.
- *
- * <p>Stage 0 only reserves the directory and package; no business code is implemented yet.
+ * IAM module: Spring Security 7 authentication, JWT access tokens, refresh rotation, captcha and
+ * login audit.
  */
 package com.enterprise.platform.iam;

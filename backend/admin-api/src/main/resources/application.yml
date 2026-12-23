@@ -40,11 +40,26 @@ springdoc:
     tags-sorter: alpha
   show-actuator: false
 
+platform:
+  security:
+    jwt:
+      # At least 32 bytes; injected from the local .env, never committed there.
+      secret: ${JWT_SECRET}
+      access-token-seconds: 1800
+      refresh-token-seconds: 604800
+    captcha-ttl-seconds: 120
+    login-max-failures: 5
+    login-failure-window-seconds: 900
+    login-lock-seconds: 900
+    permission-cache-seconds: 300
+
 logging:
   pattern:
     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-}] [%thread] %logger{36} - %msg%n"
 
 mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
   global-config:
     banner: false
     db-config:
