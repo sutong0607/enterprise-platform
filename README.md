@@ -1,12 +1,13 @@
 # Enterprise Platform
 
-多租户运营管理平台。**Stage 0（仓库与骨架）、Stage 1（数据库与 Flyway）、Stage 2（公共基础设施）与 Stage 3（认证授权）已完成**：当前有可运行的后端认证 API、前后端骨架、V1–V4 数据库迁移与统一的基础设施层；除认证授权外不含业务模块逻辑，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）、Stage 1（数据库与 Flyway）、Stage 2（公共基础设施）、Stage 3（认证授权）与 Stage 4（RBAC/组织/菜单/数据权限）已完成**：当前有可运行的后端认证与 RBAC 管理 API、前后端骨架、V1–V5 数据库迁移与统一的基础设施层；除认证授权和组织/RBAC/数据范围管理外不含业务模块逻辑，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
 - 后端：JDK 21、Spring Boot 4.0.11、Maven 多模块（`common` + 10 个 `module-*` + `admin-api`）；数据库层已接入 MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j。
 - 公共基础设施（`common`）：`Result`/`PageResult`/`ErrorCode`/`BusinessException`/全局异常处理、`TenantContext` + `CurrentUserProvider`、MyBatis-Plus 租户拦截与自动填充、`@AuditLog` 异步审计、TraceId、Jackson 3 配置。
 - 认证授权（`module-iam`）：Spring Security 7 无状态过滤链、JWT Access 30min + Redis Refresh 7d 轮换、图形验证码、失败锁定、登出黑名单、登录日志、权限缓存、`/auth/*` 接口；当前用户由 `SecurityContext` 提供。
+- RBAC / 组织 / 菜单 / 数据权限（`module-iam`）：租户感知登录（可选 `tenantCode`）、部门物化 path 树、用户/角色/菜单/权限管理接口、`@DataScope`（ALL/DEPT/DEPT_AND_CHILDREN/SELF/CUSTOM）、动态菜单双过滤、角色分配与权限缓存失效；权限矩阵见 [docs/permission-matrix.md](./docs/permission-matrix.md)。
 - 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios。
 - 基础设施：MySQL 8.4 LTS、Redis 7、MinIO 兼容对象存储（Silo）。
 - 工具链：Spotless、ESLint、Prettier、Husky、commitlint、GitHub Actions。
@@ -23,12 +24,12 @@
 ├── backend/
 │   ├── pom.xml                   # Maven 父 POM（Java 21、Boot 4.0.11、Spotless）
 │   ├── common/                   # Result/异常/TenantContext/审计/Trace/Jackson/MyBatis-Plus 处理器
-│   ├── module-iam/               # Stage 3 认证授权已实现（SecurityConfig、JWT、验证码、登录、权限缓存）
-│   ├── module-tenant/ ... module-crm/  # Stage 4+ 业务模块边界占位，各有一个 pom.xml
+│   ├── module-iam/               # 认证授权 + RBAC/组织/菜单/数据范围（rbac.*、datascope.*）
+│   ├── module-tenant/ ... module-crm/  # Stage 4+ 业务模块边界占位（本轮未改）
 │   └── admin-api/                # 唯一可启动应用：Actuator + springdoc + 自测入口
 │       ├── src/main/java/.../config/  # MyBatis-Plus(租户→分页→乐观锁)、MapperScan、springdoc 分组、审计配置
-│       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2/3 自测入口
-│       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子
+│       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2/3/4 自测入口 + dataScope demo
+│       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子、V5 RBAC/数据范围
 ├── frontend/
 │   ├── src/api/                  # axios 健康检查客户端
 │   ├── src/stores/               # Pinia health store
@@ -39,6 +40,7 @@
 │   ├── backend.yml               # 后端 lint + test
 │   └── frontend.yml              # 前端 lint + build
 ├── .husky/                       # pre-commit / commit-msg hooks
+├── docs/permission-matrix.md      # 角色 × 权限点 × 数据范围矩阵
 └── docs/STATE.md
 ```
 
@@ -131,8 +133,10 @@ mvn -f backend/pom.xml -pl admin-api spring-boot:run
 | `http://localhost:8080/auth/login` | 用户名 + 密码 + 验证码登录，返回 Access/Refresh 双令牌、用户与权限码 |
 | `http://localhost:8080/auth/refresh` | 用 Refresh Token 轮换新双令牌 |
 | `http://localhost:8080/auth/me` | Bearer Access Token；返回用户、角色、权限码与菜单树 |
+| `http://localhost:8080/system/depts`、`/system/users`、`/system/roles`、`/system/menus`、`/system/permissions` | RBAC/组织/菜单/权限管理 API（需 Bearer + 对应 `@PreAuthorize` 权限码；契约见 HANDOFF 与权限矩阵） |
+| `http://localhost:8080/test/data-scope/customers` | 仅 `platform.test.enabled=true` 的 crm_customer `@DataScope` demo（需登录，非正式业务接口） |
 | `http://localhost:8080/placeholder` | 示例 Controller；现在需要 Bearer 认证，未认证 401 |
-| `http://localhost:8080/swagger-ui.html` | Swagger UI（Platform 组包含 `/auth/**`）；有 bearerAuth Authorize 按钮 |
+| `http://localhost:8080/swagger-ui.html` | Swagger UI（Platform 组包含 `/auth/**`、`/system/**`、`/test/**`）；有 bearerAuth Authorize 按钮 |
 | `http://localhost:8080/v3/api-docs` | OpenAPI JSON |
 
 默认 profile 为 `dev`。生产用 `SPRING_PROFILES_ACTIVE=prod` 启动；生产默认关闭 springdoc，健康检查不显示细节。端口可用 `SERVER_PORT` 覆盖。
@@ -140,12 +144,18 @@ mvn -f backend/pom.xml -pl admin-api spring-boot:run
 登录流程：`GET /auth/captcha` 取 `uuid` 和图片中的 4 位码 → `POST /auth/login` 传
 `{"username":"admin","password":"Admin@123456","uuid":"...","code":"..."}` → 后续请求带
 `Authorization: Bearer <accessToken>`。Access Token 30min，Refresh Token 7d 且每次使用即轮换；
-接口字段与错误契约详见 [HANDOFF.md](./HANDOFF.md) 的“Stage 3 交付记录”。`/auth/logout` 需要 Bearer，
-`POST /auth/refresh` 与 `/auth/captcha`、`/auth/login` 放行；其余接口默认需要认证。
+登录体可选 `tenantCode`（缺省使用 `default` 租户；不存在/停用/过期返回标准 400；同名跨租户按
+`(tenant_id, username)` 区分）。接口字段与错误契约详见 [HANDOFF.md](./HANDOFF.md) 的 Stage 3/4 交付记录。
+`/auth/logout` 需要 Bearer，`POST /auth/refresh` 与 `/auth/captcha`、`/auth/login` 放行；其余接口默认需要认证。
+
+管理 API 的权限点、角色模板与数据范围说明见 [docs/permission-matrix.md](./docs/permission-matrix.md)。
+`@DataScope` 当前只接入 crm_customer demo 的查询/按 id 修改（`list/get/update`）；`/system/users` 等管理列表尚未自动按
+dataScope 过滤，仅 `@PreAuthorize` + tenant 归属校验。
 
 首次启动（或空库启动）时，Flyway 自动执行 `src/main/resources/db/migration/` 下的
-`V1__init_platform.sql`、`V2__init_workflow.sql`、`V3__init_crm.sql`、`V4__init_seed.sql`，
-并写入默认租户、超管、角色、菜单/权限与字典。不要手工执行 DDL；检查迁移记录：
+`V1__init_platform.sql`、`V2__init_workflow.sql`、`V3__init_crm.sql`、`V4__init_seed.sql`、
+`V5__rbac_data_scope.sql`，并写入默认租户、超管、角色、菜单/权限与字典；V5 增加 `sys_role_dept`、
+`crm_customer.dept_id` 并校正 data_scope 2/3 标签。不要手工执行 DDL；检查迁移记录：
 
 ```bash
 MYSQL_PWD=app123456 mysql -uapp enterprise_platform -e \
@@ -168,7 +178,7 @@ pnpm dev
 ## 验证命令
 
 ```bash
-# 后端格式化门禁 + 测试（32 个测试；H2 test profile，Flyway 在测试中关闭，不依赖外部 Redis）
+# 后端格式化门禁 + 测试（52 个测试；H2 test profile，Flyway 在测试中关闭，不依赖外部 Redis）
 mvn -B -ntp -f backend/pom.xml spotless:check test
 
 # 前端 lint、格式检查、类型检查 + 构建
@@ -193,8 +203,11 @@ CI 由两个独立 workflow 组成：
   `GET /test/serialization`、`GET /test/security/forbidden`（方法级 `@PreAuthorize` 403 用例）、
   `POST|GET|PUT|DELETE /test/crud/configs`（基于真实 `sys_config`，验证 tenant_id、created_by、乐观锁、
   逻辑删除与跨租户隔离；写接口带 `@AuditLog`）。
-- 测试 profile 的 H2 `test-schema.sql` 创建 `sys_config`、`sys_audit_log` 与 IAM 认证的 8 张表/种子
-  （admin BCrypt、SUPER_ADMIN、4 个测试权限、菜单树）；不执行 MySQL 专用 Flyway 脚本。
+- `GET|POST /test/data-scope/customers`、`GET|PUT /test/data-scope/customers/{id}`：crm_customer 数据范围 demo（需登录；
+  用不同 `data_scope` 角色验证结果集差异；越权按 id 修改 → 404；`platform.test.enabled=true` 才注册）。
+- 测试 profile 的 H2 `test-schema.sql` 创建 `sys_config`、`sys_audit_log`、IAM 认证/组织表、`sys_tenant`、`sys_dept`、
+  `sys_role_dept`、`sys_role_menu`、`sys_role_permission`、`sys_user_role`、`crm_customer` 等及种子（admin BCrypt、SUPER_ADMIN、
+  20 个测试权限、5 个菜单节点）；不执行 MySQL 专用 Flyway 脚本。
   AuthStore 在 test profile 使用内存替身（同一 Redis key 规范和 TTL 语义），staging/dev 才用真实 Redis。
 
 ## 当前阶段范围
@@ -206,6 +219,9 @@ CI 由两个独立 workflow 组成：
 - Stage 3：Spring Security 7 无状态链、UserPrincipal/JwtAuthenticationFilter、Access JWT 30min 与
   Refresh 7d 轮换、验证码、失败锁定、登出黑名单、登录日志、权限缓存、`/auth/*` 与 10 个认证集成测试
   （共 32 tests）；真实 MySQL + Redis 的 F 1–9 验收 PASS。JWT 选用 JJWT 0.13.0。
+- Stage 4：V5（`sys_role_dept`、crm_customer.dept_id、data_scope 2/3 校正）、tenantCode 多租户登录、部门物化 path、
+  用户/角色/菜单/权限管理、`@DataScope` 五种范围（AOP + QueryWrapper）、动态菜单双过滤、角色分配缓存失效、
+  数据范围 demo、权限矩阵文档、52 个测试（10 个 Stage3 集成 + 11 个 Stage4 集成 + 9 个数据范围单元 + 22 个既有）。
 - `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口；Stage 3 起必须认证，未认证为 401，带有效 JWT
   仍返回初始的 `{"status":"ok"}` 形状。
-- 除认证授权外不写其他业务逻辑；不引入 Spring Cloud。
+- 当前只实现认证授权与组织/RBAC/数据范围管理，不含其余业务模块逻辑；不引入 Spring Cloud。

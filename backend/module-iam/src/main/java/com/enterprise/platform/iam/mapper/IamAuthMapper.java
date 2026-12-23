@@ -15,10 +15,17 @@ public interface IamAuthMapper {
 
   @InterceptorIgnore(tenantLine = "true")
   @Select(
+      "SELECT tenant_id FROM sys_tenant WHERE tenant_code = #{tenantCode} AND status = 1 "
+          + "AND deleted = 0 AND (expire_at IS NULL OR expire_at > CURRENT_TIMESTAMP) LIMIT 1")
+  Long findActiveTenantIdByCode(@Param("tenantCode") String tenantCode);
+
+  @InterceptorIgnore(tenantLine = "true")
+  @Select(
       "SELECT id, tenant_id, username, password, nickname, real_name, dept_id, mobile, email, "
-          + "avatar, status FROM sys_user WHERE username = #{username} AND deleted = 0 "
-          + "ORDER BY id LIMIT 1")
-  AuthUserRow findUserByUsername(@Param("username") String username);
+          + "avatar, status FROM sys_user WHERE tenant_id = #{tenantId} "
+          + "AND username = #{username} AND deleted = 0 LIMIT 1")
+  AuthUserRow findUserForLogin(
+      @Param("tenantId") long tenantId, @Param("username") String username);
 
   @InterceptorIgnore(tenantLine = "true")
   @Select(
@@ -56,8 +63,10 @@ public interface IamAuthMapper {
           + "FROM sys_menu m "
           + "JOIN sys_role_menu rm ON rm.menu_id = m.id AND rm.deleted = 0 "
           + "JOIN sys_user_role ur ON ur.role_id = rm.role_id AND ur.deleted = 0 "
+          + "JOIN sys_role r ON r.id = ur.role_id AND r.deleted = 0 AND r.status = 1 "
           + "WHERE ur.user_id = #{userId} AND m.tenant_id = #{tenantId} "
           + "AND rm.tenant_id = #{tenantId} AND ur.tenant_id = #{tenantId} "
+          + "AND r.tenant_id = #{tenantId} "
           + "AND m.deleted = 0 AND m.status = 1 ORDER BY m.sort_no, m.id")
   List<MenuRow> selectMenus(@Param("tenantId") long tenantId, @Param("userId") long userId);
 }

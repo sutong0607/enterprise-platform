@@ -1,5 +1,6 @@
 package com.enterprise.platform.iam.config;
 
+import com.enterprise.platform.iam.mapper.IamAuthMapper;
 import com.enterprise.platform.iam.security.JwtAuthenticationFilter;
 import com.enterprise.platform.iam.security.JwtService;
 import com.enterprise.platform.iam.security.RestAccessDeniedHandler;
@@ -34,6 +35,7 @@ public class SecurityConfig {
   private final JwtService jwtService;
   private final AuthStore authStore;
   private final PermissionService permissionService;
+  private final IamAuthMapper authMapper;
   private final RestAuthenticationEntryPoint authenticationEntryPoint;
   private final RestAccessDeniedHandler accessDeniedHandler;
   private final boolean testEnabled;
@@ -42,12 +44,14 @@ public class SecurityConfig {
       JwtService jwtService,
       AuthStore authStore,
       PermissionService permissionService,
+      IamAuthMapper authMapper,
       RestAuthenticationEntryPoint authenticationEntryPoint,
       RestAccessDeniedHandler accessDeniedHandler,
       @Value("${platform.test.enabled:false}") boolean testEnabled) {
     this.jwtService = jwtService;
     this.authStore = authStore;
     this.permissionService = permissionService;
+    this.authMapper = authMapper;
     this.authenticationEntryPoint = authenticationEntryPoint;
     this.accessDeniedHandler = accessDeniedHandler;
     this.testEnabled = testEnabled;
@@ -87,7 +91,7 @@ public class SecurityConfig {
               authorize.anyRequest().authenticated();
             })
         .addFilterBefore(
-            new JwtAuthenticationFilter(jwtService, authStore, permissionService),
+            new JwtAuthenticationFilter(jwtService, authStore, permissionService, authMapper),
             UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }

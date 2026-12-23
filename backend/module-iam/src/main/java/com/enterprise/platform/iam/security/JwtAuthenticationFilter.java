@@ -2,6 +2,8 @@ package com.enterprise.platform.iam.security;
 
 import com.enterprise.platform.common.tenant.CurrentUser;
 import com.enterprise.platform.common.tenant.TenantContext;
+import com.enterprise.platform.iam.mapper.AuthUserRow;
+import com.enterprise.platform.iam.mapper.IamAuthMapper;
 import com.enterprise.platform.iam.security.JwtService.AccessTokenClaims;
 import com.enterprise.platform.iam.service.PermissionService;
 import com.enterprise.platform.iam.store.AuthStore;
@@ -31,12 +33,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private final JwtService jwtService;
   private final AuthStore authStore;
   private final PermissionService permissionService;
+  private final IamAuthMapper authMapper;
 
   public JwtAuthenticationFilter(
-      JwtService jwtService, AuthStore authStore, PermissionService permissionService) {
+      JwtService jwtService,
+      AuthStore authStore,
+      PermissionService permissionService,
+      IamAuthMapper authMapper) {
     this.jwtService = jwtService;
     this.authStore = authStore;
     this.permissionService = permissionService;
+    this.authMapper = authMapper;
   }
 
   @Override
@@ -52,23 +59,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
           AccessTokenClaims claims = jwtService.parseAccessToken(token);
           if (!authStore.isAccessTokenBlacklisted(claims.jti())) {
-            List<String> permissions =
-                permissionService.permissions(claims.tenantId(), claims.userId());
-            UserPrincipal principal =
-                new UserPrincipal(
-                    claims.userId(),
-                    claims.tenantId(),
-                    claims.username(),
-                    permissions,
-                    claims.jti(),
-                    claims.expiresAt());
-            UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                    principal, token, principal.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            TenantContext.set(
-                new CurrentUser(claims.userId(), claims.tenantId(), claims.username()));
-            tenantContextChanged = true;
+            AuthUserRow user = authMapper.findUserById(claims.tenantId(), claims.userId());
+            if (user != null && Integer.valueOf(1).equals(user.getStatus())) {
+              List<String> permissions =
+                  permissionService.permissions(claims.tenantId(), claims.userId());
+              UserPrincipal principal =
+                  new UserPrincipal(
+                      claims.userId(),
+                      claims.tenantId(),
+                      claims.username(),
+                      permissions,
+                      claims.jti(),
+                      claims.expiresAt());
+              UsernamePasswordAuthenticationToken authentication =
+                  new UsernamePasswordAuthenticationToken(
+                      principal, token, principal.getAuthorities());
+              SecurityContextHolder.getContext().setAuthentication(authentication);
+              TenantContext.set(
+                  new CurrentUser(claims.userId(), claims.tenantId(), claims.username()));
+              tenantContextChanged = true;
+            }
           }
         } catch (JwtException | IllegalArgumentException ex) {
           SecurityContextHolder.clearContext();

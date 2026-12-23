@@ -14,13 +14,23 @@ import org.springframework.stereotype.Service;
 public class MenuService {
 
   private final IamAuthMapper authMapper;
+  private final PermissionService permissionService;
 
-  public MenuService(IamAuthMapper authMapper) {
+  public MenuService(IamAuthMapper authMapper, PermissionService permissionService) {
     this.authMapper = authMapper;
+    this.permissionService = permissionService;
   }
 
   public List<MenuNode> menus(long tenantId, long userId) {
-    List<MenuRow> rows = authMapper.selectMenus(tenantId, userId);
+    List<String> permissions = permissionService.permissions(tenantId, userId);
+    List<MenuRow> rows =
+        authMapper.selectMenus(tenantId, userId).stream()
+            .filter(
+                row ->
+                    row.getPermissionCode() == null
+                        || row.getPermissionCode().isBlank()
+                        || permissions.contains(row.getPermissionCode()))
+            .toList();
     if (rows == null || rows.isEmpty()) {
       return List.of();
     }
@@ -61,6 +71,7 @@ public class MenuService {
           row.getRoutePath(),
           row.getComponentPath(),
           row.getIcon(),
+          row.getPermissionCode(),
           row.getPermissionCode(),
           row.getSortNo(),
           row.getVisible(),
