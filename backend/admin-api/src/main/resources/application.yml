@@ -1,0 +1,42 @@
+# Shared configuration. `dev` is the default profile; set SPRING_PROFILES_ACTIVE=prod for prod.
+spring:
+  application:
+    name: enterprise-admin-api
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: 0.1.0-SNAPSHOT
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Expose only the health endpoint; no env, heapdump or other actuator endpoints.
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      # Boot 4 enables the liveness/readiness groups by default; keep /actuator/health minimal.
+      probes:
+        enabled: false
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+  show-actuator: false

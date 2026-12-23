@@ -1,0 +1,4 @@
+packages:
+  - frontend
+minimumReleaseAgeExclude:
+  - axios@1.23.0

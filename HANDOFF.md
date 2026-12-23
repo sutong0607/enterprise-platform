@@ -3,16 +3,15 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-23（Asia/Shanghai）
-> 当前阶段：阶段 0-A · 约束与仓库初始化（完成后进入 Stage 0）
+> 当前阶段：Stage 0 · 仓库与骨架 ✅（阶段 0-B 已完成并通过本地验证）
 
 ## 14 阶段进度表
 
-> 状态图例：⬜ 未开始 / 🟨 进行中 / ✅ 已完成。当前全部 ⬜。
-> Stage 1–13 的正式名称尚未下发，暂记为「待阶段任务单确认」，不臆造范围；阶段 0-A 是进入 Stage 0 前的仓库初始化，单独记录，不计入这 14 个阶段。
+> 状态图例：⬜ 未开始 / 🟨 进行中 / ✅ 已完成。Stage 1–13 的正式名称尚未下发，暂记为「待阶段任务单确认」，不臆造范围。
 
 | 阶段 | 主题 | 进度 |
 | --- | --- | --- |
-| Stage 0 | 仓库与骨架 | ⬜ |
+| Stage 0 | 仓库与骨架 | ✅ |
 | Stage 1 | 待阶段任务单确认 | ⬜ |
 | Stage 2 | 待阶段任务单确认 | ⬜ |
 | Stage 3 | 待阶段任务单确认 | ⬜ |
@@ -33,19 +32,46 @@
 - 后端：JDK 21 + Spring Boot 4.0.x + Spring Security 7 + MyBatis-Plus + MySQL 8.4 LTS + Redis 7 + Flyway + springdoc-openapi + MapStruct + Lombok
 - 部署：Docker Compose → 可选 K8s；CI 用 GitHub Actions
 
-## 下一步：Stage 0
+到 Stage 0 为止，已接入的只有骨架必需项：后端 Web MVC、Actuator、springdoc；前端 Vue、Pinia、Vue Router 4、Element Plus、axios。Security 7、MyBatis-Plus、Flyway 等后续阶段接入，技术栈不替换。
 
-1. 按 AGENTS.md 工作方式，先复述 Stage 0 理解并给出 ≤10 步计划，等确认后再写代码。
-2. 确认 `git status` 干净并使用 `stage-0` 分支；按 AGENTS.md 的技术栈和目录约定推进 Stage 0（仓库与骨架），不写业务逻辑。
-3. 阶段验收 PASS 后，按 Git 规则提交并更新本进度表。
+## 下一步
 
-## 阶段 0-A 交付记录
+1. Stage 1 的任务单尚未下发；收到后按 AGENTS.md 的方式先复述理解 + 给 ≤10 步计划，等确认后再写代码。
+2. 阶段开始前确认 `git status` 干净，从 `main` 新建 `stage-1` 分支。
+3. 完成 Stage 1 验收 PASS 后，按 Git 规则提交、合并 `main`、打 tag，并更新本表。
 
-- `AGENTS.md`：已按任务原文写入（技术栈、目录约定、编码规范、工作方式、Git 规则）。
-- `HANDOFF.md`：本文件，含项目一句话、14 阶段进度表（全部 ⬜）、技术栈、下一步 Stage 0。
-- `.gitignore`：忽略 `target/`、`node_modules/`、`dist/`、`.env` / `.env.*`（保留 `.env.example`）、`.idea/`、`.DS_Store`、`*.log` 等。
-- Git：`git init -b main`，首次提交 `chore(stage0): init repo, AGENTS.md, HANDOFF.md`（提交 `.gitignore`、`.env.example`、`docs/STATE.md`），随后建立 `stage-0` 分支。
+## Stage 0-B 交付记录
 
-## 待确认事项（进入 Stage 0 前）
+- **后端** `backend/`：Maven 父 POM（Spring Boot 4.0.11 / Java 21、Spotless）+ 12 模块
+  （`common`、`module-iam` … `module-crm`、`admin-api`）；`admin-api` 启动类、dev/prod 配置、
+  Actuator health、springdoc、占位 Controller `GET /placeholder`、3 个 MockMvc 测试。
+- **前端** `frontend/`：`pnpm create vite` 的 Vue 3 + TS 工程，接入 Element Plus、Pinia 4、
+  Vue Router 4.6.5、axios；`src/api/health.ts` + Pinia store + 占位页调用
+  `/api/actuator/health`；Vite `/api` 代理到 `http://localhost:8080` 并去掉 `/api` 前缀。
+- **工具链**：ESLint（flat config）、Prettier、根目录 pnpm workspace、Husky pre-commit / commit-msg、
+  commitlint（Conventional Commits）、lint-staged。
+- **基础设施** `docker-compose.yml`：`mysql:8.4`、`redis:7`、MinIO 兼容服务 `minio`
+  （`pgsty/silo:RELEASE.2026-12-16T00-00-00Z`）、一次性 `minio-init`；账号、命名卷、
+  healthcheck、端口映射齐全。MinIO 官方社区镜像已停止公开发布，因此使用兼容分支，详见 README。
+- **CI**：`.github/workflows/backend.yml`（Spotless + `mvn test`）与
+  `.github/workflows/frontend.yml`（ESLint + Prettier 检查 + build）两个独立 workflow。
+- **文档**：`README.md`、`.env.example`、`frontend/.env.example`、本文件、`docs/STATE.md`。
 
-- 上一条任务进行中已在工作区生成过一版骨架草稿（backend/、frontend/、docker-compose.yml；Spring Boot 3.5.16、Vue Router 5.7.6 等），与本次 AGENTS.md 指定的 Spring Boot 4.0.x、Vue Router 4 等不一致。0-A 未修改这些文件，也未继续写业务代码；它们未包含在 0-A 的提交中，已用 `git stash` 保存为 `stash@{0}`（`pre-0A Stage 0 skeleton draft (stack differs from AGENTS.md)`），工作区保持干净。Stage 0 开始前需确认如何对齐（恢复草稿后修改，或丢弃重做）。
+## 本地验证证据（2026-12-23）
+
+- `mvn -f backend/pom.xml spotless:check test`：3 tests，0 failures，BUILD SUCCESS。
+- `pnpm lint`、`pnpm format:check`、`pnpm build`：全部通过；类型检查通过。
+- 后端运行（dev）：`curl http://localhost:8080/actuator/health` → HTTP 200，
+  响应体精确为 `{"status":"UP"}`；`/placeholder` → 200；`/swagger-ui.html` 跟随重定向后 200。
+- 前端运行：`curl http://localhost:5173/api/actuator/health` → 200 `{"status":"UP"}`；
+  无头 Chrome 实际渲染页面后出现「后端健康状态：UP」。
+- Compose：YAML 解析通过，并通过 compose-spec JSON Schema 静态校验。
+
+## 已知限制 / 待确认
+
+- **本机没有 `docker` 命令**：`docker-compose.yml` 已落盘并静态校验，但未执行
+  `docker compose up -d` / `docker ps`，三容器 healthy 需在有 Docker 的环境验证：
+  `cp .env.example .env && docker compose up -d && docker compose ps`。
+- MinIO 官方镜像不可用，compose 使用 MinIO 兼容的 Silo 分支。
+- 上一轮与新版 AGENTS 技术栈不符的旧草稿仍在 `git stash`（`stash@{0}`），未纳入本阶段。
+- 生产 profile 默认关闭 springdoc；staging/prod 需按需用环境变量开启。

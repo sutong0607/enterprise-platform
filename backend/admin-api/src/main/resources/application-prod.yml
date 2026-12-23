@@ -1,0 +1,17 @@
+logging:
+  level:
+    root: INFO
+    com.enterprise.platform: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+# Production defaults docs off; override with SPRINGDOC_API_DOCS_ENABLED /
+# SPRINGDOC_SWAGGER_UI_ENABLED when a deployment explicitly needs them.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

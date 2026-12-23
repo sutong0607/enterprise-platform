@@ -1,0 +1,20 @@
+{
+  "name": "enterprise-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "prepare": "husky",
+    "dev": "pnpm --filter @enterprise-platform/frontend dev",
+    "build": "pnpm --filter @enterprise-platform/frontend build",
+    "lint": "pnpm --filter @enterprise-platform/frontend lint",
+    "lint:fix": "pnpm --filter @enterprise-platform/frontend lint:fix",
+    "format": "pnpm --filter @enterprise-platform/frontend format",
+    "format:check": "pnpm --filter @enterprise-platform/frontend format:check"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7"
+  }
+}
