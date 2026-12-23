@@ -1,0 +1,504 @@
+{
+  "startedAt": "2026-12-23T16:15:03.114Z",
+  "checks": [
+    {
+      "id": "0",
+      "name": "未登录访问 / 跳转 /login",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/login"
+      }
+    },
+    {
+      "id": "7a",
+      "name": "空表单前端提示（必填）",
+      "passed": true,
+      "evidence": {
+        "errors": [
+          "username 不能为空",
+          "password 不能为空",
+          "code 不能为空"
+        ]
+      }
+    },
+    {
+      "id": "7b",
+      "name": "纯空白用户名/密码/验证码被判为空且不发请求",
+      "passed": true,
+      "evidence": {
+        "errors": [
+          "username 不能为空",
+          "password 不能为空",
+          "code 不能为空"
+        ],
+        "loginRequests": 0
+      }
+    },
+    {
+      "id": "7c",
+      "name": "后端同样拒绝超长 username（前端规则 max=64 / username 长度不能超过 64）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 400,
+        "message": "username: username 长度不能超过 64"
+      }
+    },
+    {
+      "id": "7d",
+      "name": "后端空表单返回 400 标准 Result",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 400,
+        "message": "username: username 不能为空; code: code 不能为空; uuid: uuid 不能为空; password: password 不能为空",
+        "traceId": "bd49878d1a3342209596aaab82f3389c"
+      }
+    },
+    {
+      "id": "7e",
+      "name": "错误验证码：后端消息原样展示且前端刷新验证码",
+      "passed": true,
+      "evidence": {
+        "inlineMessage": "验证码错误或已过期",
+        "failedLoginStatus": 400,
+        "captchaCount": 2
+      }
+    },
+    {
+      "id": "1",
+      "name": "管理员登录进入工作台",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/dashboard",
+        "heading": "欢迎回来，超级管理员",
+        "stats": [
+          "118",
+          "1",
+          "37"
+        ]
+      }
+    },
+    {
+      "id": "1b",
+      "name": "Access 仅内存；refresh 仅 sessionStorage；localStorage 无令牌",
+      "passed": true,
+      "evidence": {
+        "sessionKeys": [
+          "ep.auth.refreshToken",
+          "ep.ui.tabs"
+        ],
+        "localKeys": [],
+        "localLeak": false,
+        "accessStoredInSession": false,
+        "refreshFp": "5a1cb68bc8c0"
+      }
+    },
+    {
+      "id": "D1",
+      "name": "暗黑模式切换并持久化 JS class",
+      "passed": true,
+      "evidence": {
+        "darkClassOn": true,
+        "darkClassOff": true
+      }
+    },
+    {
+      "id": "D2",
+      "name": "主题色切换写入 Element Plus CSS 变量",
+      "passed": true,
+      "evidence": {
+        "primaryAfter": "#7c3aed"
+      }
+    },
+    {
+      "id": "D3",
+      "name": "i18n 骨架中英切换生效并切回中文",
+      "passed": true,
+      "evidence": {
+        "englishHeading": "Welcome back, 超级管理员",
+        "zhHeading": "欢迎回来，超级管理员"
+      }
+    },
+    {
+      "id": "3a",
+      "name": "管理员打开用户管理页：菜单/按钮来自 /auth/me（5 个 F 节点按钮）",
+      "passed": true,
+      "evidence": {
+        "heading": "用户管理",
+        "buttons": [
+          "新增",
+          "修改",
+          "删除",
+          "重置密码",
+          "导出"
+        ],
+        "tabs": [
+          "工作台",
+          "用户管理"
+        ]
+      }
+    },
+    {
+      "id": "4a",
+      "name": "标签页切换可用（用户管理 → 工作台）",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/dashboard",
+        "tabs": [
+          "工作台",
+          "用户管理"
+        ]
+      }
+    },
+    {
+      "id": "0b",
+      "name": "退出登录：清空内存/refresh/tabs 并回登录页",
+      "passed": true,
+      "evidence": {
+        "sessionKeys": [],
+        "localKeys": [
+          "ep.ui.locale",
+          "ep.ui.prefs"
+        ],
+        "refreshPresent": false,
+        "tabsPresent": false
+      }
+    },
+    {
+      "id": "2",
+      "name": "换角色登录：侧边栏菜单与管理员不同且来自 /auth/me",
+      "passed": true,
+      "evidence": {
+        "limitedHeading": "欢迎回来，S5 受限用户",
+        "limitedStats": [
+          "3",
+          "1",
+          "3"
+        ],
+        "adminTopLevel": [
+          "工作台",
+          "系统管理",
+          "运营中心",
+          "审批流程",
+          "表单中心",
+          "客户关系",
+          "报表中心",
+          "平台扩展"
+        ],
+        "limitedTopLevel": [
+          "工作台",
+          "系统管理"
+        ],
+        "adminLeafCount": 30,
+        "limitedLeafs": [
+          "工作台",
+          "用户管理"
+        ]
+      }
+    },
+    {
+      "id": "3b",
+      "name": "受限用户打开用户管理页：只显示「新增」；修改/删除/重置密码/导出不显示",
+      "passed": true,
+      "evidence": {
+        "heading": "用户管理",
+        "buttons": [
+          "新增"
+        ],
+        "hiddenComparedToAdmin": [
+          "修改",
+          "删除",
+          "重置密码",
+          "导出"
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "name": "F5 刷新仍在 /system/user，标签页保留，自动 refresh 重建路由",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/system/user",
+        "heading": "用户管理",
+        "tabsBefore": [
+          "工作台",
+          "用户管理"
+        ],
+        "tabsAfter": [
+          "工作台",
+          "用户管理"
+        ],
+        "refreshRotated": true,
+        "refreshFp": "3027ba41f399",
+        "refreshResponses": 1
+      }
+    },
+    {
+      "id": "5a",
+      "name": "短 TTL 后端下 F5 拿到 10s Access Token（真实过期验证前置）",
+      "passed": true,
+      "evidence": {
+        "ttl": 10,
+        "exp": 1798042538,
+        "secondsLeft": 9
+      }
+    },
+    {
+      "id": "5",
+      "name": "Access 过期 → 自动 refresh 并重试 /auth/me 成功，无错误提示",
+      "passed": true,
+      "evidence": {
+        "expiredByMs": 2505,
+        "meProbe": {
+          "username": "s5rt_my0bt29y",
+          "permCount": 3
+        },
+        "authResponses": [
+          {
+            "path": "/api/auth/me",
+            "status": 401
+          },
+          {
+            "path": "/api/auth/refresh",
+            "status": 200
+          },
+          {
+            "path": "/api/auth/me",
+            "status": 200
+          }
+        ],
+        "meRequestAuthFps": [
+          "0e81a0b690f5",
+          "fa70fde5081c"
+        ],
+        "shortTokenFp": "0e81a0b690f5",
+        "newTokenFp": "fa70fde5081c",
+        "meRequestAuthHeaderChanged": true,
+        "errorToastCount": 0,
+        "url": "http://127.0.0.1:5173/system/user",
+        "tabs": [
+          "工作台",
+          "用户管理"
+        ]
+      }
+    },
+    {
+      "id": "6a",
+      "name": "撤销全部 auth:refresh:*（模拟 Refresh 失效）",
+      "passed": true,
+      "evidence": {
+        "deleted": 3,
+        "remaining": 0
+      }
+    },
+    {
+      "id": "6",
+      "name": "Refresh 失效 → 清态并跳回登录页（带过期提示）",
+      "passed": true,
+      "evidence": {
+        "urlPage": "/login?reason=expired&redirect=/system/user",
+        "authResponses": [
+          {
+            "path": "/api/auth/me",
+            "status": 401
+          },
+          {
+            "path": "/api/auth/refresh",
+            "status": 401
+          }
+        ],
+        "loginAlerts": [
+          "登录已过期，请重新登录"
+        ],
+        "sessionKeys": [],
+        "localKeys": [
+          "ep.ui.locale",
+          "ep.ui.prefs"
+        ],
+        "sessionRefreshPresent": false,
+        "evalErrorMessage": "page.evaluate: ApiError: 未认证或登录已过期"
+      }
+    },
+    {
+      "id": "D4",
+      "name": "403/404/500 页面与未登录未知路径守卫",
+      "passed": true,
+      "evidence": {
+        "notFoundText": "404 | 页面不存在 |  | 你访问的页面不存在，或菜单已被移除。 |  | 返回首页",
+        "forbiddenText": "403 | 无访问权限 |  | 当前账号没有访问此页面的权限，请联系管理员分配相应角色与菜单。 |  | 返回首页",
+        "serverErrorText": "500 | 服务暂时不可用 |  | 服务开小差了，请稍后重试；若问题持续存在请联系管理员。 |  | 返回首页 | 重试当前页",
+        "guestRedirectUrl": "/login?redirect=/this-page-does-not-exist"
+      }
+    },
+    {
+      "id": "D5",
+      "name": "无未预期的前端控制台/页面错误",
+      "passed": true,
+      "evidence": {
+        "consoleErrors": 4,
+        "unexpectedConsoleErrors": [],
+        "pageErrors": [],
+        "expectedNetworkErrorsNote": "401/400 resource-load console entries are expected from the automated expiry and invalid-captcha checks"
+      }
+    }
+  ],
+  "evidence": {
+    "adminSidebar": {
+      "topLevel": [
+        "工作台",
+        "系统管理",
+        "运营中心",
+        "审批流程",
+        "表单中心",
+        "客户关系",
+        "报表中心",
+        "平台扩展"
+      ],
+      "leafs": [
+        "工作台",
+        "租户管理",
+        "用户管理",
+        "部门管理",
+        "角色管理",
+        "菜单管理",
+        "权限点管理",
+        "字典管理",
+        "参数管理",
+        "审计日志",
+        "登录日志",
+        "文件管理",
+        "消息通知",
+        "通知模板",
+        "定时任务",
+        "流程定义",
+        "流程实例",
+        "待办任务",
+        "表单定义",
+        "客户管理",
+        "联系人",
+        "商机管理",
+        "跟进记录",
+        "数据集",
+        "数据看板",
+        "报表订阅",
+        "统一搜索",
+        "开放平台",
+        "计费管理",
+        "知识库"
+      ],
+      "text": "工作台\n系统管理\n运营中心\n审批流程\n表单中心\n客户关系\n报表中心\n平台扩展"
+    },
+    "adminTabs": [
+      "工作台"
+    ],
+    "adminStoreProbe": {
+      "hasAccess": true,
+      "authenticated": true,
+      "perms": 118,
+      "menus": 8,
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    "adminButtons": [
+      "新增",
+      "修改",
+      "删除",
+      "重置密码",
+      "导出"
+    ],
+    "logoutResponses": [
+      {
+        "path": "/api/auth/logout",
+        "status": 200,
+        "at": 1798042519189
+      }
+    ],
+    "limitedSidebar": {
+      "topLevel": [
+        "工作台",
+        "系统管理"
+      ],
+      "leafs": [
+        "工作台",
+        "用户管理"
+      ],
+      "text": "工作台\n系统管理"
+    },
+    "limitedStats": [
+      "3",
+      "1",
+      "3"
+    ],
+    "shortTtlToken": {
+      "fp": "0e81a0b690f5",
+      "iat": 1798042528,
+      "exp": 1798042538,
+      "ttl": 10,
+      "sub": "2135769245439442946",
+      "userId": 2135769245439443000,
+      "tenantId": 1
+    },
+    "accessExpiry": {
+      "expiredByMs": 2505,
+      "authResponses": [
+        {
+          "path": "/api/auth/me",
+          "status": 401
+        },
+        {
+          "path": "/api/auth/refresh",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "status": 200
+        }
+      ],
+      "meRequests": [
+        {
+          "path": "/api/auth/me",
+          "authFp": "0e81a0b690f5"
+        },
+        {
+          "path": "/api/auth/me",
+          "authFp": "fa70fde5081c"
+        }
+      ],
+      "newTokenFp": "fa70fde5081c"
+    },
+    "redisRefreshKeysDeleted": 3,
+    "consoleErrorCount": 4,
+    "consoleErrorsSample": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "unexpectedConsoleErrors": [],
+    "pageErrors": [],
+    "requestFailuresSample": [
+      {
+        "url": "http://127.0.0.1:5173/api/auth/captcha",
+        "error": "net::ERR_ABORTED"
+      }
+    ]
+  },
+  "screenshots": [
+    "01-login-page.png",
+    "02-login-validation-empty.png",
+    "03-login-validation-whitespace.png",
+    "04-login-backend-error.png",
+    "05-admin-dashboard.png",
+    "06-admin-dark.png",
+    "07-admin-i18n-en.png",
+    "08-admin-user-page.png",
+    "09-limited-dashboard.png",
+    "10-limited-user-page.png",
+    "11-after-f5.png",
+    "12-access-expired-auto-refresh.png",
+    "13-refresh-failed-login.png",
+    "14-error-404.png"
+  ],
+  "finishedAt": "2026-12-23T16:15:53.638Z",
+  "passed": true
+}

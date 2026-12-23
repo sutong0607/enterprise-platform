@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "before": {
+    "width": 232,
+    "collapsedClass": false,
+    "menuCollapse": false,
+    "icons": 44,
+    "topItems": 8,
+    "submenus": 7
+  },
+  "collapsed": {
+    "width": 64,
+    "collapsedClass": true,
+    "menuCollapse": true,
+    "icons": 15
+  },
+  "expanded": {
+    "width": 232,
+    "collapsedClass": false,
+    "menuCollapse": false
+  },
+  "visibleUserMenuItem": 1
+}

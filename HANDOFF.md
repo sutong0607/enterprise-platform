@@ -2,8 +2,8 @@
 
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
-> 最后更新：2026-12-23（Asia/Shanghai）
-> 当前阶段：Stage 4 · RBAC / 组织 / 菜单 / 数据权限 ✅；下一步：Stage 5 · 前端骨架与权限接入
+> 最后更新：2026-12-24（Asia/Shanghai）
+> 当前阶段：Stage 5 · 前端骨架与权限接入 ✅；下一步：Stage 6 · 后台管理页面与通用组件
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -14,7 +14,7 @@
 | Stage 2 | 公共基础设施 | ✅ |
 | Stage 3 | 认证授权 | ✅ |
 | Stage 4 | RBAC/组织/菜单/数据权限 | ✅ |
-| Stage 5 | 前端骨架与权限接入 | ⬜ |
+| Stage 5 | 前端骨架与权限接入 | ✅ |
 | Stage 6 | 后台管理页面与通用组件 | ⬜ |
 | Stage 7 | 审计/文件/消息 | ⬜ |
 | Stage 8 | 审批流引擎 | ⬜ |
@@ -31,29 +31,108 @@
 - 后端：JDK 21 + Spring Boot 4.0.11 + Spring Security 7.0.10 + MyBatis-Plus 3.5.17 + MySQL 8.4 LTS（本机验收为 26.7.0）+ Redis 7 + Flyway + springdoc-openapi 3.0.3 + JJWT 0.13.0
 - 已接入：Web MVC、Actuator、springdoc、MyBatis-Plus、Flyway、Validation、AspectJ、Jackson 3、Spring Security 7、Spring Data Redis（Lettuce 6.8.2）、JJWT 0.13.0；MapStruct、Lombok 仍未接入，技术栈不替换。
 - Stage 4 的 RBAC/组织/菜单/数据范围实现放在 `module-iam` 的 `iam.rbac.*`、`iam.datascope.*` 包（复用认证域与显式租户查询）；没有改其余业务模块（`module-org/permission` 等仍为空壳）。
+- Stage 5 前端接入：Vue 3.5 + Pinia + Vue Router 4 + Element Plus 2.14；新增依赖 `@element-plus/icons-vue`（菜单图标）与 devDeps `vitest` / `@vue/test-utils` / `jsdom` / `axios-mock-adapter`。TanStack Query / VueUse / ECharts 仍留后续阶段。
 
-## 下一步：Stage 5 · 前端骨架与权限接入
+## 下一步：Stage 6 · 后台管理页面与通用组件
 
-Stage 5 目标：可登录、动态路由、按钮级权限、统一请求层；详见 `docs/STAGES.md` Stage 5。准备项：
+Stage 6 目标：管理后台可用（SearchForm / ProTable / 编辑弹窗 / 字典选择 / 上传 / 权限选择树；用户/部门/角色/菜单/字典/参数/审计/登录日志页；分页接后端；二次确认；加载/空/错状态）。详见 `docs/STAGES.md` Stage 6。准备项：
 
-1. 从干净的 `main` 新建 `stage-5`；先读 HANDOFF 与 STAGES.md Stage 5，输出 ≤10 步计划。
-2. 登录使用 `POST /auth/login`（可选 `tenantCode`；省略时后端使用 `default` 租户），`data` 含
-   `accessToken/refreshToken/tokenType/expiresIn/user/permissions`。**accessToken 仅放 Pinia 内存，禁止 localStorage/sessionStorage**；
-   刷新按 Stage 5 安全方案处理，不要泄漏或记录 token。刷新用 `POST /auth/refresh`（Refresh 一次性轮换），登出用
-   `POST /auth/logout`（Bearer + 可选 `{refreshToken}`）。
-3. 请求层：统一解包 `Result{code,message,data,traceId}`；401 自动 refresh 一次并重试（旧 refresh 会失效）；403/500/刷新失败跳登录/错误页。
-   `Long` 字段在 HTTP JSON 中可能是字符串（Stage 2 Jackson 配置），不要把 id 强转 number。
-4. 权限/菜单：`GET /auth/me` 的 `menus` 是角色菜单 + 权限码双过滤后的树（M/C/F；F 节点 `permissionCode` 和 `perms` 都有）；
-   动态路由、按钮 `v-auth/<Auth>` 都应以 `permissions`（权限码列表，如 `system:user:list`）和菜单 `perms` 为准。
-   `/auth/me` 的 `roles` 含角色码（SUPER_ADMIN 等）；`user` 永不含密码。
-5. 管理 API 已存在（路径与权限矩阵见 `docs/permission-matrix.md`）：部门/用户/角色/菜单/权限；后端 `@PreAuthorize` 使用
-   **种子真实码 `system:user:list` 等（不是 `sys:user:list`）**。不要在前端绕过权限；新增菜单/权限分配需显式调用。
-6. 数据范围边界：`@DataScope` 目前只接在 `crm_customer` 的 `/test/data-scope/customers` demo（`platform.test.enabled` 控制）；
-   `/system/users` 等管理列表尚未按 dataScope 过滤，只有 `@PreAuthorize` + tenant 归属校验。Stage 5 前端展示不可把 demo 的
-   范围行为假定为管理列表行为。Stage 6 若要管理列表数据范围，需在对应查询服务接 `@DataScope` + `DataScopeCriteria`。
-7. 保护 Stage 4 基线：**52 tests**（32 既有 + 11 Stage4 集成 + 9 数据范围单元）全绿；`/placeholder` 无 token 401；`/test/**` 仅开关开启；
-   测试 profile 的 H2 表/种子包括 `sys_tenant/sys_dept/sys_role_dept/crm_customer` 等扩展。不要破坏 `/auth/*` 旧字段。
-8. PASS 后更新 HANDOFF，commit → `--no-ff` 合并 `main` → tag `stage-5-done`。
+1. 从干净的 `main` 新建 `stage-6`；先读 HANDOFF、STAGES Stage 6、`docs/permission-matrix.md`。Stage 5 已有 request 层（Result 解包/401 单飞）、auth store、动态路由、Layout、v-auth/Auth、Vitest；不要重写或绕过这些层。
+2. 视图接入点：`frontend/src/router/viewLoader.ts` 用 `import.meta.glob('../views/**/*.vue')` 把 `/auth/me` 的 `componentPath`（如 `system/user/index`）映射到 `src/views/system/user/index.vue`；把当前 `RoutePlaceholder`（所有未建页面的兜底）逐步替换为真实页面即可自动获得动态路由，**无需在前端登记菜单/权限**。路由名 `Menu_{menuId}`、`meta.perms`/`buttons` 都来自后端。
+3. 现有后端 API 只有 `/auth/*`、`/system/{users,roles,depts,menus,permissions}` 与 `/test/**`。用户/角色/菜单列表目前返回 **List（无分页）**；字典、参数、审计、登录日志的正式查询接口**尚未存在**（只有种子表 / Stage 2 `/test/crud/configs`）。Stage 6 若要这些页面，需先列清单决定补哪些后端只读接口（保持 52 测试基线），或明确延后；不要假设接口存在。
+4. 管理接口按 `docs/permission-matrix.md` 的 `system:*` 码；后端 `@PreAuthorize` 才是权威。前端按钮用 `/auth/me` 的 permissions + menus F 节点（`v-auth` / `<Auth>`），不硬编码。后端 Long 在 JSON 中是字符串；`PageResult` 形状是 `{list,total,page,size}`（不是 `records/pageSize`）。
+5. `@DataScope` 仍只接 `crm_customer` demo 的 `/test/data-scope/customers`；`/system/users` 等管理列表没有数据范围过滤，只有 `@PreAuthorize` + tenant 校验。Stage 6 如需部门主管只看本部门，要在查询服务接 `@DataScope` + `DataScopeCriteria`（改后端需单列任务并补测试）。
+6. 不变量：Access 仅 Pinia 内存；Refresh 仅 `sessionStorage['ep.auth.refreshToken']`；登录请求体字段是 `uuid/code`（不是 `captchaUuid/captchaCode`）；`tenantCode` 默认 `default` 可省略。`src/router/index.ts` 的公开白名单为 `/login /403 /404 /500`；动态路由安装/重置与 F5 恢复流程已实测。
+7. 测试基线：后端 **52 tests** 全绿；前端 **40 tests / 6 files** + `pnpm lint` / `format:check` / `build`；`.github/workflows/frontend.yml` 已新增 `pnpm --filter @enterprise-platform/frontend test`。Stage 6 不要减少基线；新增 DOM/表单相关逻辑建议先补 Vitest。
+8. PASS 后更新 HANDOFF（含 Stage 6 验收证据），commit → `--no-ff` 合并 `main` → tag `stage-6-done`。
+
+## Stage 5 交付记录
+
+### 结论
+
+- 功能：axios 请求层（Result 解包 / 后端 message 统一提示 / 网络与超时错误 / 401 单飞 Refresh 后重试一次 / 刷新失败清态跳登录）、Pinia auth store（Access 仅内存、Refresh 仅 sessionStorage）、路由守卫与动态路由、`v-auth` + `<Auth>`、登录页（tenantCode 默认 default 可折叠）、Layout（多级折叠菜单/顶栏/用户与退出/主题/暗黑/面包屑/多标签 keep-alive）、工作台占位、403/404/500、暗黑模式/主题色、轻量 i18n zh-CN/en、通用 `RoutePlaceholder`、Vitest 40 条。
+- **验收：PASS（1–8 全部通过）；FAIL 最小修复清单：无。** 真实后端（MySQL+Redis）+ 无头浏览器 E2E **23/23 checks**，布局折叠专项通过；完整报告见 [`docs/stage5-acceptance.md`](./docs/stage5-acceptance.md)，原始结果与截图见 `docs/evidence/stage5/`。
+- 门禁：`cd frontend && pnpm test` → **6 files / 40 tests passed**；`pnpm lint` → 0 warning/error；`pnpm format:check` → 通过；`pnpm build` → 通过；后端 `mvn -B -ntp spotless:check test` → **52 tests / 0 failures / 0 errors，BUILD SUCCESS**（未改后端代码）。
+
+### 前端目录与职责（Stage 5）
+
+```text
+frontend/src/
+├── api/http.ts          # axios 单例 baseURL=/api；Result 解包；错误归一 ApiError；401 单飞 refresh；重试一次
+├── api/auth.ts          # /auth/captcha|login|refresh|logout|me（含 skipAuth/skipAuthRefresh/silent 开关）
+├── api/health.ts        # Stage 0 遗留，工作台健康探测（直接 actuator 未包 Result）
+├── stores/auth.ts       # accessToken/refreshToken/user/roles/permissions/menus；login/refresh/loadMe/logout/clearAuth；hasPerm
+├── stores/tabs.ts       # 多标签 [path,title]；sessionStorage 持久化/关闭/prune/reset
+├── stores/app.ts        # 暗黑/主题色/侧边栏折叠（localStorage ep.ui.prefs）
+├── stores/health.ts     # Stage 0 遗留
+├── router/index.ts      # 静态白名单路由、Root(Layout)、404 catch-all、守卫、动态安装/重置、会话失效处理
+├── router/menuRoutes.ts # 纯函数 menusToRoutes / findFirstRoutePath / joinRoutePath
+├── router/viewLoader.ts # import.meta.glob 懒加载 + RoutePlaceholder 兜底
+├── layouts/DefaultLayout.vue + layouts/components/{AppSidebar,AppHeader,AppTabs,SidebarMenuItem,menuIcons}.ts
+├── views/{login,dashboard,placeholder,error}/…  # LoginView / DashboardView / RoutePlaceholder / 403-404-500
+├── components/Auth.vue  # 按钮级权限组件
+├── directives/auth.ts   # v-auth（单码或 any-of 数组；display:none + data-auth-hidden）
+├── i18n/                # index.ts + zh-CN.ts + en.ts
+├── types/{api,auth}.ts  # Result/PageResult；AuthDtos 镜像（Long=string）
+├── utils/{storage,notify,redirect,theme}.ts
+└── **/__tests__/*.spec.ts + test/setup.ts（6 files / 40 tests）
+```
+
+### 请求层与 Token 策略（实测）
+
+- `baseURL=/api`；请求拦截器只从 Pinia adapter 取 Access 注入 `Authorization: Bearer …`；`api/http.ts` 不 import store/router（`setAuthAdapter` 由 `main.ts` 注入），避免循环依赖，便于单测。
+- 成功响应统一解包 `Result{code,message,data,traceId}`：`code===0` 返回 `data`；非 0 抛 `ApiError(message=后端 message, code, httpStatus, traceId)` 并统一 `ElMessage` 提示（`silent` 可让登录页内联展示）。HTTP 错误优先用后端 `Result.message`；无响应→网络异常/超时文案；`ErrorCode=1000` 等业务码不按 HTTP status 假设。
+- **401**：`config._retry` 防重试循环；并发 401 共享唯一 `refreshInFlight`；若在途期间别的请求已把 token 换新则直接重试；刷新成功后重试原请求**一次**；刷新失败 / 重试仍 401 → 适配器 `onAuthFailure` → 清 auth + 移除动态路由 + 清标签 + `router.replace('/login?reason=expired&redirect=原路径')`。401 刷新成功不弹错。
+- **Access 仅内存（Pinia）**，`Authorization` 不落任何 Web Storage；**Refresh 仅 sessionStorage `ep.auth.refreshToken`**（禁止 localStorage）；`localStorage` 只有 `ep.ui.prefs`/`ep.ui.locale` 等 UI 偏好；tabs 存 `sessionStorage['ep.ui.tabs']`（仅 path/title）。
+- 登录 `POST /auth/login` body `{username,password,uuid,code,tenantCode?}`（captchaUuid/captchaCode 是 action 参数，映射为 uuid/code）；省略/空白 tenantCode 不发送；登录成功 → 存 tokens → `loadMe()` → 路由守卫装载动态路由。
+- `logout()` best-effort 调 `/auth/logout`（Bearer + refreshToken）后**总是**清本地；顶栏退出另清动态路由与 tabs 并回 `/login`。
+- 刷新流程：`refresh()` 单飞、用旧 refresh 调 `/auth/refresh`、响应（access+refresh+user+permissions）覆盖 state 并写 sessionStorage；失败清空 state。F5：sessionStorage 有 refresh → 守卫 `refresh()` → `loadMe()` → `installDynamicRoutes()` → 重解析当前 URL。
+
+### 动态路由映射规则（`router/menuRoutes.ts`）
+
+- `/auth/me` `menus` 树：`M`（目录）不生成页面路由，只作父路径/面包屑；`C` 每个节点一条 `Root`(Layout) 的子路由；`F` 永不生成路由，归入所属 C 的 `meta.buttons=[{title,perms}]`（递归收集）。无 `routePath` 的 C 跳过。
+- `joinRoutePath(parentPath, node.routePath)` 归一化：绝对/相对子路径均支持、重复 `/` 合并、去尾 `/`；路由名 `Menu_{id}`，path 为去掉前导 `/` 的相对路径用于 `router.addRoute('Root', …)`。
+- `meta.perms = node.perms || node.permissionCode`（旧字段兼容）；`meta.title/icon/menuId/breadcrumb/componentPath/keepAlive` 来自节点；守卫再校验 `to.meta.perms` 无权限 → `/403`。
+- `componentPath` → `import.meta.glob('../views/**/*.vue')`：`../views/{componentPath}.vue` 命中则 `defineAsyncComponent` 懒加载；未命中 → `RoutePlaceholder`（用 `meta.buttons` + `v-auth` 显示该页按钮，并用 `<Auth>` 显示已授权限）；`login/error/placeholder` 被 glob 排除，避免重复打包。
+- 守卫顺序：公开白名单 `/login /403 /404 /500`；未登录有 refresh → 恢复；未登录无 refresh → `/login?redirect=…`；已登录但动态路由未装 → loadMe + install + 重解析；`/`(Root) → `findFirstRoutePath`；未知路径（已登录）→ 404；`safeRedirect` 仅接受站内绝对路径（拒绝 `//`、`/login*`）。
+- 重置：`resetDynamicRoutes()` 调用每次 `addRoute` 返回的 remover 并清 `dynamicRoutesReady`；每次登录/刷新恢复按最新 `/auth/me` 重建，无菜单/权限硬编码、无前端缓存菜单。`RoutePlaceholder` 会在 Stage 6 逐个被 `views/{componentPath}.vue` 真实页面替换。
+
+### 布局 / 页面 / 主题 / i18n
+
+- `DefaultLayout`: 左侧 `AppSidebar`（el-menu router，递归 `SidebarMenuItem`，M 折叠子菜单，Element Plus 图标按 `menu.icon` 名解析，`visible=0`/F 不进侧栏；折叠 232→64px），顶部 `AppHeader`（折叠按钮、面包屑 `meta.breadcrumb`、用户下拉/退出、暗黑开关、主题色取色、语言下拉），`AppTabs`（标签点击/关闭，至少保留一个，关闭当前跳邻居），内容区 `<router-view>` + `<keep-alive :max="20">`。
+- 标签页状态 `sessionStorage['ep.ui.tabs']`；F5 后 store 恢复并 `prune` 掉路由不存在的 tab；当前路由重访时自动补 tab。
+- 登录页 `/login`：brand 面板 + 表单；tenantCode 默认值 `default`、可折叠输入；`el-form` 规则与后端 Bean Validation 对齐（username 必填/≤64，password 必填/≤128，code 必填，tenantCode ≤64，纯空白判空）；验证码 `GET /auth/captcha` 点击刷新（base64 canvas，不缓存）；登录失败内联展示后端 message 并刷新验证码；成功后回 `redirect` 或菜单首页。
+- 工作台 `dashboard/index`：欢迎语、权限点/角色/可见菜单统计、当前会话信息、后端 health 状态卡（复用 Stage0 health store）；无业务 API 调用，不假定管理列表 dataScope。
+- 403/404/500 使用 `ErrorShell`（返回首页；500 可刷新）；`NotFound` catch-all 在 Layout 外。暗黑：`html.dark` + Element Plus dark css vars + `applyTheme()` 在 App.vue watchEffect；主题色 `--el-color-primary` + 派生 light-N/dark-2；`localStorage ep.ui.prefs`。i18n：自写轻量 `t()` + `zh-CN/en` 字典 + Element Plus locale 联动，`ep.ui.locale`。
+- `v-auth` 指令（mounted/updated；单码或数组 any-of；无权限 `display:none` + `data-auth-hidden`）与 `<Auth :perm>` 组件（默认 slot / no-perm slot）；在 `main.ts` 全局注册 `app.directive('auth', …)`。
+
+### 测试与验收证据
+
+- 新增 Vitest **40**：`api/__tests__/http.spec.ts` 10（Result 解包、后端 message/silent、401 刷新重试、并发单飞、刷新失败、重试上限、skipAuthRefresh、网络错误、超时）；`stores/__tests__/auth.spec.ts` 10（登录/tenantCode 省略/F5 恢复/刷新失败清态/refresh 单飞/无 token 拒绝/logout 容错/loadMe 失败清态/hasPerm/loadMe）；`tabs.spec.ts` 5；`router/__tests__/menuRoutes.spec.ts` 8；`directives/__tests__/auth.spec.ts` 3；`components/__tests__/Auth.spec.ts` 4。
+- 真实 E2E（Playwright 1.65 headless Chromium，临时脚本未提交）23/23 PASS：
+  1. admin 登录 → `/dashboard`；权限 118 / 角色 1 / 可见菜单 37；`localStorage` 无令牌、`sessionStorage` 仅 refresh+tabs；Access 在内存。
+  2. 受限角色登录 → 顶层菜单 8→2、叶子 30→2，菜单与权限来自 `/auth/me`（3 权限）。
+  3. `/system/user`：admin 5 按钮；受限用户只有「新增」（隐藏：修改/删除/重置密码/导出）；`v-auth`/`Auth` 单测 7 条另证。
+  4. F5 → 仍在 `/system/user`、标题「用户管理」、标签 `[工作台, 用户管理]` 保留、refresh 轮换。
+  5. 短 TTL 后端（env `PLATFORM_SECURITY_JWT_ACCESS_TOKEN_SECONDS=10`）Access 过期 2505ms 后，在页面内发起受保护请求：`/auth/me 401 → /auth/refresh 200 → /auth/me 200`；两次 Authorization 指纹不同；无 error toast；URL/标签未变。
+  6. 删除 Redis 3 个 `auth:refresh:*` 后再过期：`/auth/me 401 → /auth/refresh 401` → `/login?reason=expired&redirect=/system/user`，告警「登录已过期，请重新登录」，sessionStorage/tabs 清空，localStorage 无令牌。
+  7. 空表单/纯空白被前端拦截且不发请求；后端直连 65 字符 username → 400 `username: username 长度不能超过 64`，空表单 → 标准 Result 400 + traceId；错误验证码 → 400 `验证码错误或已过期` 页面内联展示并刷新验证码。
+  8. 前端 40 tests / lint / format:check / build；后端 52 tests 全绿（见上）。
+- 额外：暗黑开/关；主题色 `#7c3aed` 写入 `--el-color-primary`；i18n 切 English 后 `Welcome back, 超级管理员` 再切回中文；403/404/500 页面文本与未登录未知路径 `redirect` 守卫；控制台 4 条均为故意触发的 400/401 网络日志，无 pageerror；侧边栏折叠 232→64px（`el-menu--collapse`）、44 图标/7 子菜单，展开后用户管理可见。
+- 截图/原始 JSON：`docs/evidence/stage5/`（登录页、admin 工作台、暗黑、受限工作台/管理页、F5 后、Access 刷新后、Refresh 失效登录页、折叠侧栏 + `e2e-results.json`、`layout-results.json`）。
+
+### 关键文件（Stage 5）
+
+- 请求层/API：`frontend/src/api/{http,auth}.ts`；stores：`frontend/src/stores/{auth,tabs,app}.ts`；路由：`frontend/src/router/{index,menuRoutes,viewLoader}.ts`
+- 布局/页面：`frontend/src/layouts/DefaultLayout.vue` + `layouts/components/*`；`views/{login,dashboard,placeholder,error}/…`；`components/Auth.vue`；`directives/auth.ts`
+- 配置/测试：`frontend/vitest.config.ts`、`frontend/src/test/setup.ts`、`frontend/src/**/__tests__/*.spec.ts`、`frontend/package.json`、`pnpm-lock.yaml`；`.github/workflows/frontend.yml` 加 `pnpm test`
+- 文档：`docs/stage5-acceptance.md`、`docs/evidence/stage5/*`
+
+### 本地验收残留（仅 data / 未手改 schema；后端与 Vite 已停）
+
+- MySQL 新增：`S5RT_MY0BT29Y_USERLIST` 角色 1 行（`data_scope=4`，权限 3，菜单 1001/1002/1007/1008）、`s5rt_my0bt29y` 用户 1 行；`sys_login_log` 增加 S5RT 用户 2 条与 admin 3 条（含一条错误验证码失败记录）。未新增/修改表，V1–V5 未改（启动日志 Flyway `Successfully validated 5 migrations`、`Current version ...: 5`）。
+- Redis：`auth:refresh:*` / `auth:perm:*` 验收键已清理；admin 无锁定键。Vite 5173 / 后端 8080 验收后停止。
+- 本地仍保留 Stage 4 的 `S4RT-*` 残留；与 Stage 5 无关。
 
 ## Stage 4 交付记录
 
