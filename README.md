@@ -1,10 +1,11 @@
 # Enterprise Platform
 
-多租户运营管理平台。**Stage 0（仓库与骨架）与 Stage 1（数据库与 Flyway）已完成**：当前有可运行的基础设施、前后端骨架与 V1–V4 数据库迁移，不包含业务逻辑，也不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）、Stage 1（数据库与 Flyway）与 Stage 2（公共基础设施）已完成**：当前有可运行的基础设施、前后端骨架、V1–V4 数据库迁移与统一的基础设施层，不包含业务逻辑，也不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
 - 后端：JDK 21、Spring Boot 4.0.11、Maven 多模块（`common` + 10 个 `module-*` + `admin-api`）；数据库层已接入 MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j。
+- 公共基础设施（`common`）：`Result`/`PageResult`/`ErrorCode`/`BusinessException`/全局异常处理、`TenantContext` + 当前用户占位、MyBatis-Plus 租户拦截与自动填充、`@AuditLog` 异步审计、TraceId、Jackson 3 配置。
 - 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios。
 - 基础设施：MySQL 8.4 LTS、Redis 7、MinIO 兼容对象存储（Silo）。
 - 工具链：Spotless、ESLint、Prettier、Husky、commitlint、GitHub Actions。
@@ -20,10 +21,11 @@
 ├── docker-compose.yml            # MySQL 8.4 + Redis 7 + MinIO 兼容存储
 ├── backend/
 │   ├── pom.xml                   # Maven 父 POM（Java 21、Boot 4.0.11、Spotless）
-│   ├── common/                   # 共享层（当前仅 package-info）
+│   ├── common/                   # Result/异常/TenantContext/审计/Trace/Jackson/MyBatis-Plus 处理器
 │   ├── module-iam/ ... module-crm/  # 10 个业务模块占位，各有一个 pom.xml
 │   └── admin-api/                # 唯一可启动应用：Actuator + springdoc + 占位 Controller
-│       ├── src/main/java/.../config/MybatisPlusConfig.java  # 分页 + 乐观锁插件
+│       ├── src/main/java/.../config/  # MyBatis-Plus(租户→分页→乐观锁)、springdoc 分组、审计配置
+│       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2 自测入口
 │       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子
 ├── frontend/
 │   ├── src/api/                  # axios 健康检查客户端
@@ -150,7 +152,7 @@ pnpm dev
 ## 验证命令
 
 ```bash
-# 后端格式化门禁 + 测试（3 个测试：health / placeholder / springdoc；使用 H2 test profile，Flyway 在测试中关闭）
+# 后端格式化门禁 + 测试（22 个测试；使用 H2 test profile，Flyway 在测试中关闭）
 mvn -f backend/pom.xml spotless:check
 mvn -f backend/pom.xml test
 
@@ -165,9 +167,21 @@ CI 由两个独立 workflow 组成：
 - [.github/workflows/backend.yml](./.github/workflows/backend.yml)：`mvn spotless:check` + `mvn test`
 - [.github/workflows/frontend.yml](./.github/workflows/frontend.yml)：ESLint + Prettier 检查 + `pnpm build`
 
+## Stage 2 自测入口（dev/test）
+
+- 开关：`platform.test.enabled`（`application-dev.yml` 读取 `TEST_ENDPOINTS_ENABLED`，默认 true；设为 false 即关闭）。
+  相关 `TestController`、`TestContextFilter` 只在开关为 true 时注册，生产 profile 默认不加载。
+- 租户/用户模拟头：`X-Test-Tenant-Id`、`X-Test-User-Id`；不传时使用占位 `CurrentUserProvider`（`admin`，用户 1 / 租户 1）。
+- `GET /test/errors/{business|unknown|unauthorized|forbidden}`、`POST /test/validation`、`GET /test/trace`、
+  `GET /test/serialization`、`POST|GET|PUT|DELETE /test/crud/configs`（基于真实 `sys_config`，验证 tenant_id、
+  created_by、乐观锁、逻辑删除与跨租户隔离；写接口带 `@AuditLog`）。
+- 测试 profile 的 H2 schema 只创建 `sys_config` 与 `sys_audit_log`，不执行 MySQL 专用 Flyway 脚本。
+
 ## 当前阶段范围
 
 - Stage 0：模块目录/POM、启动类、配置、健康检查、springdoc、占位 Controller、前端占位页、基础设施和 CI。
 - Stage 1：V1–V4 迁移（28 张表：平台/工作流/CRM）与种子数据；MyBatis-Plus 3.5.17、Flyway 11.14.1。
-- `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口，也不使用统一 `Result` 响应。
+- Stage 2：统一 Result/异常与校验、多租户上下文/拦截、自动填充、逻辑删除/乐观锁/分页、异步审计与脱敏、
+  TraceId、Jackson（Long→String、时间格式）、springdoc 分组 + Bearer、自测入口与 22 个测试。
+- `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口，仍保留初始的 `{"status":"ok"}` 形状。
 - 不写业务逻辑；不引入 Spring Cloud。

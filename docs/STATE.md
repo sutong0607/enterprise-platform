@@ -5,36 +5,42 @@
 
 ## 当前目标
 
-Stage 1 已完成并通过数据库验收；Stage 2（公共基础设施）待开始。
+Stage 2 已完成并通过验收；Stage 3（认证授权）待开始。
 
 ## 已完成
 
-- Stage 1：MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j、分页/乐观锁插件；
-  dev 的 Flyway + 数据源配置；V1–V4 迁移（28 张业务表 + 种子，125 菜单 / 118 权限 / 33 字典）；
-  H2 测试 profile。
-- 验收：Flyway 4 个脚本全 success、29 张表与清单一致、审计字段齐全、0 物理外键、最大索引数 6、
-  `sys_audit_log` 26 个 RANGE 月度分区 + pmax、权限码全部三段式、空库重放成功（临时库已删除）。
-- 超管：`admin` / `Admin@123456`（BCrypt `$2a$10$` 60 字符，仅本地）。
-- `mvn spotless:check test`：3 tests，0 failures。启动日志无 ERROR，健康检查 `{"status":"UP"}`。
+- Stage 2：common 统一 Result/PageResult/ErrorCode/BusinessException/GlobalExceptionHandler；
+  TenantContext + CurrentUser 占位；MyBatis-Plus 租户拦截（忽略 `sys_tenant`、`flyway_schema_history`）、
+  MetaObjectHandler、逻辑删除/乐观锁/分页；@AuditLog AOP + 虚拟线程显式快照 + 脱敏；
+  TraceIdFilter/MDC pattern；Jackson 3（Long→String、时间格式、忽略未知字段）；springdoc 分组 + Bearer；
+  dev/test 可开关的 TestController（platform.test.enabled / TEST_ENDPOINTS_ENABLED）。
+- 验收：`mvn spotless:check test` 22 tests，0 failures；真实 MySQL 上 E 1–8 项全部通过；
+  日志 `X-Trace-Id` 与 MDC trace 一致；Swagger UI 有 Platform/Workflow/CRM 分组和 Authorize 按钮。
+- 超管仍为 `admin` / `Admin@123456`（BCrypt `$2a$10$`），种子和 Stage 1 迁移未变。
 
 ## 未完成 / 已知问题
 
-- Compose 的 `mysql` 容器因本机 MySQL 26.7.0 占用 3306 未启动；当前验收使用本机 MySQL + Compose Redis。
-- Flyway 对 MySQL 26.7 给出版本偏新的 WARN；`TINYINT(1)` 有 display width 弃用 WARN，均不影响迁移 success。
-- Redis 客户端依赖尚未接入（配置已引用 `.env`）。
-- Stage 2–14 尚未开始。
+- Stage 3 之前：Spring Security 7、Redis 客户端均未引入（按约束）；`CurrentUserPlaceholderConfig`
+  返回占位用户 admin / 用户 1 / 租户 1，Stage 3 必须替换为登录上下文 Provider。
+- 本地验收通过 API 逻辑删除了 3 条 `sys_config` 测试行（deleted=1），`sys_audit_log` 保留 7 条测试审计。
+- Compose 的 mysql 容器仍因本机 MySQL 26.7.0 占用 3306 未启动；Stage 2 验收使用本机 MySQL。
 
 ## 下一步
 
-1. 读 `HANDOFF.md`、`docs/STAGES.md` 的 Stage 2 验收清单，从 `main` 新建 `stage-2`。
-2. Stage 2 准备：Result/PageResult/ErrorCode/BusinessException/全局异常、TenantContext 与多租户拦截、
-   MetaObjectHandler、逻辑删除、`@AuditLog` AOP、TraceIdFilter、Jackson/springdoc 配置与测试。
+1. 读 `docs/STAGES.md` Stage 3；确认干净后从 `main` 建 `stage-3`。
+2. 准备 Spring Security 7 + JWT 双令牌、Redis 客户端、验证码、Refresh 轮换/登出黑名单、失败锁定、
+   登录日志、UserPrincipal/JwtFilter、统一 401/403 Result、权限缓存与 `/auth/*` 集成测试。
+3. 替换 CurrentUser 占位 Provider 并保持 Stage 2 的 TenantContext、审计、异常契约稳定。
 
 ## 踩过的坑
 
-- Spring Boot 4 的 Flyway 自动配置在独立 `spring-boot-flyway`，只加 `flyway-core` 不会触发；已加 `spring-boot-starter-flyway`。
-- MyBatis-Plus 3.5.18+ 对齐 Boot 4.1；本机 Boot 4.0.11 选择 3.5.17（Boot 4.0.x 线）。
-- `@ActiveProfiles("test")` 前需把 `spring.profiles.active` 改为 `spring.profiles.default: dev`，否则测试会叠加 dev 数据源。
-- 导入 MyBatis-Plus 后 `@SpringBootTest` 需要 DataSource；测试用 H2 内存库 + 关闭 Flyway，CI 不依赖 MySQL。
-- 本机默认 `java` 为 8，需 `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`。
-- MySQL 非交互验证使用 `MYSQL_PWD`；Redis 在本机仅在 Compose 容器内，`docker compose exec redis ... redis-cli`。
+- Boot 4 的 AOP starter 是 `spring-boot-starter-aspectj`（不是 `spring-boot-starter-aop`）。
+- Jackson 3 移除了 `SerializationFeature.WRITE_DATES_AS_TIMESTAMPS`；Boot 4 自定义器是
+  `org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer`，HTTP 类型是 `tools.jackson`。
+- 改完 `common` 后必须 `mvn -f backend/pom.xml install -DskipTests` 再 `-pl admin-api spring-boot:run`；
+  否则会加载 `~/.m2` 里的旧 common（曾出现找不到 `AuditLogRecorder`）。
+- 测试 profile 需要 `spring.sql.init.schema-locations=classpath:test-schema.sql`（仅
+  `sys_config`、`sys_audit_log` 的 H2 简化表）；Flyway 在测试关闭，避免 MySQL 分区语法。
+- `@ActiveProfiles("test")` 与 `spring.profiles.default: dev` 配合；不要把 dev profile 叠加进测试。
+- 未知异常测试会按设计打印 `ERROR` 日志（含堆栈），但 HTTP 响应只返回通用 `系统内部错误`。
+- MySQL 非交互验证用 `MYSQL_PWD`；Redis 仍在 Compose 容器内，本机没有 `redis-cli`。

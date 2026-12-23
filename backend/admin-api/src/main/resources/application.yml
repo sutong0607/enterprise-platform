@@ -6,7 +6,6 @@ spring:
     default: dev
   jackson:
     time-zone: Asia/Shanghai
-    default-property-inclusion: non_null
 
 server:
   port: ${SERVER_PORT:8080}
@@ -40,3 +39,16 @@ springdoc:
     operations-sorter: alpha
     tags-sorter: alpha
   show-actuator: false
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-}] [%thread] %logger{36} - %msg%n"
+
+mybatis-plus:
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
