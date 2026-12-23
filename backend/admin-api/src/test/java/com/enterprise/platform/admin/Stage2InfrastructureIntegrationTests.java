@@ -66,7 +66,9 @@ class Stage2InfrastructureIntegrationTests {
         .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.type").value("http"))
         .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
         .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.bearerFormat").value("JWT"))
-        .andExpect(jsonPath("$.paths['/placeholder']").exists());
+        .andExpect(jsonPath("$.paths['/placeholder']").exists())
+        .andExpect(jsonPath("$.paths['/auth/login']").exists())
+        .andExpect(jsonPath("$.paths['/auth/me']").exists());
     for (String group : new String[] {"platform", "workflow", "crm"}) {
       mockMvc.perform(get("/v3/api-docs/" + group)).andExpect(status().isOk());
     }
@@ -363,7 +365,7 @@ class Stage2InfrastructureIntegrationTests {
     assertThat(output.getOut()).containsPattern("\\[" + requested + "\\].*stage2 trace probe");
 
     MvcResult generated =
-        mockMvc.perform(get("/placeholder")).andExpect(status().isOk()).andReturn();
+        mockMvc.perform(get("/test/trace")).andExpect(status().isOk()).andReturn();
     assertThat(generated.getResponse().getHeader("X-Trace-Id")).matches("[A-Za-z0-9_-]{8,64}");
   }
 

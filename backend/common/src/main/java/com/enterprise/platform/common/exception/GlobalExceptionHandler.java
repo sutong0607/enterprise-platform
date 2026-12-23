@@ -13,6 +13,8 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
@@ -45,6 +47,16 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(ForbiddenException.class)
   public ResponseEntity<Result<Void>> handleForbidden(ForbiddenException ex) {
     return error(ErrorCode.FORBIDDEN, ex.getMessage(), null);
+  }
+
+  @ExceptionHandler(AuthenticationException.class)
+  public ResponseEntity<Result<Void>> handleAuthentication(AuthenticationException ex) {
+    return error(ErrorCode.UNAUTHORIZED, "未认证或登录已过期", null);
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity<Result<Void>> handleAccessDenied(AccessDeniedException ex) {
+    return error(ErrorCode.FORBIDDEN, "无访问权限", null);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

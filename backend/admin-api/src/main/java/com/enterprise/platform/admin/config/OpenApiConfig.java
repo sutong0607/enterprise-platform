@@ -21,7 +21,8 @@ public class OpenApiConfig {
             new Info()
                 .title("Enterprise Platform Admin API")
                 .version(version)
-                .description("Enterprise Platform Admin API (Stage 2 common infrastructure)."))
+                .description(
+                    "Enterprise Platform Admin API (Stage 3 authentication + Stage 2 common infrastructure)."))
         .components(
             new Components()
                 .addSecuritySchemes(
@@ -39,7 +40,7 @@ public class OpenApiConfig {
     return GroupedOpenApi.builder()
         .group("platform")
         .displayName("Platform")
-        .pathsToMatch("/placeholder/**", "/test/**")
+        .pathsToMatch("/auth/**", "/placeholder/**", "/test/**")
         .build();
   }
 

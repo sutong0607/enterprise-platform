@@ -20,6 +20,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,6 +67,13 @@ public class TestController {
   @Operation(summary = "Throw an unexpected exception with a secret internal message")
   public Result<Void> unknownError() {
     throw new IllegalStateException("内部秘密：不应出现在响应中");
+  }
+
+  @GetMapping("/security/forbidden")
+  @PreAuthorize("hasAuthority('stage3:never:granted')")
+  @Operation(summary = "Require an authority the admin test user does not have")
+  public Result<Void> forbiddenByMethodSecurity() {
+    return Result.success();
   }
 
   @PostMapping("/validation")

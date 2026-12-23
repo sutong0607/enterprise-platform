@@ -1,5 +1,6 @@
 package com.enterprise.platform.admin;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -30,7 +31,7 @@ class AdminApiApplicationTests {
   @Test
   void placeholderControllerReturnsOk() throws Exception {
     mockMvc
-        .perform(get("/placeholder"))
+        .perform(get("/placeholder").with(user("admin")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("ok"));
   }
