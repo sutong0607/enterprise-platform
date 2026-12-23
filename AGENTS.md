@@ -31,6 +31,8 @@ frontend/src/{api,components,layouts,router,stores,views,directives,hooks,utils,
 4. 写完自检：能否编译？是否有测试？是否符合规范？
 5. 不确定先问，不臆造字段或接口
 6. 阶段结束：跑验收清单；PASS 后更新 HANDOFF.md 进度
+7. 每个新会话开始：先读 HANDOFF.md 与 docs/STAGES.md，确认当前 Stage 与下一步再动手；
+   不要跳阶段；阶段结束按 STAGES.md 的验收清单自检并更新 HANDOFF.md。
 
 ## Git 规则
 - 阶段开始：确认 git status 干净，创建分支 stage-N
