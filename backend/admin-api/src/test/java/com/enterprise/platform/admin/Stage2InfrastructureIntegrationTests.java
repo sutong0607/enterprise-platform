@@ -68,7 +68,10 @@ class Stage2InfrastructureIntegrationTests {
         .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.bearerFormat").value("JWT"))
         .andExpect(jsonPath("$.paths['/placeholder']").exists())
         .andExpect(jsonPath("$.paths['/auth/login']").exists())
-        .andExpect(jsonPath("$.paths['/auth/me']").exists());
+        .andExpect(jsonPath("$.paths['/auth/me']").exists())
+        .andExpect(jsonPath("$.paths['/system/users']").exists())
+        .andExpect(jsonPath("$.paths['/system/roles/{id}/assign']").exists())
+        .andExpect(jsonPath("$.paths['/test/data-scope/customers']").exists());
     for (String group : new String[] {"platform", "workflow", "crm"}) {
       mockMvc.perform(get("/v3/api-docs/" + group)).andExpect(status().isOk());
     }

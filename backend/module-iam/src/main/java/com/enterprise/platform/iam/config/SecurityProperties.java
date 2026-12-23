@@ -6,6 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "platform.security")
 public record SecurityProperties(
     Jwt jwt,
+    String defaultTenantCode,
     long captchaTtlSeconds,
     int loginMaxFailures,
     long loginFailureWindowSeconds,

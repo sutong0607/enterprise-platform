@@ -5,66 +5,63 @@
 
 ## 当前目标
 
-Stage 3（认证授权 / module-iam）已完成并通过验收；Stage 4（RBAC/组织/菜单/数据权限）待开始。
+Stage 4（RBAC / 组织 / 菜单 / 数据权限）已完成并通过验收；Stage 5（前端骨架与权限接入）待开始。
 
 ## 已完成
 
-- Stage 1：V1–V4 Flyway 迁移；28 张业务表 + `flyway_schema_history`；admin/Admin@123456（本地）BCrypt 种子、
-  SUPER_ADMIN、125 菜单、118 权限。
-- Stage 2：common 的 Result/PageResult/ErrorCode/异常处理、TenantContext、MyBatis-Plus 租户/自动填充/分页/乐观锁/
-  逻辑删除、@AuditLog 虚拟线程审计与脱敏、TraceId、Jackson 3、springdoc 分组 + Bearer、dev/test 自测入口。
-- Stage 3：Spring Security 7 无状态过滤链（默认拒绝，放行 captcha/login/refresh/health/docs，`/test/**` 受开关控制）；
-  `JwtAuthenticationFilter` + `UserPrincipal` + `SecurityContextCurrentUserProvider`；BCrypt 登录 + 4 位 PNG 验证码；
-  Access JWT 30min（userId/tenantId/jti/permissions/permDigest）、Refresh 随机 token 7d、Redis GETDEL 轮换、登出 jti
-  黑名单（TTL=剩余 access 寿命）；5 次失败锁 15 分钟、sys_login_log、权限 Redis 缓存（300s）与失效入口；
-  `/auth/captcha|login|refresh|logout|me`；401/403 统一 Result + traceId；方法级 403。
-- 测试：`mvn -B -ntp spotless:check test` → **32 tests，0 failures，7 classes**（Stage3AuthIntegrationTests 10 个；
-  Stage 2 原有 22 个全部保留通过；测试 schema 已含 IAM 表与种子，test profile 用 InMemoryAuthStore，不连 Redis）。
-- 真实联调（MySQL 26.7.0 + Compose Redis 7）：F 1–9 全部 PASS；captcha TTL 119s 且 Redis 有答案；登录返回 118
-  权限；错密/未知用户同文案；第 5 次失败锁；无 token 401；/auth/me 200 + roles/权限/菜单树；旧 refresh 401；
-  登出后旧 access 401；消息结构均带 traceId。验收后清理了 Redis `auth:*` 测试键（admin 已解锁），登录日志
-  留下 7 失败 + 1 成功记录。详见 `HANDOFF.md` 的验收表。
-- 依赖：Boot 4.0.11、Security 7.0.10、Redis starter（Lettuce 6.8.2）、JJWT 0.13.0、springdoc 3.0.3。
-  JWT 选择 JJWT 的原因：自包含 HMAC 签发/验签，避免 oauth2 Resource Server/JWK 自动配置，便于 jti 黑名单和权限缓存。
-- 超管仍为 `admin` / `Admin@123456`（BCrypt `$2a$10$`），无新迁移、未手改表结构。
+- Stage 1：V1–V4 Flyway；28 张业务表 + history；admin/Admin@123456（本地 BCrypt）种子、SUPER_ADMIN、125 菜单、118 权限。
+- Stage 2：common 统一 Result/异常/校验、TenantContext、MyBatis-Plus 租户/自动填充/分页/乐观锁/逻辑删除、
+  @AuditLog 虚拟线程审计与脱敏、TraceId、Jackson 3、springdoc；dev/test 自测入口（本轮 H2 schema 扩全）。
+- Stage 3：Security 7 无状态链、JWT Access 30min/Refresh 7d 轮换、验证码、BCrypt、失败锁定、登出黑名单、权限缓存、
+  `/auth/*`；Stage4 tenantCode 可选（缺省 default 租户）、按 (tenant_id,username) 登录、租户化失败 key、禁用/删除用户旧 token 失效。
+- Stage 4：Flyway V5（`sys_role_dept`、`crm_customer.dept_id`、data_scope 注释/字典校正），部门树+物化 path 移动子树，
+  用户/角色/菜单/权限管理 API，角色菜单+权限码双过滤动态菜单，`@DataScope` 五种范围（AOP 解析 + QueryWrapper 注入）、
+  dataScope demo `/test/data-scope/customers`，角色/用户角色/权限变更后 afterCommit 缓存失效，租户隔离/越权测试。
+- 权限矩阵文档：`docs/permission-matrix.md`（角色 × 权限点 × 数据范围 + 118 权限点模块清单 + 边界）。
+- 测试：**52 tests / 0 failures / 0 errors / 9 test classes**；32 既有 + Stage4 集成 11 + 数据范围单元 9。
+  越权相关 3 个集成用例单列（无权限 403、非本部门/本人修改 404 数据不变、跨租户读/改 404）。
+- 真实 MySQL 26.7.0 + Compose Redis 7 验收 PASS：F1/F2/F3(5 种范围)/F5/F6 真机；F4 由 H2 双租户 fixture；F7 52 tests；
+  F8 矩阵文档。tenantCode 显式 default/非法、真实 Redis 授权→200→撤销→403、OpenAPI `/system/**` 也已验。
+  V5 由 Flyway 成功应用（version 5 success=1）；未手改 schema。
+- 本地验收残留：API 创建的 `S4RT-*` 角色 10、用户 10、部门 3、crm_customer 4 行、S4RT 用户登录日志 10 条；
+  Redis `auth:*` 验收后已清空（admin 未锁定）。既有 Stage2/3 测试日志与残留保留。
 
-## 未完成 / 已知限制
+## 未完成 / 已知边界
 
-- Stage 4 未开始。角色/菜单/用户 CRUD、@DataScope、越权校验、权限矩阵文档都留给 Stage 4。
-- 角色变更目前仅提供缓存失效入口 `PermissionService.evictUserPermissions(tenantId,userId)` 并已测试；尚无角色变更
-  API，Stage 4 的写操作必须在提交后调用它，`JwtAuthenticationFilter` 每请求重新取权限，失效后即可生效。
-- 登录只有 username、没有 tenantCode；`findUserByUsername` 按 id 取第一条，而 `sys_user` 唯一键是
-  `(tenant_id,username)`，同名跨租户暂不能同时正常登录。Stage 4 需增加 tenantCode 或把登录用户名收敛为全局唯一。
-- Stage 3 未改前端；Stage 5 接入时 accessToken 只能放内存，禁止 localStorage。
-- `/placeholder` 现在无 token 为 401；`/test/**` 仅开关开启时可用；dev/test 模拟上下文仍需 `X-Test-Tenant-Id` +
-  `X-Test-User-Id`（已无占位 admin 回退，建议两个头同时给）。
-- 本地仍有 Stage 2 验收留下的 3 条软删 sys_config、7 条 sys_audit_log；Stage 3 验收留下 7 条失败 +1 条成功
-  sys_login_log。Redis 的 auth:* 已清空。
-- Compose 的 mysql 容器因本机 MySQL 26.7.0 占用 3306 未启动；Redis 在 Compose 中运行。
+- Stage 5 未开始（前端登录/动态路由/v-auth/统一请求层/权限接入，Access 仅内存）。
+- **`@DataScope` 目前只接入 demo 的 crm_customer `list/get/update`**；`/system/users` 等管理列表仍是 @PreAuthorize +
+  tenant 归属校验，不按 dataScope 过滤（permission-matrix 已明确）。Stage6 如要管理列表数据范围需自行接入。
+- 多租户登录：optional `tenantCode` 已解决同名跨租户（缺省 default；无效租户 400）；失败 key 已按 tenantId 隔离。
+- 角色/用户菜单/角色权限/自定义部门的分配接口已存在；**角色权限树/菜单树配合前端**留 Stage5/6。
+- 权限点只提供列表/按模块查询，不提供 CRUD（按任务要求）；权限矩阵中的 20 个 system 管理码由种子提供。
+- 关系表用硬删除替换（Stage1 唯一键不含 deleted）；角色/用户名软删除后不能立即复用同 code/username（建新前注意）。
+- `/test/data-scope/customers` 仅 `platform.test.enabled=true` 时存在（`/test/**` 同时由开关放行），它只做 isAuthenticated，
+  不是正式业务接口；生产应关闭。
+- 本地 H2 与 MySQL 的 data_scope 2/3 旧注释/字典已按 Stage4 要求校正为：2 本部门、3 本部门及下级。Stage4 前旧文档/旧记录中若出现
+  2/3 对调，以 HANDOFF 的 Stage4 契约与 V5 为准。
 
-## 下一步
+## 下一步：Stage 5
 
-1. 从干净的 `main` 建 `stage-4`，先读 `docs/STAGES.md` Stage 4 和 HANDOFF 的 Stage 4 准备项，输出 ≤10 步计划。
-2. 做部门树/用户/角色/菜单/权限/数据权限；所有变更成功后调用 `evictUserPermissions`；接口按权限码加
-   `@PreAuthorize`，越权/跨租户用例与权限矩阵文档一起交付。
-3. 决定并实现多租户登录定位（tenantCode 或全局唯一用户名），保持 `/auth/*` 现有响应字段和 32 个测试基线。
+1. 从干净 main 建 `stage-5`，读 STAGES Stage5/HANDOFF，先输出 ≤10 步计划。
+2. 前端 axios 请求层解包 Result、401 refresh 一次重试、403/500；Pinia auth store 的 Access **只放内存**，禁止 localStorage。
+3. 登录页（tenantCode 可选）、`/auth/me` 动态路由 + 权限码；路由守卫/403/404/500、布局多级菜单、v-auth/<Auth>、暗黑/i18n。
+4. 用真实后端验证：登录→工作台；换角色菜单；无权限按钮不显示；Access 过期自动刷新；Refresh 失效跳登录；单测全绿。
+5. 不要假定 `@DataScope` 会过滤管理列表；不要改 Stage4 52 测试基线（可加不破）。
 
-## 踩过的坑
+## 踩过的坑（Stage4 新增）
 
-- 改 `common` 后必须 `mvn -f backend/pom.xml install -DskipTests` 再 `-pl admin-api spring-boot:run`，否则加载旧 common。
-- Boot 4 的 AOP starter 名是 `spring-boot-starter-aspectj`，不是 `spring-boot-starter-aop`；测试 MockMvc 注解在
-  `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`；`starter-webmvc-test` 才有。
-- Jackson 3：HTTP `JsonMapper` 是 `tools.jackson.databind.json.JsonMapper`；请求时间用 `LocalDateTime` 格式化。
-- 测试 profile 只用 `test-schema.sql`（当前含 sys_config/sys_audit_log + 8 张 IAM 表）；Flyway 关闭，避免 MySQL 分区语法。
-  测试 `@ActiveProfiles("test")` 不叠加 dev；`application-test.yml` 覆盖 JWT secret；关闭 Redis health indicator。
-- 新增 `@MapperScan` 会让 MyBatis-Plus 自动 Mapper 扫描退让：`IamMapperConfig` 扫 IAM 包，`AdminMapperConfig` 显式扫
-  `com.enterprise.platform.admin.test`，否则 TestConfigMapper 会 NoSuchBeanDefinition。
-- Boot 4 安全自动配置在 `org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration`；
-  已从 AdminApiApplication 排除，否则启动日志会生成默认内存用户密码（不用于我们的 JWT 链）。
-- Spring Security 7 的 `AccessDeniedException` 会被 common `@RestControllerAdvice` 的 `Exception` 捕获为 500，除非在
-  `GlobalExceptionHandler` 显式处理；已添加 AuthenticationException→401、AccessDeniedException→403。
-- H2 自定义 mapper 结果行依赖 `map-underscore-to-camel-case: true`；新增 IAM `@Select` 都用该映射。
-- 方法级 `@PreAuthorize` 入口用 `@AuthenticationPrincipal UserPrincipal`；`/auth/logout` 是受保护接口，非放行列表。
-- Redis 在 Compose 容器内；本机无 redis-cli。读取用
-  `docker compose exec -T redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli --raw GET "key"'`，清理用 scan+DEL。
-- Stage 2 trace 生成测试原用 `/placeholder`，Stage 3 已改为允许的 `/test/trace`；`/placeholder` 不再免认证。
+- `@MapperScan` 是全局替代自动扫描：必须显式列出 `com.enterprise.platform.iam.mapper`、`...iam.rbac.mapper`、`...iam.datascope`
+  和 `com.enterprise.platform.admin.test`；漏一个会在 Spring 启动时 NoSuchBeanDefinition。admin test 的 Mapper 仍由 `AdminMapperConfig` 独立扫描。
+- V1 的 data_scope 注释/V4 字典旧标签与任务要求 2/3 对调；V5 用 `ALTER ... MODIFY ... COMMENT` + `UPDATE sys_dict_data` 校正，
+  不要直接改已应用 V1–V4（Flyway checksum）。
+- MySQL `sys_user` 唯一 `(tenant_id,username)` 已存在；不要重复加；登录必须带 tenant 条件；Redis 失败计数 key 已加 tenantId。
+- Stage4 `@DataScope` 选择 Wrapper 注入而非全局拦截器：显式、可单测、不碰 JSqlParser 别名；租户插件仍独立先加 tenant 条件。
+- `DataScopeResolver` 用 `@InterceptorIgnore(tenantLine="true")` 的 IAM 查询（登录/解析在 TenantContext 之前/之外也需要）；
+  这些 SQL 必须显式带 tenant_id，不要误以为拦截器会自动补。
+- 数据范围空集合要生成 `1=0` 而不是无条件；多角色最宽序 ALL>DEPT_AND_CHILDREN>CUSTOM>DEPT>SELF；无角色 SELF。
+- 管理列表的权限与行级数据范围不是同一件事；`/system/users` 未 scope 过滤，别把 demo 当作管理列表。
+- 关系分配用硬删除+重插（`RbacRelationMapper`），否则唯一键不含 deleted 会冲突；关系的 tenant_id 都要显式。
+- `RoleAdminService.assign` 会在事务提交后逐用户 evict；真实 Redis 已验 403→授权→200→撤销→403。仅测试 H2 内存不够。
+- 测试 profile 新 H2 schema 包含 sys_tenant/sys_dept/sys_role_dept/crm_customer 等；任何新种子扩大都要同步，否则 Stage3 登录会挂。
+- 真实运行时第二租户/租户管理 API 尚无，F4 跨租户由 H2 fixture 验证；本地验收后清了 auth:*，admin 未锁。
+- 改了 module-iam 后先 `mvn install -DskipTests` 再 `spring-boot:run`（否则 ~/.m2 旧 jar；与 Stage2/3 同理）。

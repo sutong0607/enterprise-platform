@@ -13,7 +13,8 @@ public final class AuthDtos {
       @NotBlank(message = "username 不能为空") @Size(max = 64, message = "username 长度不能超过 64") String username,
       @NotBlank(message = "password 不能为空") @Size(max = 128, message = "password 长度不能超过 128") String password,
       @NotBlank(message = "uuid 不能为空") String uuid,
-      @NotBlank(message = "code 不能为空") String code) {}
+      @NotBlank(message = "code 不能为空") String code,
+      @Size(max = 64, message = "tenantCode 长度不能超过 64") String tenantCode) {}
 
   public record RefreshRequest(@NotBlank(message = "refreshToken 不能为空") String refreshToken) {}
 
@@ -42,6 +43,7 @@ public final class AuthDtos {
       String componentPath,
       String icon,
       String permissionCode,
+      String perms,
       Integer sortNo,
       Integer visible,
       List<MenuNode> children) {}

@@ -71,7 +71,6 @@ public class AuthService {
 
   public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
     String username = request.username() == null ? "" : request.username().trim();
-    String failureKey = normalizeUsername(username);
     String storedCode = authStore.consumeCaptcha(request.uuid());
     if (storedCode == null
         || request.code() == null
@@ -80,9 +79,20 @@ public class AuthService {
       throw new BusinessException(ErrorCode.PARAM_ERROR, CAPTCHA_INVALID);
     }
 
-    AuthUserRow user = authMapper.findUserByUsername(username);
+    String tenantCode =
+        request.tenantCode() == null || request.tenantCode().isBlank()
+            ? properties.defaultTenantCode()
+            : request.tenantCode().trim();
+    Long tenantId = authMapper.findActiveTenantIdByCode(tenantCode);
+    if (tenantId == null) {
+      recordLogin(null, null, username, false, "租户不存在或已停用", httpRequest);
+      throw new BusinessException(ErrorCode.PARAM_ERROR, "租户不存在或已停用");
+    }
+    String failureKey = tenantId + ":" + normalizeUsername(username);
+
+    AuthUserRow user = authMapper.findUserForLogin(tenantId, username);
     if (authStore.isLoginLocked(failureKey)) {
-      recordLogin(tenantOf(user), idOf(user), username, false, ACCOUNT_LOCKED, httpRequest);
+      recordLogin(tenantId, idOf(user), username, false, ACCOUNT_LOCKED, httpRequest);
       throw new BusinessException(ErrorCode.UNAUTHORIZED, ACCOUNT_LOCKED);
     }
 
@@ -96,10 +106,10 @@ public class AuthService {
               failureKey, Duration.ofSeconds(properties.loginFailureWindowSeconds()));
       if (failures >= properties.loginMaxFailures()) {
         authStore.lockLogin(failureKey, Duration.ofSeconds(properties.loginLockSeconds()));
-        recordLogin(tenantOf(user), idOf(user), username, false, ACCOUNT_LOCKED, httpRequest);
+        recordLogin(tenantId, idOf(user), username, false, ACCOUNT_LOCKED, httpRequest);
         throw new BusinessException(ErrorCode.UNAUTHORIZED, ACCOUNT_LOCKED);
       }
-      recordLogin(tenantOf(user), idOf(user), username, false, INVALID_CREDENTIALS, httpRequest);
+      recordLogin(tenantId, idOf(user), username, false, INVALID_CREDENTIALS, httpRequest);
       throw new BusinessException(ErrorCode.UNAUTHORIZED, INVALID_CREDENTIALS);
     }
 
@@ -233,10 +243,6 @@ public class AuthService {
 
   private String normalizeUsername(String username) {
     return username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
-  }
-
-  private Long tenantOf(AuthUserRow user) {
-    return user == null ? null : user.getTenantId();
   }
 
   private Long idOf(AuthUserRow user) {
