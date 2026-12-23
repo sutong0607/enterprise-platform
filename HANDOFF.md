@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-23（Asia/Shanghai）
-> 当前阶段：Stage 1 · 数据库与 Flyway ✅
+> 当前阶段：Stage 2 · 公共基础设施 ✅
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | Stage 0 | 约束初始化 + 仓库骨架 | ✅ |
 | Stage 1 | 数据库与 Flyway | ✅ |
-| Stage 2 | 公共基础设施 | ⬜ |
+| Stage 2 | 公共基础设施 | ✅ |
 | Stage 3 | 认证授权 | ⬜ |
 | Stage 4 | RBAC/组织/菜单/数据权限 | ⬜ |
 | Stage 5 | 前端骨架与权限接入 | ⬜ |
@@ -33,67 +33,68 @@
 - 后端：JDK 21 + Spring Boot 4.0.x + Spring Security 7 + MyBatis-Plus + MySQL 8.4 LTS + Redis 7 + Flyway + springdoc-openapi + MapStruct + Lombok
 - 部署：Docker Compose → 可选 K8s；CI 用 GitHub Actions
 
-到 Stage 1 为止已接入：后端 Spring Boot 4.0.11 Web MVC、Actuator、springdoc、MyBatis-Plus 3.5.17（分页 + 乐观锁插件）、Flyway 11.14.1、mysql-connector-j 26.10.0；前端 Vue 3.5、Pinia、Vue Router 4.6.5、Element Plus、axios。Security 7、MapStruct、Lombok、Redis 客户端等留待对应阶段接入，技术栈不替换。
+到 Stage 2 为止已接入：Spring Boot 4.0.11 Web MVC、Actuator、springdoc、MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j 26.10.0、Spring Validation、AspectJ（Boot 4 starter 名 `spring-boot-starter-aspectj`）、Jackson 3。前端 Vue 3.5、Pinia、Vue Router 4.6.5、Element Plus、axios。Spring Security 7、Redis 客户端、MapStruct、Lombok 留待对应阶段接入，技术栈不替换。
 
-## 下一步：Stage 2 · 公共基础设施
+## 下一步：Stage 3 · 认证授权
 
-准备项（详见 `docs/STAGES.md` Stage 2）：
+Stage 3 目标：Spring Security 7 + JWT 双令牌；详见 `docs/STAGES.md` Stage 3。准备项：
 
-1. 先读 `HANDOFF.md` 与 `docs/STAGES.md`，确认 git 干净后从 `main` 建 `stage-2`；先给 ≤10 步计划，确认后再写代码。
-2. 在 `common` / `admin-api` 配置层补齐统一返回与异常：`Result{code,message,data,traceId}`、`PageResult<T>`、`ErrorCode`、`BusinessException`、全局异常处理器、Jakarta Validation。
-3. `TenantContext` + 多租户拦截与清理；`MetaObjectHandler` 自动填充；逻辑删除配置；把租户拦截接入现有 `MybatisPlusConfig` 的分页/乐观锁插件链（后两者已在 Stage 1 注册）。
-4. `@AuditLog` AOP（脱敏、异步）、`TraceIdFilter`、Jackson 配置、springdoc 分组/鉴权；补单元与集成测试。
-5. 按 Stage 2 验收清单逐项自检 PASS 后：更新 HANDOFF → commit → `--no-ff` 合并 `main` → tag `stage-2-done`。
+1. 开始前确认 `git status` 干净，从 `main` 新建 `stage-3`；按 AGENTS 先复述理解 + ≤10 步计划再动手。
+2. 移除/替换 `CurrentUserPlaceholderConfig`：用 Spring Security 的 `UserPrincipal`/SecurityContext 提供 `CurrentUserProvider`；保留并适配现有 `TenantContext` 过滤器与清理逻辑。
+3. 引入 Spring Security 7、Redis 客户端；`SecurityConfig` 无状态、放行 `/auth/login`、captcha、springdoc/health（按需），方法级安全。
+4. 实现登录 + 图形验证码、BCrypt 校验（复用 `sys_user`，超管仍 `admin` / `Admin@123456`）、Access 30min + Refresh 7d（Redis 可吊销）、Refresh 轮换、登出黑名单、失败锁定、登录日志、`UserPrincipal`/`JwtFilter`、401/403 统一 JSON、权限缓存、`/auth/login|refresh|logout|captcha|me` 与集成测试。
+5. 复用 Stage 2 的 `Result`/`ErrorCode`/异常处理器与审计；阶段 PASS 后更新 HANDOFF，commit → `--no-ff` 合并 `main` → tag `stage-3-done`。
 
-## Stage 1 交付记录
+## Stage 2 交付记录
 
-### 依赖与 Flyway 配置
+### common 包清单（`com.enterprise.platform.common`）
 
-- 父 POM：`mybatis-plus.version=3.5.17`，用 dependencyManagement 管理 MyBatis-Plus。
-- `admin-api` 依赖：`spring-boot-starter-flyway`（Boot 4 的 Flyway 自动配置所在 starter）、
-  `flyway-core` / `flyway-mysql` 11.14.1、`mysql-connector-j` 26.10.0（runtime）、
-  `mybatis-plus-spring-boot4-starter` 3.5.17、`mybatis-plus-jsqlparser` 3.5.17、`h2`（test）。
-- `application-dev.yml`：数据源读取 `.env` 的 `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USER` / `DB_PASSWORD`；
-  `spring.flyway.enabled=true`、`locations=classpath:db/migration`、`baseline-on-migrate=true`。
-- `application.yml`：profile 改为 `spring.profiles.default: dev`（支持 `SPRING_PROFILES_ACTIVE=prod` 覆盖，测试 profile 也不再叠加 dev）。
-- 新增 `MybatisPlusConfig`：`PaginationInnerInterceptor(DbType.MYSQL, maxLimit=500)` + `OptimisticLockerInnerInterceptor`。
-- 测试：`application-test.yml` 使用 H2 内存库并关闭 Flyway，测试类 `@ActiveProfiles("test")`，`mvn test` 不依赖本机 MySQL。
+- `api`：`Result<T>`（code/message/data/traceId）、`PageResult<T>`（list/total/page/size）。
+- `exception`：`ErrorCode`、`BusinessException`、`UnauthenticatedException`、`ForbiddenException`、`GlobalExceptionHandler`（业务/校验/401/403/404/405/未知异常统一 Result；校验返回字段级 `data` 映射；未知异常 500、只返回通用文案并记录日志）。
+- `tenant`：`CurrentUser`、`CurrentUserProvider`、`TenantContext`（ThreadLocal + `Snapshot`/`capture`/`runWith`/`callWith`/`wrap` 显式异步传递）。
+- `audit`：`@AuditLog`、`AuditEvent`、`AuditLogRecorder`、`SensitiveDataMasker`、`AuditLogAspect`。
+- `web`：`TraceContext`、`TraceIdFilter`、`CurrentUserContextFilter`。
+- `json`：`JacksonConfiguration`、`LongToStringSerializer`（包装类型 Long → String；`LocalDateTime` 格式 `yyyy-MM-dd HH:mm:ss.SSS`；忽略未知字段）。
+- `mybatis`：`PlatformTenantLineHandler`、`PlatformMetaObjectHandler`。
 
-### 迁移脚本清单（`backend/admin-api/src/main/resources/db/migration/`）
+### 多租户 / 自动填充 / 插件
 
-- `V1__init_platform.sql`：19 张平台表（`sys_tenant`、`sys_user`、`sys_dept`、`sys_role`、`sys_user_role`、`sys_role_menu`、`sys_menu`、`sys_permission`、`sys_role_permission`、`sys_audit_log`、`sys_login_log`、`sys_dict_type`、`sys_dict_data`、`sys_config`、`sys_file`、`sys_notification`、`sys_notification_template`、`sys_job`、`sys_job_log`）。
-- `V2__init_workflow.sql`：5 张流程表（`wf_def`、`wf_instance`、`wf_task`、`wf_task_record`、`wf_form_def`）。
-- `V3__init_crm.sql`：4 张 CRM 表（`crm_customer`、`crm_contact`、`crm_opportunity`、`crm_follow_up`）。
-- `V4__init_seed.sql`：默认租户/总部/超管用户/超管角色、125 个菜单（含按钮）、118 个权限点、全量角色菜单与角色权限映射、10 类字典 33 条字典数据。
-- 全部表：InnoDB、`utf8mb4_0900_ai_ci`、BIGINT 主键（无 AUTO_INCREMENT）、统一 7 个审计字段、COMMENT 齐全、无物理外键、单表索引 ≤ 6、金额仅 `DECIMAL(18,4)`、时间统一 `DATETIME(3)`；`sys_audit_log` 使用 `PARTITION BY RANGE COLUMNS(created_at)` 月度分区（p202612–p202812 + pmax，共 26 个）。
+- **租户忽略表白名单**：仅 `sys_tenant`、`flyway_schema_history`；其余 28 张业务表均含 `tenant_id`，全部走租户拦截。当前没有其他无租户业务表。
+- `MybatisPlusConfig` 插件顺序：`TenantLineInnerInterceptor` → `PaginationInnerInterceptor`（maxLimit 500）→ `OptimisticLockerInnerInterceptor`。
+- `PlatformMetaObjectHandler` 自动填 `createdBy`、`createdAt`、`updatedBy`、`updatedAt`；`tenant_id` 由租户 INSERT 拦截自动写入。
+- 逻辑删除、默认雪花 ID 通过 `mybatis-plus.global-config.db-config` 配置；`deleted`、`version` 字段使用 `@TableLogic`/`@Version`。
+- 请求入口 `CurrentUserContextFilter` 用 `CurrentUserProvider` 初始化/清理 `TenantContext`；未传测试头时占位 Provider 返回 `admin`（用户 1 / 租户 1）。`TestContextFilter` 在 dev/test 下可用请求头覆盖。
 
-### 超管（仅本地开发）
+### 自测接口开关（dev/test）
 
-- 用户名：`admin`
-- 明文口令：`Admin@123456`
-- 存储：BCrypt，`$2a$10$` 前缀、60 字符哈希；生产环境必须更换。
-- 角色：`SUPER_ADMIN`，关联全部 125 个菜单与 118 个权限点。
+- 开关：`platform.test.enabled`；`application-dev.yml` 读取 `TEST_ENDPOINTS_ENABLED`，默认 `true`，`TEST_ENDPOINTS_ENABLED=false` 即关闭。`TestController`、`TestContextFilter` 由该开关条件注册；生产 profile 不加载。
+- 模拟头：`X-Test-Tenant-Id`、`X-Test-User-Id`；只读占位 Provider 仍返回 `admin` / 用户 1 / 租户 1。
+- 自测端点：`GET /test/errors/{business|unknown|unauthorized|forbidden}`、`POST /test/validation`、`GET /test/trace`、`GET /test/serialization`、`POST|GET|PUT|DELETE /test/crud/configs`（`sys_config` 真实表，带 `@AuditLog`；写入后读取 `tenant_id`、`createdBy`；tenant 条件隔离；`@Version`、逻辑删除）。
+- 测试 profile：H2 内存库 + `test-schema.sql`（仅 `sys_config`、`sys_audit_log`），Flyway 关闭。
 
-### 验证证据（2026-12-23，本机 MySQL 26.7.0 / `enterprise_platform`）
+### 审计、追踪、OpenAPI
 
-- Flyway：`flyway_schema_history` 4 条（V1–V4），全部 `success=1`；启动日志
-  `Successfully applied 4 migrations ... now at version v4`。
-- 表清单：28 张业务表 + `flyway_schema_history` = 29 张，与迁移脚本解析出的期望集合完全一致。
-- 审计字段：全部 28 张表均含 `tenant_id`、`created_by`、`created_at`、`updated_by`、`updated_at`、`deleted`、`version`。
-- 物理外键：`KEY_COLUMN_USAGE` / `REFERENTIAL_CONSTRAINTS` 计数均为 0。
-- 索引：`STATISTICS` 统计每表 ≤ 6（最大 6，`crm_opportunity`）。
-- 分区：`SHOW CREATE TABLE sys_audit_log` 含 `PARTITION BY RANGE COLUMNS(created_at)`，26 个分区（25 个月度 + pmax）。
-- 种子：`sys_menu` 125、`sys_permission` 118、`sys_role_menu` 125、`sys_role_permission` 118、`sys_tenant` 1、`sys_user` 1、`sys_role` 1、`sys_user_role` 1、`sys_dict_type` 10、`sys_dict_data` 33。
-- 权限码：118 个 `sys_permission.permission_code` 全部匹配 `^[a-z0-9]+:[a-z0-9]+:[a-z0-9]+$`；菜单中 118 个带权限码的菜单也全部匹配且都能关联到 `sys_permission`。
-- 空库重放：`enterprise_platform_stage1_fresh` 临时空库重新启动后，Flyway 验证并成功应用 4 个脚本，`flyway_schema_history` 4 条 success=1、29 张表、种子计数一致；验证后已删除临时库。
-- `mvn -f backend/pom.xml spotless:check test`：3 tests，0 failures；测试使用 H2 test profile，不依赖 MySQL。
-- 启动（加载 `.env`）：`/actuator/health` 返回 HTTP 200，响应体 `{"status":"UP"}`；启动日志无 ERROR、无缺失 bean。
-- Flyway 11.14.1 提示 MySQL 26.7 新于其已验证的 8.1（WARN，不阻止迁移成功，因此未升级 Flyway）；MySQL 26.7 对 `TINYINT(1)` 的 display width 提示为 WARN，不影响 success。
+- `@AuditLog(module, action, resource)` AOP 捕获用户/IP/UA/HTTP Method/路径/参数/成功或失败/耗时；参数按 JSON 字段名（password/passwd/pwd/token/secret/mobile/phone）与 11 位手机号脱敏；异步落 `sys_audit_log`。
+- 异步使用虚拟线程执行器 `auditExecutor`；在请求线程先 `TenantContext.capture()`，异步任务内 `TenantContext.runWith(snapshot, ...)`；不依赖 ThreadLocal 继承。审计收集/提交/落库失败均捕获并只记 WARN，不影响主流程。
+- `TraceIdFilter` 生成/接受安全 `X-Trace-Id`，写入 MDC 与响应头；日志 pattern 含 `%X{traceId:-}`。
+- springdoc 分组：`platform`（`/placeholder/**`、`/test/**`）、`workflow`（`/workflow/**`）、`crm`（`/crm/**`）；全局 `bearerAuth` HTTP Bearer(JWT) 安全方案；Swagger UI 分组下拉 + Authorize 按钮已验证。
+- 未新增 Redis 客户端、Spring Security 依赖（按约束留到 Stage 3）。
 
-## 已知限制 / 环境
+### 验收证据（2026-12-23，真实本机 MySQL 26.7.0）
 
-- 本机使用 Homebrew MySQL 26.7.0（3306 被它占用，Compose 的 `mysql` 容器仍未启动）；开发/验收按上轮修订口径使用本机 MySQL，Redis 使用已启动的 Compose 容器。
-- `spring.data.redis` 配置已引用 `.env`，但 Stage 1 未加入 Redis 客户端依赖；后续阶段接入。
-- MinIO 官方社区镜像不可用，compose 使用 MinIO 兼容的 Silo（`pgsty/silo`）分支。
-- 与当前 AGENTS 技术栈不符的旧草稿仍在 `git stash`（`stash@{0}`），未纳入当前代码。
-- 生产 profile 默认关闭 springdoc；staging/prod 需按需用环境变量开启。
+- `mvn -f backend/pom.xml spotless:check test`：**22 tests，0 failures**（6 个测试类；H2 test profile，不依赖 MySQL）。
+- 用真实 MySQL 启动后逐项实测：业务异常 400/code=1000；未知异常 500/code=500 且隐藏内部信息；未认证 401、无权限 403；字段级校验 400 且 `data` 含字段信息；不存在接口 404 均为标准 `{code,message,data,traceId}`。
+- 插入 `sys_config`（tenant 5 / user 42）：返回及库内 `tenant_id=5`、`created_by=42`、`created_at/updated_at` 非空；更新后 `version=1`；逻辑删除后 `deleted=1` 且按租户查询返回 404。
+- 跨租户：tenant 5 的数据 tenant 6 查询不到；相同 `config_key` 可由 tenant 6 独立创建；两边列表各自只有本租户记录。
+- 审计：tenant 9 的 `config-create` 异步写入 `sys_audit_log`（7 条测试审计）；`request_params` 中 password/token/mobile 值全部为 `***`，不含明文；`trace_id` 与响应头一致；记录 user_id=99、路径、方法、成功、耗时、IP/UA。
+- trace：`X-Trace-Id` 响应头 = 响应 body `traceId` = 日志行 `[traceId]`（已核对 `stage2-runtime-trace-*` 与 `stage2-final-unknown-trace`）。
+- Swagger：`/v3/api-docs/swagger-config` 含 Platform/Workflow/CRM；`/v3/api-docs/platform` 含 `bearerAuth`（http/bearer/JWT）；无头 Chrome 渲染的 Swagger UI 出现分组名与 `Authorize` 按钮。
+- 本地验收后 API 逻辑删除了 3 条 `sys_config` 测试行（`deleted=1`）；`sys_audit_log` 保留 7 条测试审计记录。
+
+## 前置阶段记录（保留要点）
+
+- Stage 1：Flyway 11.14.1 已应用 V1–V4，28 张业务表 + `flyway_schema_history`（29）；V1 19 张平台表、V2 5 张 workflow、V3 4 张 CRM、V4 默认租户/部门/超管/角色 + 125 菜单/118 权限/10 类 33 条字典；`sys_audit_log` 26 个 RANGE 月度分区。验收 PASS；空库重放通过。
+- **超管账号仍为 `admin`，明文口令仍为 `Admin@123456`**（BCrypt `$2a$10$` 60 字符）；仅本地开发，生产必须更换。
+- Flyway 对 MySQL 26.7 的“新于已验证 8.1”及 `TINYINT(1)` display width 仅打印 WARN；4 个脚本全部 success=1。Flyway 11.14.1 / MyBatis-Plus 3.5.17 / mysql-connector-j 26.10.0 / Boot 4.0.11。
+- 本机使用 Homebrew MySQL 26.7.0（3306 被它占用，Compose 的 `mysql` 容器仍未启动）；Redis 使用已启动的 Compose 容器（容器内 `redis-cli ping` 返回 PONG）。
+- `application-prod.yml` 默认关闭 springdoc；MinIO 官方镜像不可用，compose 使用 Silo 兼容分支；旧技术栈草稿仍在 `stash@{0}`，未纳入当前代码。

@@ -1,0 +1,46 @@
+DROP TABLE IF EXISTS sys_audit_log;
+DROP TABLE IF EXISTS sys_config;
+
+CREATE TABLE sys_config (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  config_key VARCHAR(128) NOT NULL,
+  config_value VARCHAR(2000) NOT NULL DEFAULT '',
+  config_name VARCHAR(128) NOT NULL,
+  is_system TINYINT NOT NULL DEFAULT 0,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_config PRIMARY KEY (id),
+  CONSTRAINT uk_config_key UNIQUE (tenant_id, config_key)
+);
+
+CREATE TABLE sys_audit_log (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  trace_id VARCHAR(64) NOT NULL DEFAULT '',
+  user_id BIGINT NOT NULL DEFAULT 0,
+  username VARCHAR(64),
+  module VARCHAR(64) NOT NULL DEFAULT '',
+  resource VARCHAR(64) NOT NULL DEFAULT '',
+  action VARCHAR(64) NOT NULL DEFAULT '',
+  http_method VARCHAR(16),
+  request_uri VARCHAR(512),
+  request_params VARCHAR(10000),
+  success TINYINT NOT NULL DEFAULT 1,
+  error_msg VARCHAR(1000),
+  ip VARCHAR(64),
+  user_agent VARCHAR(512),
+  duration_ms BIGINT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id)
+);
