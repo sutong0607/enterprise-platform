@@ -1,14 +1,14 @@
 # Enterprise Platform
 
-多租户运营管理平台。**当前为 Stage 0（仓库与骨架）**：只搭可运行的基础设施、后端和前端骨架，不包含业务逻辑，也不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）与 Stage 1（数据库与 Flyway）已完成**：当前有可运行的基础设施、前后端骨架与 V1–V4 数据库迁移，不包含业务逻辑，也不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
-- 后端：JDK 21、Spring Boot 4.0.11、Maven 多模块（`common` + 10 个 `module-*` + `admin-api`）。
+- 后端：JDK 21、Spring Boot 4.0.11、Maven 多模块（`common` + 10 个 `module-*` + `admin-api`）；数据库层已接入 MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j。
 - 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios。
 - 基础设施：MySQL 8.4 LTS、Redis 7、MinIO 兼容对象存储（Silo）。
 - 工具链：Spotless、ESLint、Prettier、Husky、commitlint、GitHub Actions。
-- 骨架之外：Spring Security 7、MyBatis-Plus、Flyway、TanStack Query、VueUse、ECharts 等 AGENTS.md 中的技术栈留到后续阶段接入，本阶段没有替换它们。
+- 后续接入：Spring Security 7、TanStack Query、VueUse、ECharts 等 AGENTS.md 中的技术栈留到对应阶段，不替换它们。
 
 ## 目录结构
 
@@ -23,6 +23,8 @@
 │   ├── common/                   # 共享层（当前仅 package-info）
 │   ├── module-iam/ ... module-crm/  # 10 个业务模块占位，各有一个 pom.xml
 │   └── admin-api/                # 唯一可启动应用：Actuator + springdoc + 占位 Controller
+│       ├── src/main/java/.../config/MybatisPlusConfig.java  # 分页 + 乐观锁插件
+│       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子
 ├── frontend/
 │   ├── src/api/                  # axios 健康检查客户端
 │   ├── src/stores/               # Pinia health store
@@ -69,7 +71,7 @@ docker compose ps
 
 **关于 MinIO 镜像**：MinIO 官方社区镜像已停止公开发布并从 Docker Hub 下架。这里使用社区维护、保持 S3 API 与数据格式兼容的 Silo（`pgsty/silo`，固定 RELEASE 标签）；服务名和环境变量仍为 `minio` / `MINIO_*`。
 
-### 本地 MySQL / Redis 配置（Stage 0 收尾）
+### 本地 MySQL / Redis 配置
 
 `application-dev.yml` 的 JDBC URL 和账号读取 `.env` 变量：
 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`；Redis 配置读取
@@ -95,7 +97,7 @@ docker compose exec redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping'
 
 说明：`MYSQL_*` 是 Compose 中 `mysql` 服务的初始化变量；Spring Boot 的本地连接使用 `DB_*`。
 如改用 Compose 的 MySQL，需要停掉占用 3306 的本机 MySQL，并让 `DB_*` 与 `MYSQL_*` 保持一致。
-Stage 0 尚未引入 JDBC 驱动/Redis 客户端依赖，数据源与 Redis 配置先就位，供后续阶段直接接入。
+Stage 1 已接入 JDBC、MyBatis-Plus 与 Flyway；Redis 客户端依赖仍留待后续阶段，`spring.data.redis` 配置已预留。
 
 ### 2. 启动后端
 
@@ -123,6 +125,17 @@ mvn -f backend/pom.xml -pl admin-api spring-boot:run
 
 默认 profile 为 `dev`。生产用 `SPRING_PROFILES_ACTIVE=prod` 启动；生产默认关闭 springdoc，健康检查不显示细节。端口可用 `SERVER_PORT` 覆盖。
 
+首次启动（或空库启动）时，Flyway 自动执行 `src/main/resources/db/migration/` 下的
+`V1__init_platform.sql`、`V2__init_workflow.sql`、`V3__init_crm.sql`、`V4__init_seed.sql`，
+并写入默认租户、超管、角色、菜单/权限与字典。不要手工执行 DDL；检查迁移记录：
+
+```bash
+MYSQL_PWD=app123456 mysql -uapp enterprise_platform -e \
+  "SELECT installed_rank, version, script, success FROM flyway_schema_history ORDER BY installed_rank;"
+```
+
+种子超管：`admin` / `Admin@123456`（BCrypt `$2a$10$` 哈希，仅用于本地开发，生产必须更换）。
+
 ### 3. 启动前端
 
 ```bash
@@ -137,7 +150,7 @@ pnpm dev
 ## 验证命令
 
 ```bash
-# 后端格式化门禁 + 测试（3 个测试：health / placeholder / springdoc）
+# 后端格式化门禁 + 测试（3 个测试：health / placeholder / springdoc；使用 H2 test profile，Flyway 在测试中关闭）
 mvn -f backend/pom.xml spotless:check
 mvn -f backend/pom.xml test
 
@@ -152,8 +165,9 @@ CI 由两个独立 workflow 组成：
 - [.github/workflows/backend.yml](./.github/workflows/backend.yml)：`mvn spotless:check` + `mvn test`
 - [.github/workflows/frontend.yml](./.github/workflows/frontend.yml)：ESLint + Prettier 检查 + `pnpm build`
 
-## Stage 0 范围
+## 当前阶段范围
 
-- 只实现骨架：模块目录/POM、启动类、配置、健康检查、springdoc、占位 Controller、前端占位页、基础设施和 CI。
+- Stage 0：模块目录/POM、启动类、配置、健康检查、springdoc、占位 Controller、前端占位页、基础设施和 CI。
+- Stage 1：V1–V4 迁移（28 张表：平台/工作流/CRM）与种子数据；MyBatis-Plus 3.5.17、Flyway 11.14.1。
 - `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口，也不使用统一 `Result` 响应。
 - 不写业务逻辑；不引入 Spring Cloud。
