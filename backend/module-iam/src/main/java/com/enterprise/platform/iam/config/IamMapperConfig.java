@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 @MapperScan({
   "com.enterprise.platform.iam.mapper",
   "com.enterprise.platform.iam.rbac.mapper",
+  "com.enterprise.platform.iam.admin.mapper",
   "com.enterprise.platform.iam.datascope"
 })
 public class IamMapperConfig {}

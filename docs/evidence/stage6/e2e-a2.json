@@ -1,0 +1,173 @@
+{
+  "script": "A2 dept/role/menu",
+  "rid": "13W9O8",
+  "checks": [
+    {
+      "id": "dept-page",
+      "name": "部门管理页面可用",
+      "passed": true,
+      "evidence": {
+        "rows": 8
+      }
+    },
+    {
+      "id": "dept-create-parentA",
+      "name": "新增根部门成功（树表格刷新）",
+      "passed": true,
+      "evidence": {
+        "id": "2135967129371869185",
+        "path": "/2135967129371869185/",
+        "toast": "部门已创建"
+      }
+    },
+    {
+      "id": "dept-create-child",
+      "name": "新增子部门成功（父级预选 + 物化 path 正确）",
+      "passed": true,
+      "evidence": {
+        "id": "2135967137785643009",
+        "parentId": "2135967129371869185",
+        "path": "/2135967129371869185/2135967137785643009/"
+      }
+    },
+    {
+      "id": "dept-move",
+      "name": "移动部门（改上级）成功且 path 物化路径递归刷新",
+      "passed": true,
+      "evidence": {
+        "moveTitle": "移动部门",
+        "toast": "部门已移动（子部门 path 已同步）",
+        "pathBefore": "/2135967129371869185/2135967137785643009/",
+        "pathAfter": "/2135967133494870018/2135967137785643009/"
+      }
+    },
+    {
+      "id": "dept-edit",
+      "name": "编辑部门名称成功",
+      "passed": true,
+      "evidence": {
+        "toast": "部门已更新"
+      }
+    },
+    {
+      "id": "dept-delete",
+      "name": "删除部门（二次确认，子部门先删，API 回读均不存在）",
+      "passed": true,
+      "evidence": {
+        "confirm": {
+          "title": "确认删除",
+          "message": "确定删除部门「S6UI-子部门改-13W9O8」吗？若存在子部门或部门下有用户，后端会拒绝删除。"
+        },
+        "remaining": []
+      }
+    },
+    {
+      "id": "role-create",
+      "name": "新增角色成功（默认数据范围 SELF=仅本人）",
+      "passed": true,
+      "evidence": {
+        "id": "2135967164343975937",
+        "dataScope": "4",
+        "row": "S6UI 验收角色 13W9O8|\t|S6UI_ROLE_13W9O8|\t|仅本人|\t|启用|\t|0|\t|\t|编辑|分配|删除",
+        "toast": "角色已创建"
+      }
+    },
+    {
+      "id": "role-edit",
+      "name": "编辑角色名称成功",
+      "passed": true,
+      "evidence": {
+        "toast": "角色已更新",
+        "row": "S6UI 验收角色改 13W9O8|\t|S6UI_ROLE_13W9O8|\t|仅本人|\t|启用|\t|0|\t|\t|编辑|分配|删除"
+      }
+    },
+    {
+      "id": "role-delete",
+      "name": "删除角色成功（二次确认 + API 回读不存在）",
+      "passed": true,
+      "evidence": {
+        "confirm": {
+          "title": "确认删除",
+          "message": "确定删除角色「S6UI 验收角色改 13W9O8」吗？关联的用户/菜单/权限关系也会被清理。"
+        },
+        "existsAfter": false
+      }
+    },
+    {
+      "id": "menu-create-M",
+      "name": "新增 M 目录菜单成功",
+      "passed": true,
+      "evidence": {
+        "id": "2135967182652112897",
+        "type": "M",
+        "toast": "菜单已创建"
+      }
+    },
+    {
+      "id": "menu-create-C",
+      "name": "在 M 下新增 C 页面菜单（默认类型 C + 路由/组件/权限码）",
+      "passed": true,
+      "evidence": {
+        "id": "2135967187710443522",
+        "type": "C",
+        "parentId": "2135967182652112897",
+        "routePath": "/s6ui-13w9o8",
+        "componentPath": "s6ui/test/index"
+      }
+    },
+    {
+      "id": "menu-create-F",
+      "name": "在 C 下新增 F 按钮菜单（不生成路由，仅权限码）",
+      "passed": true,
+      "evidence": {
+        "id": "2135967192529698818",
+        "type": "F",
+        "routePath": "",
+        "permissionCode": "s6ui:13w9o8:create"
+      }
+    },
+    {
+      "id": "menu-validation",
+      "name": "F 类型权限码前端校验（清空权限码阻止提交）",
+      "passed": true,
+      "evidence": {
+        "errors": [
+          "按钮类型菜单必须填写权限码"
+        ]
+      }
+    },
+    {
+      "id": "menu-edit",
+      "name": "编辑 F 菜单权限码成功",
+      "passed": true,
+      "evidence": {
+        "permissionCode": "s6ui:13w9o8:create2",
+        "toast": "菜单已更新"
+      }
+    },
+    {
+      "id": "menu-delete",
+      "name": "删除 F→C→M 菜单成功（先子后父，二次确认）",
+      "passed": true,
+      "evidence": {
+        "deleted": [
+          "S6UI-测试按钮-13W9O8",
+          "S6UI-测试页面-13W9O8",
+          "S6UI-菜单目录-13W9O8"
+        ]
+      }
+    },
+    {
+      "id": "console",
+      "name": "部门/角色/菜单流程无未预期控制台/页面错误",
+      "passed": true,
+      "evidence": {
+        "consoleErrors": []
+      }
+    }
+  ],
+  "evidence": {
+    "consoleErrors": []
+  },
+  "finishedAt": "2026-12-24T05:14:02.776Z"
+}

@@ -1,0 +1,67 @@
+{
+  "script": "C user filters + role binding",
+  "rid": "1438WM",
+  "checks": [
+    {
+      "id": "filter-dept",
+      "name": "用户列表部门筛选（含下级部门子树）",
+      "passed": true,
+      "evidence": {
+        "deptName": "S6E2E-研发部-P0V8GQI",
+        "rowCount": 8,
+        "sample": [
+          "\t|s6scope_dept_p0v8gqi|\t|s6scope_dept_p0v8gqi|\t|S6E2E-研发部-P0V8GQI|\t|S6E2E P0V8GQI 本部门|\t|启用|\t|\t|编辑|重置密码|禁用|删除",
+          "\t|s6scope_child_p0v8gqi|\t|s6scope_child_p0v8gqi|\t|S6E2E-研发部-P0V8GQI|\t|S6E2E P0V8GQI 本部门及下级|\t|启用|\t|\t|编辑|重置密码|禁用|删除"
+        ]
+      }
+    },
+    {
+      "id": "filter-role",
+      "name": "用户列表角色筛选（本地过滤 roleIds，结果命中成员用户）",
+      "passed": true,
+      "evidence": {
+        "roleName": "S6E2E P0V8GQI 成员",
+        "rowCount": 1,
+        "sample": [
+          "\t|s6member_p0v8gqi|\t|S6 成员用户|\t|总部|\t|S6E2E P0V8GQI 成员|\t|启用|\t|\t|编辑|重置密码|禁用|删除"
+        ]
+      }
+    },
+    {
+      "id": "user-role-binding",
+      "name": "用户新增弹窗选择部门与角色 → 后端 roleIds/deptId 正确落库",
+      "passed": true,
+      "evidence": {
+        "userId": "2135968517019598850",
+        "deptId": "2135965703379812354",
+        "expectedDeptId": "2135965703379812354",
+        "roleIds": [
+          "2135965712087187458"
+        ],
+        "expectedRole": "2135965712087187458",
+        "toast": "用户已创建"
+      }
+    },
+    {
+      "id": "filter-status",
+      "name": "用户列表状态筛选（DictSelect 选项来自字典接口）",
+      "passed": true,
+      "evidence": {
+        "rowCount": 4,
+        "sample": "\t|s6scope_dept_p0v8gqi|\t|s6scope_dept_p0v8gqi|\t|S6E2E-研发部-P0V8GQI|\t|S6E2E P0V8GQI 本部门|\t|启用|\t|\t|编辑|重置密码|禁用|删除"
+      }
+    },
+    {
+      "id": "console",
+      "name": "筛选/绑定补充流程无未预期控制台错误",
+      "passed": true,
+      "evidence": {
+        "consoleErrors": []
+      }
+    }
+  ],
+  "evidence": {
+    "consoleErrors": []
+  },
+  "finishedAt": "2026-12-24T05:19:14.999Z"
+}

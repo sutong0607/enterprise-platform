@@ -1,0 +1,45 @@
+{
+  "ADMIN": [
+    "admin",
+    "s4rt_040806_menua",
+    "s4rt_040806_menub",
+    "s4rt_040806_noperm",
+    "s4rt_040806_all",
+    "s4rt_040806_dept",
+    "s4rt_040806_child",
+    "s4rt_040806_self",
+    "s4rt_040806_custom",
+    "s4rt_040806_grant",
+    "s4rt_040825_grant",
+    "s5rt_my0bt29y",
+    "s6scope_dept_p0v8gqi",
+    "s6scope_child_p0v8gqi",
+    "s6scope_self_p0v8gqi",
+    "s6scope_custom_p0v8gqi",
+    "s6target_a_p0v8gqi",
+    "s6target_a1_p0v8gqi",
+    "s6target_b_p0v8gqi",
+    "s6target_self_p0v8gqi",
+    "s6member_p0v8gqi"
+  ],
+  "DEPT": [
+    "s6scope_dept_p0v8gqi",
+    "s6scope_child_p0v8gqi",
+    "s6scope_self_p0v8gqi",
+    "s6target_a_p0v8gqi"
+  ],
+  "CHILD": [
+    "s6scope_dept_p0v8gqi",
+    "s6scope_child_p0v8gqi",
+    "s6scope_self_p0v8gqi",
+    "s6target_a_p0v8gqi",
+    "s6target_a1_p0v8gqi"
+  ],
+  "SELF": [
+    "s6target_self_p0v8gqi"
+  ],
+  "CUSTOM": [
+    "s6target_b_p0v8gqi",
+    "s6target_self_p0v8gqi"
+  ]
+}

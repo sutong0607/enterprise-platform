@@ -1,0 +1,230 @@
+{
+  "script": "A3 dict/config/logs",
+  "rid": "13Y51Z",
+  "checks": [
+    {
+      "id": "dict-create-type",
+      "name": "新增字典类型成功（列表/接口回读一致）",
+      "passed": true,
+      "evidence": {
+        "id": "2135967498546118658",
+        "dictType": "s6ui_13y51z",
+        "toast": "字典类型已创建"
+      }
+    },
+    {
+      "id": "dict-data-pane",
+      "name": "点击字典项进入第二级数据维护（按类型加载）",
+      "passed": true,
+      "evidence": {
+        "heading": "字典项 · S6UI 测试字典 13Y51Z"
+      }
+    },
+    {
+      "id": "dict-create-data",
+      "name": "新增字典项成功（标签/值/样式）",
+      "passed": true,
+      "evidence": {
+        "toast": "字典项已创建",
+        "row": "红色-13Y51Z|\t|RED_13Y51Z|\t|0|\t|启用|\t|否|\t|\t|编辑|删除"
+      }
+    },
+    {
+      "id": "dict-edit-data",
+      "name": "编辑字典项成功（标签更新）",
+      "passed": true,
+      "evidence": {
+        "toast": "字典项已更新",
+        "row": "红色改-13Y51Z|\t|RED_13Y51Z|\t|0|\t|启用|\t|否|\t|\t|编辑|删除"
+      }
+    },
+    {
+      "id": "dict-delete",
+      "name": "删除字典项与字典类型（二次确认 + 接口回读不存在）",
+      "passed": true,
+      "evidence": {
+        "remaining": 0,
+        "confirm": {
+          "title": "确认删除",
+          "message": "确定删除字典类型「S6UI 测试字典 13Y51Z」吗？存在字典项时后端会拒绝删除。"
+        }
+      }
+    },
+    {
+      "id": "config-validation",
+      "name": "参数键格式前端校验（非法字符阻止提交）",
+      "passed": true,
+      "evidence": {
+        "errors": [
+          "configKey 只能包含字母、数字、下划线、点、冒号或短横线"
+        ]
+      }
+    },
+    {
+      "id": "config-create",
+      "name": "新增参数成功（列表/接口回读一致）",
+      "passed": true,
+      "evidence": {
+        "id": "2135967532679364609",
+        "configKey": "s6ui_cfg_13y51z",
+        "toast": "参数已创建"
+      }
+    },
+    {
+      "id": "config-edit",
+      "name": "编辑参数成功（名称/值更新）",
+      "passed": true,
+      "evidence": {
+        "toast": "参数已更新",
+        "row": "s6ui_cfg_13y51z|\t|S6UI 验收参数改 13Y51Z|\t|ui-value-2|\t|否|\t|S6 UI 验收|\t|2026-12-24 13:15:19|\t|编辑|删除"
+      }
+    },
+    {
+      "id": "config-delete",
+      "name": "删除参数成功（二次确认 + 接口回读不存在）",
+      "passed": true,
+      "evidence": {
+        "remaining": 0,
+        "confirm": {
+          "title": "确认删除",
+          "message": "确定删除参数「s6ui_cfg_13y51z」吗？删除后不可恢复。"
+        }
+      }
+    },
+    {
+      "id": "2a",
+      "name": "分页：关键字查询 page=1&size=10，返回 12 条中前 10 条",
+      "passed": true,
+      "evidence": {
+        "request": "http://127.0.0.1:5173/api/system/configs?page=1&size=10&keyword=s6page_p0v8gqi_",
+        "rowCount": 10,
+        "totalText": "共 12 条"
+      }
+    },
+    {
+      "id": "2b",
+      "name": "翻页：下一页请求 page=2&size=10，展示剩余 2 条（_01/_00）",
+      "passed": true,
+      "evidence": {
+        "request": "http://127.0.0.1:5173/api/system/configs?page=2&size=10&keyword=s6page_p0v8gqi_",
+        "rowCount": 2,
+        "page2First": "s6page_p0v8gqi_01\n\t\nS6 分页参数 01\n\t\nvalue-01\n\t\n否\n\t\nS6 pagination seed\n\t\n2026-12-24 13:08:05\n\t\n编辑\n删除\ns6page_p0v8gqi_00\n\t\nS6 分页参数 00\n\t\nvalue-00\n\t\n是\n\t\nS6 pagination seed\n\t\n2026-12-24 13:08:05\n\t\n编辑\n删除"
+      }
+    },
+    {
+      "id": "2c",
+      "name": "改每页数：选择 20 条/页 → 请求 page=1&size=20，展示 12 条",
+      "passed": true,
+      "evidence": {
+        "request": "http://127.0.0.1:5173/api/system/configs?page=1&size=20&keyword=s6page_p0v8gqi_",
+        "rowCount": 12
+      }
+    },
+    {
+      "id": "2d",
+      "name": "点列头：参数键升序 → sortBy=configKey&sortOrder=asc，首行 _00",
+      "passed": true,
+      "evidence": {
+        "request": "http://127.0.0.1:5173/api/system/configs?page=1&size=20&sortBy=configKey&sortOrder=asc&keyword=s6page_p0v8gqi_",
+        "firstRow": "s6page_p0v8gqi_00|\t|S6 分页参数 00|\t|value-00|\t|是|\t|S6 pagination seed|\t|2026-12-24 13:08:05|\t|编辑|删除"
+      }
+    },
+    {
+      "id": "2e",
+      "name": "再次点列头：参数键降序 → sortBy=configKey&sortOrder=desc，首行 _11",
+      "passed": true,
+      "evidence": {
+        "request": "http://127.0.0.1:5173/api/system/configs?page=1&size=20&sortBy=configKey&sortOrder=desc&keyword=s6page_p0v8gqi_",
+        "firstRow": "s6page_p0v8gqi_11|\t|S6 分页参数 11|\t|value-11|\t|否|\t|S6 pagination seed|\t|2026-12-24 13:08:05|\t|编辑|删除"
+      }
+    },
+    {
+      "id": "log-audit-list",
+      "name": "审计日志只读列表可用（后端分页）",
+      "passed": true,
+      "evidence": {
+        "rows": 10
+      }
+    },
+    {
+      "id": "log-audit-filter-module",
+      "name": "审计日志按模块筛选（请求带 module、结果命中）",
+      "passed": true,
+      "evidence": {
+        "request": "/api/system/audit-logs?page=1&size=10&module=system",
+        "firstRow": "2026-12-24 13:15:20|\t|admin|\t|system|\t|config-delete|\t|sys_config|\t|成功|\t|6 ms|\t|0:0:0:0:0:0:0:1|\t|/system/configs/2135967532679364609|\t|e98a1f4333f842f89dd1b4399c0e2073",
+        "rows": 10
+      }
+    },
+    {
+      "id": "log-audit-filter-user",
+      "name": "审计日志按用户筛选（module=system + username=admin）",
+      "passed": true,
+      "evidence": {
+        "firstRow": "2026-12-24 13:15:20|\t|admin|\t|system|\t|config-delete|\t|sys_config|\t|成功|\t|6 ms|\t|0:0:0:0:0:0:0:1|\t|/system/configs/2135967532679364609|\t|e98a1f4333f842f89dd1b4399c0e2073"
+      }
+    },
+    {
+      "id": "6-empty",
+      "name": "无数据：审计日志筛选无结果显示空状态",
+      "passed": true,
+      "evidence": {
+        "emptyText": "暂无数据"
+      }
+    },
+    {
+      "id": "6-network-error",
+      "name": "断网/请求失败：ProTable 显示错误状态与重试按钮",
+      "passed": true,
+      "evidence": {
+        "errorBoxText": "加载失败 |  | 网络异常，无法连接服务器 |  | 重试"
+      }
+    },
+    {
+      "id": "6-retry",
+      "name": "点击重试后恢复加载（列表有数据）",
+      "passed": true,
+      "evidence": {
+        "rows": 10
+      }
+    },
+    {
+      "id": "log-login-list",
+      "name": "登录日志只读列表 + 用户名筛选（分页来自后端）",
+      "passed": true,
+      "evidence": {
+        "firstRow": "2026-12-24 13:08:04|\t|s6scope_child_p0v8gqi|\t|2135965705174974466|\t|PASSWORD|\t|成功|\t|登录成功|\t|127.0.0.1|\t|node",
+        "rows": 1,
+        "request": "/api/system/login-logs?page=1&size=10&username=s6scope_child_p0v8gqi"
+      }
+    },
+    {
+      "id": "console",
+      "name": "字典/参数/日志流程无未预期控制台/页面错误（net::ERR_FAILED 为断网用例预期）",
+      "passed": true,
+      "evidence": {
+        "consoleErrors": [
+          "console: Failed to load resource: net::ERR_FAILED"
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "configRequests": [
+      "/api/system/configs?page=1&size=10",
+      "/api/system/configs?page=1&size=10",
+      "/api/system/configs?page=1&size=10&keyword=s6ui_cfg_13y51z",
+      "/api/system/configs?page=1&size=10&keyword=s6ui_cfg_13y51z",
+      "/api/system/configs?page=1&size=10&keyword=s6ui_cfg_13y51z",
+      "/api/system/configs?page=1&size=10&keyword=s6page_p0v8gqi_",
+      "/api/system/configs?page=2&size=10&keyword=s6page_p0v8gqi_",
+      "/api/system/configs?page=1&size=20&keyword=s6page_p0v8gqi_",
+      "/api/system/configs?page=1&size=20&sortBy=configKey&sortOrder=asc&keyword=s6page_p0v8gqi_",
+      "/api/system/configs?page=1&size=20&sortBy=configKey&sortOrder=desc&keyword=s6page_p0v8gqi_"
+    ],
+    "consoleErrors": [
+      "console: Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "finishedAt": "2026-12-24T05:15:25.742Z"
+}

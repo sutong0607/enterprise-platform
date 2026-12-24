@@ -1,0 +1,77 @@
+{
+  "scripts": {
+    "a1": {
+      "checks": 11,
+      "passed": 11,
+      "rid": "13TNP9"
+    },
+    "a2": {
+      "checks": 16,
+      "passed": 16,
+      "rid": "13W9O8"
+    },
+    "a3": {
+      "checks": 22,
+      "passed": 22,
+      "rid": "13Y51Z"
+    },
+    "b": {
+      "checks": 8,
+      "passed": 8,
+      "rid": null
+    },
+    "c": {
+      "checks": 5,
+      "passed": 5,
+      "rid": "1438WM"
+    }
+  },
+  "totalChecks": 62,
+  "passedChecks": 62,
+  "scopeFinal": {
+    "ADMIN": [
+      "admin",
+      "s4rt_040806_menua",
+      "s4rt_040806_menub",
+      "s4rt_040806_noperm",
+      "s4rt_040806_all",
+      "s4rt_040806_dept",
+      "s4rt_040806_child",
+      "s4rt_040806_self",
+      "s4rt_040806_custom",
+      "s4rt_040806_grant",
+      "s4rt_040825_grant",
+      "s5rt_my0bt29y",
+      "s6scope_dept_p0v8gqi",
+      "s6scope_child_p0v8gqi",
+      "s6scope_self_p0v8gqi",
+      "s6scope_custom_p0v8gqi",
+      "s6target_a_p0v8gqi",
+      "s6target_a1_p0v8gqi",
+      "s6target_b_p0v8gqi",
+      "s6target_self_p0v8gqi",
+      "s6member_p0v8gqi"
+    ],
+    "DEPT": [
+      "s6scope_dept_p0v8gqi",
+      "s6scope_child_p0v8gqi",
+      "s6scope_self_p0v8gqi",
+      "s6target_a_p0v8gqi"
+    ],
+    "CHILD": [
+      "s6scope_dept_p0v8gqi",
+      "s6scope_child_p0v8gqi",
+      "s6scope_self_p0v8gqi",
+      "s6target_a_p0v8gqi",
+      "s6target_a1_p0v8gqi"
+    ],
+    "SELF": [
+      "s6target_self_p0v8gqi"
+    ],
+    "CUSTOM": [
+      "s6target_b_p0v8gqi",
+      "s6target_self_p0v8gqi"
+    ]
+  },
+  "note": "A1 用户 CRUD/重置/启禁用/批量；A2 部门/角色/菜单；A3 字典/参数/分页排序/日志/空态断网；B 角色菜单重登/无权限按钮/数据范围 UI；C 用户筛选/角色绑定；另有初始化阶段五类数据范围 API 断言 12 项在 s6-setup 中通过。"
+}

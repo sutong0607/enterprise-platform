@@ -3,6 +3,8 @@ package com.enterprise.platform.iam.rbac.service;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.enterprise.platform.common.exception.BusinessException;
 import com.enterprise.platform.common.exception.ErrorCode;
+import com.enterprise.platform.iam.datascope.DataScope;
+import com.enterprise.platform.iam.datascope.DataScopeCriteria;
 import com.enterprise.platform.iam.rbac.dto.UserDtos.CreateRequest;
 import com.enterprise.platform.iam.rbac.dto.UserDtos.ResetPasswordRequest;
 import com.enterprise.platform.iam.rbac.dto.UserDtos.StatusRequest;
@@ -54,11 +56,18 @@ public class UserAdminService {
     this.permissionService = permissionService;
   }
 
+  /**
+   * User list is the only management list with {@code @DataScope}; dept-based scopes filter {@code
+   * dept_id}, SELF filters {@code created_by} and ALL adds no predicate (existing semantics). Other
+   * management lists stay on @PreAuthorize + explicit tenant ownership only.
+   */
+  @DataScope
   public List<UserView> list() {
     long tenantId = RbacSupport.tenantId();
-    return userMapper
-        .selectList(new QueryWrapper<SysUserEntity>().eq("tenant_id", tenantId).orderByAsc("id"))
-        .stream()
+    QueryWrapper<SysUserEntity> wrapper =
+        new QueryWrapper<SysUserEntity>().eq("tenant_id", tenantId).orderByAsc("id");
+    DataScopeCriteria.apply(wrapper);
+    return userMapper.selectList(wrapper).stream()
         .map(user -> toView(tenantId, user, roleIds(tenantId, user.getId())))
         .toList();
   }

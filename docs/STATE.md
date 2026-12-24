@@ -5,62 +5,59 @@
 
 ## 当前目标
 
-**Stage 5（前端骨架与权限接入）已完成并通过验收**；下一步是 Stage 6（后台管理页面与通用组件），等待用户明确指令后从 `main` 开 `stage-6`。
+**Stage 6（后台管理页面与通用组件）已完成并通过验收**；下一步 Stage 7（审计 / 文件 / 消息），等待用户明确指令后从 `main` 开 `stage-7`。
 
-## Stage 5 已完成
+## Stage 6 已完成
 
-- 请求层：`frontend/src/api/http.ts` 统一解包 `Result`、后端 message 提示、网络/超时错误归一 `ApiError`；
-  401 单飞 Refresh 后重试一次；刷新失败清态 → `/login?reason=expired&redirect=…`；`skipAuth/skipAuthRefresh/silent` 开关。
-- Auth：`frontend/src/stores/auth.ts`（`login/refresh/loadMe/logout/clearAuth/hasPerm`）；**Access 只在 Pinia 内存**，
-  **Refresh 只在 sessionStorage `ep.auth.refreshToken`**（localStorage 无令牌）；F5 用 refresh → loadMe → 重建动态路由。
-- 路由：`frontend/src/router/{index,menuRoutes,viewLoader}.ts`；`/auth/me` 菜单树 → Root(Layout) 子路由；
-  M 不建路由、C 建路由、F 归入 `meta.buttons`；`componentPath` 经 `import.meta.glob` 懒加载，未命中回退
-  `RoutePlaceholder`；`meta.perms` 守卫；白名单 `/login /403 /404 /500`；未知路径 404 兜底 / 未登录 → `/login?redirect=…`。
-- 权限：`v-auth` 指令（单码/数组 any-of）+ `<Auth :perm>` 组件；侧边栏由菜单树递归渲染 F 跳过、`visible=0` 不显示。
-- 布局/页面：`DefaultLayout`（折叠侧栏、顶栏用户/退出/暗黑/主题色/语言、面包屑、多标签 + `<keep-alive :max="20">`）、
-  登录页（tenantCode default 可折叠、验证码刷新、前后端校验对齐）、工作台占位、403/404/500、`RoutePlaceholder`；
-  暗黑 `html.dark`；主题色 CSS 变量；轻量 i18n zh-CN/en；状态/偏好存 `localStorage ep.ui.*`，标签存 `sessionStorage ep.ui.tabs`。
-- 测试：前端 **6 files / 40 tests**（http 10、auth store 10、tabs 5、menuRoutes 8、v-auth 3、Auth 4）；
-  `pnpm lint`、`pnpm format:check`、`pnpm build` 通过。后端仍 **52 tests / 0 failures / 0 errors**（未改后端）。
-  `.github/workflows/frontend.yml` 已增加 `pnpm --filter @enterprise-platform/frontend test`。
-- 真实验收：MySQL+Redis 后端 + Playwright 1.65 headless Chromium **23/23 checks PASS**（8 条逐项 + D 项；见
-  `docs/stage5-acceptance.md` 与 `docs/evidence/stage5/`）。短 TTL 验证：Access 10s 过期后
-  `/auth/me 401 → /auth/refresh 200 → /auth/me 200` 且无 error toast；删 Redis refresh 键后 → `/login?reason=expired`。
-- 本地残留（仅 data）：角色 `S5RT_MY0BT29Y_USERLIST` 1 条、用户 `s5rt_my0bt29y` 1 条、登录日志若干；无 DDL/迁移变更。
-  Redis `auth:*` 验收后已清空；后端 8080 与 Vite 5173 已停止。
+- 后端新增 `module-iam/.../iam/admin/{entity,mapper,dto,service,controller}`：字典类型 + 字典数据（含 `GET /system/dicts/options/{dictType}`）、
+  参数配置、审计日志只读查询、登录日志只读查询；全部 `@PreAuthorize` + 显式 tenant 归属；字典/配置写操作带 `@AuditLog(module=system)`。
+- Flyway `V6__admin_pages_rbac.sql` 已真实应用（version=6 success=1）：新增 4 个权限 `system:dictdata:list/create/update/delete`、
+  3 个 F 菜单（1126/1127/1128，父 1030 字典管理）并授 SUPER_ADMIN；新增 `log_result`/`yes_no` 字典种子。
+  当前 **122 权限点 / 128 菜单 / SUPER_ADMIN 122+128**；V1–V5 未改；`docs/permission-matrix.md` 已同步。
+- `/system/users` 的 `list()` 接入 `@DataScope`（`DataScopeCriteria.apply(wrapper)`；DEPT/CHILD/CUSTOM 按 `sys_user.dept_id`，SELF 沿用 `created_by`，ALL 无条件）；
+  真实 MySQL 五范围结果 **ALL 21 / DEPT 4 / DEPT_AND_CHILDREN 5 / SELF 1 / CUSTOM 2**；其他管理列表未加 @DataScope。
+- 前端通用组件（`frontend/src/components`）：`ProTable`（分页/列头排序/列设置/密度/多选/骨架/错误重试/空态）、`SearchForm`、`EditDialog`、`DictSelect`、`DictTag`、
+  `PermissionTreeSelect`（menu/permission/dept）、`ConfirmDelete`、`UploadPlaceholder`；`stores/dict.ts` 字典 options 缓存；`types/system.ts`、`api/system.ts`、`utils/{table,format,confirm}.ts`。
+- 8 个真实页面 `frontend/src/views/system/*/index.vue`（user/dept/role/menu/dict/config/audit/loginlog），由 `/auth/me` componentPath 自动映射；
+  用户页含部门（含子树）/角色/状态筛选、部门/角色绑定、重置密码、启禁用、勾选批量删除；角色分配弹窗为菜单/权限点/自定义部门三树；其余页面 CRUD/筛选/分页按任务。
+  字典下拉与标签全部走 `/system/dicts/options/{dictType}`，不硬编码枚举；无权限按钮用 `v-auth`。
+- 测试：后端 **57 tests**（52 基线 + `Stage6AdminApiIntegrationTests` 5：字典 CRUD、参数 CRUD/分页排序筛选、审计/登录日志过滤租户隔离、用户列表五范围、无权限 403）；
+  前端 **8 files / 48 tests**（40 基线 + ProTable 6 + DictSelect 2）；`pnpm lint` / `format:check` / `build` 通过；`mvn -B -ntp spotless:check test` 通过。
+- 真实 E2E：Playwright 五脚本共 **62/62** checks（A1 11/A2 16/A3 22/B 8/C 5）+ 初始化 12 项范围 API 断言；见 `docs/stage6-acceptance.md`、
+  `docs/evidence/stage6/`（JSON + 12 张截图）。8 项验收全 PASS，最小修复清单无。
+- 阶段内修复：`PermissionTreeSelect` 权限点分组 `disabled:true` 会经 Element Plus 传播禁用所有子节点 → 去掉 disabled、隐藏组 checkbox、emit 时过滤 `module:*`；
+  菜单模式自动补祖先目录；ProTable 单测 mock 参数类型；`data-testid` 位置等。
+- 残留（仅 data）：核心 `S6E2E_P0V8GQI_*` 角色 5、用户 9、部门 3，`s6page_p0v8gqi_00..11` 参数 12（审计 system 24、s6 登录日志约 26）；失败/调试残留与未用 batch 已清理；
+  V1–V6 未手改 schema；`auth:*` Redis 清空；8080/5173 已停。成员角色最终授权为 工作台+参数管理（页面标题「参数配置」）/config:list，不再含 user:list。
 
 ## 未完成 / 已知边界
 
-- Stage 6 未开始：用户/部门/角色/菜单/字典/参数/审计/登录日志页面、SearchForm/ProTable/权限选择树/上传等尚未实现。
-  当前路由命中的仍是 `RoutePlaceholder`（Stage 5 通用占位页），不是真实管理页。
-- 后端现有接口只有 `/auth/*`、`/system/{users,roles,depts,menus,permissions}`、`/test/**`；用户/角色/菜单列表返回 **List（无分页）**；
-  **字典、参数、审计、登录日志无正式查询接口**（仅种子表 / Stage 2 `/test/crud/configs`）。Stage 6 需要先定这些接口的归属/范围。
-- **`@DataScope` 仍只接 crm_customer demo 的 `/test/data-scope/customers`**；`/system/users` 等管理列表只有 `@PreAuthorize` + tenant 校验，
-  不按 dataScope 过滤；不要把 demo 行为当管理列表行为。
-- 前端 `PageResult` 类型按后端 record 定义为 `{list,total,page,size}`；Long id 在 JSON 中为字符串，不要强转 number。
-- 未引入 TanStack Query/VueUse/ECharts（仍留后续阶段）；i18n 为自写轻量框架，未引入 vue-i18n。
-- 其他 Stage 4 边界（`@DataScope` 手写 Wrapper 注入、关系表硬删重插、用户名/角色码软删后不能复用、`/test/**` 仅开关开启、
-  MapperScan 需含 rbac/datascope、Flyway V1–V4 不可改）仍在 `HANDOFF.md` Stage 4 记录与踩坑里。
+- Stage 7 未开始：审计导出（权限 `system:audit:export`、`system:loginlog:export` V4 已有但无端点）、文件（`module-file` 空壳；V1 已有 `sys_file`）、
+  消息（`module-message` 空壳；`sys_notification`/`sys_notification_template`）、调度（`sys_job`/`sys_job_log`）、前端上传替换 `UploadPlaceholder`、消息铃铛/通知设置。
+- `/system/users`、`/system/roles`、`/system/menus`、`/system/depts` 仍为 List（无后端分页；用户/角色页客户端筛选分页）；只有 configs/dicts types+data/audit/login logs 返回
+  `PageResult{list,total,page,size}`。
+- `@DataScope` 仍只接入 `crm_customer` demo 与 `/system/users` **list()**；其余管理列表只有 @PreAuthorize + tenant，不要顺手扩散。
+- 含 `DictSelect`/`DictTag` 的页面/角色需要 `system:dictdata:list`（V6 权限）才能取字典 options；否则接口 403、下拉为空。
+- 软删除表唯一键不释放（dict_type / config_key / username 等）；重建同名资源前须知。
+- 仍保留：Access 仅 Pinia 内存、Refresh 仅 sessionStorage、登录请求体 `uuid/code`；`DictSelect` 不硬编码；`PageResult` 用 `list/total/page/size`，Long ID 保持字符串。
+- 其他阶段边界/踩坑见 HANDOFF Stage 4/5/6 记录与 `docs/permission-matrix.md`。
 
-## 下一步：Stage 6（准备项）
+## 下一步：Stage 7（准备项）
 
-1. 从干净 `main` 建 `stage-6`；读 HANDOFF、STAGES Stage 6、permission-matrix。
-2. 真实视图放到 `frontend/src/views/{componentPath}.vue`（如 `system/user/index.vue`）即可被 `viewLoader` 自动映射；
-   删除/替换 `RoutePlaceholder` 的页面覆盖时不要在前端登记菜单或权限；路由名 `Menu_{menuId}`、`meta.perms/buttons` 来自 `/auth/me`。
-3. 先列出 Stage 6 所需后端接口清单（分页/字典/审计/日志可能缺失）；若要改后端先单列任务并保持 52 测试基线。用户管理等现有列表是 List，无分页。
-4. 管理 API 权限码按 `docs/permission-matrix.md`（`system:*`，不是 `sys:*`）；前端用 `v-auth`/`<Auth>` + `/auth/me` F 节点，不硬编码。
-5. 不要把 `@DataScope` 假定在管理列表生效；需要行级过滤时在查询服务显式接 `@DataScope` + `DataScopeCriteria` 并补测试。
-6. 不变量：Access 仅内存、Refresh 仅 sessionStorage、登录请求体 `uuid/code`、`tenantCode` 可省略默认 default；新页面沿用 request/auth/router/tabs 层。
-7. 门禁：前端 40 tests + lint + format:check + build；后端 52 tests；CI 已含前端 test。PASS 后更新 HANDOFF → commit → `--no-ff` main → tag `stage-6-done`。
+1. 从干净 `main` 建 `stage-7`；读 HANDOFF、STAGES Stage 7、本文件。
+2. 审计导出：`/system/audit-logs`、`/system/login-logs` 查询已可用；导出端点与 `system:audit:export`/`system:loginlog:export` 尚未用；复用 `AuditLogAspect` 的脱敏规则，导出必须鉴权 + tenant。
+3. 文件：`module-file` 空壳，V1 有 `sys_file`、`ops:file:*` 权限、`file_storage_type` 字典；MinIO 兼容服务（Silo）本地运行、`.env` 的 `MINIO_*`；前端 `components/UploadPlaceholder.vue` 待替换为真实上传（预签名/分片续传/秒传 sha256/下载签名/回收站/图片处理）。
+4. 消息/任务：`module-message` 空壳，V1 已有 `sys_notification`、`sys_notification_template`、`sys_job`、`sys_job_log`；WS 鉴权复用 JWT 校验，不能绕过认证；前端消息铃铛/通知设置。
+5. 新 DDL 只放 Flyway `V7+`，V1–V6 不可改；不要给其他管理列表加 @DataScope；不硬编码菜单/权限/字典。
+6. 保持基线：后端 57 tests、前端 48 tests/8 files、lint/format/build；CI `.github/workflows/frontend.yml` 已含 `pnpm test`。PASS 后更新 HANDOFF/权限矩阵，commit → `--no-ff` main → tag `stage-7-done`。
 
-## 踩过的坑（Stage 5 新增）
+## 踩过的坑（Stage 6 新增）
 
-- Element Plus `el-input` 的 `data-testid` 落在内部 `<input>` 自身（不是外层 div），E2E 选择器用 `[data-testid=username]` 而不是 `… input`。
-- axios 1.23 的响应拦截器类型仍要求 `AxiosResponse`：`http.ts` 成功分支运行时返回 `Result.data`，通过类型断言 + `request.get<T>` 包装暴露；
-  调用方只用 `request.*`，不要直接用裸 `http` 期望 data。
-- `tabs` store 的 sessionStorage 持久化要同步（每个 action 里 `persist()`）；不要用默认异步 `watch`，否则 F5 紧邻操作时可能丢标签。
-- 前端校验与后端 `@NotBlank/@Size` 对齐：async-validator 的 `required` 需配 `whitespace: true` 才会拦截纯空白；长度限制与消息用后端同文案。
-- 真实过期验收用 env `PLATFORM_SECURITY_JWT_ACCESS_TOKEN_SECONDS=10` 重启后端；直接 `java -jar` 时必须用 `$JAVA_HOME/bin/java`（系统默认 java 可能不是 21）；
-  启动后端用 `.env` 的 DB_*/REDIS_*/JWT_SECRET。Maven 用 `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`。
-- 验收时浏览器 `sessionStorage` 只留 refresh + tabs；捕获 401/400 的 console 网络日志是预期，非应用错误；pageerror 必须为 0。
-- Redis 清理：验收后删 `auth:refresh:*`/`auth:perm:*`/`auth:blacklist:*`；captcha 键自然过期；不要误删既有业务数据。
+- Element Plus `el-tree` 的节点 `disabled` 会向下传播：权限点按 module 分组不能用 disabled 组节点（否则所有权限 checkbox 都不可点）；组 id 用 `module:*` 合成并在 emit 前过滤，展示层隐藏组 checkbox。
+- `el-input` 的 `data-testid` 落在内部 `<input>` 上；`el-select` 的落在根元素；E2E 选择器分别用 `[data-testid=…]` / 先点击根再选 `.el-select-dropdown:visible .el-select-dropdown__item`。
+- Element Plus 弹窗二次确认：`ConfirmDelete`/`confirmAction` 用 `ElMessageBox.confirm`；确认后重新拉列表的 GET 要在点确认前 `waitForResponse` 挂好。
+- `@DataScope` 在自调用/非代理调用不生效（需通过 Spring bean 代理的 `UserAdminService.list()`）；测试/真实验收用真实登录 + `/system/users`。
+- 前端新建部门/菜单时后端根 path 为 `/{id}/`、子为 `/{parentId}/{childId}/`（不是固定 `/1/...`）；移动后递归刷新 path。
+- 新建菜单时前端发送空字符串的 routePath 等字段，后端可能返回 `""` 而不是 `null`（显示/逻辑用 falsy 判断即可）。
+- 真实验收 E2E 临时创建数据用唯一 RID 后缀并清理；脚本失败可能留软删数据，但 `deleted=0` 的残留计数在 HANDOFF 中列出。
+- Stage 6 的 `sys_audit_log` 新行通过 `@AuditLog` 异步写入；E2E 用 `module=system` 过滤查看新审计，旧 `module=test` 行不改。

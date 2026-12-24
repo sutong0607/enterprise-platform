@@ -1,0 +1,268 @@
+{
+  "script": "B permissions/menu/data-scope",
+  "checks": [
+    {
+      "id": "5-before",
+      "name": "成员角色初始登录菜单来自 /auth/me（工作台 + 用户管理）",
+      "passed": true,
+      "evidence": {
+        "sidebar": {
+          "topLevel": [
+            "工作台",
+            "系统管理"
+          ],
+          "leafs": [
+            "工作台",
+            "用户管理"
+          ]
+        }
+      }
+    },
+    {
+      "id": "7",
+      "name": "无权限角色打开用户管理页：看不到新增/批量删除/编辑/重置/启禁用/删除按钮",
+      "passed": true,
+      "evidence": {
+        "rows": 10,
+        "visibleRefresh": 1,
+        "visibleCreate": 0,
+        "visibleBatch": 0,
+        "visibleEdit": 0,
+        "visibleReset": 0,
+        "visibleToggle": 0,
+        "visibleDelete": 0
+      }
+    },
+    {
+      "id": "5-assign-ui",
+      "name": "角色分配弹窗（菜单树+权限树）保存：菜单/权限即时持久化",
+      "passed": true,
+      "evidence": {
+        "menuCheckedBefore": 3,
+        "assignStatus": 200,
+        "toast": "分配已保存，相关用户重新登录后菜单/权限生效",
+        "menuIds": [
+          "1001",
+          "1002",
+          "1034"
+        ],
+        "permissionIds": [
+          "5001",
+          "5033",
+          "5119"
+        ]
+      }
+    },
+    {
+      "id": "5-after",
+      "name": "改角色菜单后重新登录：菜单即时变化（用户管理→参数管理〔参数配置页〕，/auth/me 一致）",
+      "passed": true,
+      "evidence": {
+        "sidebarBefore": {
+          "topLevel": [
+            "工作台",
+            "系统管理"
+          ],
+          "leafs": [
+            "工作台",
+            "用户管理"
+          ]
+        },
+        "sidebarAfter": {
+          "topLevel": [
+            "工作台",
+            "系统管理"
+          ],
+          "leafs": [
+            "工作台",
+            "参数管理"
+          ]
+        },
+        "authMeMenus": [
+          "工作台",
+          "系统管理",
+          "参数管理"
+        ],
+        "authMePermissions": [
+          "dashboard:overview:view",
+          "system:config:list",
+          "system:dictdata:list"
+        ]
+      }
+    },
+    {
+      "id": "5-route",
+      "name": "新授权的参数配置菜单可直接打开对应页面（真实数据）",
+      "passed": true,
+      "evidence": {
+        "heading": "参数配置",
+        "rows": 10
+      }
+    },
+    {
+      "id": "8-child",
+      "name": "用户管理页数据范围：DEPT_AND_CHILDREN 用户只看到本部门及下级用户（与 API 结果一致）",
+      "passed": true,
+      "evidence": {
+        "liveApi": [
+          "s6batch_a_p0v8gqi",
+          "s6batch_b_p0v8gqi",
+          "s6batch_c_p0v8gqi",
+          "s6scope_child_p0v8gqi",
+          "s6scope_dept_p0v8gqi",
+          "s6scope_self_p0v8gqi",
+          "s6target_a1_p0v8gqi",
+          "s6target_a_p0v8gqi"
+        ],
+        "actual": [
+          "s6batch_a_p0v8gqi",
+          "s6batch_b_p0v8gqi",
+          "s6batch_c_p0v8gqi",
+          "s6scope_child_p0v8gqi",
+          "s6scope_dept_p0v8gqi",
+          "s6scope_self_p0v8gqi",
+          "s6target_a1_p0v8gqi",
+          "s6target_a_p0v8gqi"
+        ]
+      }
+    },
+    {
+      "id": "8-dept",
+      "name": "用户管理页数据范围：DEPT 用户看到范围比 DEPT_AND_CHILDREN 更小，随 @DataScope 不同而不同（与 API 结果一致）",
+      "passed": true,
+      "evidence": {
+        "liveApi": [
+          "s6batch_a_p0v8gqi",
+          "s6batch_b_p0v8gqi",
+          "s6batch_c_p0v8gqi",
+          "s6scope_child_p0v8gqi",
+          "s6scope_dept_p0v8gqi",
+          "s6scope_self_p0v8gqi",
+          "s6target_a_p0v8gqi"
+        ],
+        "actual": [
+          "s6batch_a_p0v8gqi",
+          "s6batch_b_p0v8gqi",
+          "s6batch_c_p0v8gqi",
+          "s6scope_child_p0v8gqi",
+          "s6scope_dept_p0v8gqi",
+          "s6scope_self_p0v8gqi",
+          "s6target_a_p0v8gqi"
+        ],
+        "childCount": 8,
+        "deptCount": 7
+      }
+    },
+    {
+      "id": "console",
+      "name": "角色/菜单/数据范围流程无未预期控制台/页面错误",
+      "passed": true,
+      "evidence": {
+        "consoleErrors": []
+      }
+    }
+  ],
+  "evidence": {
+    "memberBefore": {
+      "topLevel": [
+        "工作台",
+        "系统管理"
+      ],
+      "leafs": [
+        "工作台",
+        "用户管理"
+      ]
+    },
+    "memberAfter": {
+      "topLevel": [
+        "工作台",
+        "系统管理"
+      ],
+      "leafs": [
+        "工作台",
+        "参数管理"
+      ]
+    },
+    "scopeUi": {
+      "childUserNames": [
+        "s6batch_a_p0v8gqi",
+        "s6batch_b_p0v8gqi",
+        "s6batch_c_p0v8gqi",
+        "s6scope_child_p0v8gqi",
+        "s6scope_dept_p0v8gqi",
+        "s6scope_self_p0v8gqi",
+        "s6target_a1_p0v8gqi",
+        "s6target_a_p0v8gqi"
+      ],
+      "deptUserNames": [
+        "s6batch_a_p0v8gqi",
+        "s6batch_b_p0v8gqi",
+        "s6batch_c_p0v8gqi",
+        "s6scope_child_p0v8gqi",
+        "s6scope_dept_p0v8gqi",
+        "s6scope_self_p0v8gqi",
+        "s6target_a_p0v8gqi"
+      ],
+      "apiScopeResults": {
+        "ADMIN": [
+          "admin",
+          "s4rt_040806_menua",
+          "s4rt_040806_menub",
+          "s4rt_040806_noperm",
+          "s4rt_040806_all",
+          "s4rt_040806_dept",
+          "s4rt_040806_child",
+          "s4rt_040806_self",
+          "s4rt_040806_custom",
+          "s4rt_040806_grant",
+          "s4rt_040825_grant",
+          "s5rt_my0bt29y",
+          "s6scope_dept_p0v8gqi",
+          "s6scope_child_p0v8gqi",
+          "s6scope_self_p0v8gqi",
+          "s6scope_custom_p0v8gqi",
+          "s6target_a_p0v8gqi",
+          "s6target_a1_p0v8gqi",
+          "s6target_b_p0v8gqi",
+          "s6target_self_p0v8gqi"
+        ],
+        "DEPT": [
+          "s6scope_dept_p0v8gqi",
+          "s6scope_child_p0v8gqi",
+          "s6scope_self_p0v8gqi",
+          "s6target_a_p0v8gqi"
+        ],
+        "CHILD": [
+          "s6scope_dept_p0v8gqi",
+          "s6scope_child_p0v8gqi",
+          "s6scope_self_p0v8gqi",
+          "s6target_a_p0v8gqi",
+          "s6target_a1_p0v8gqi"
+        ],
+        "SELF": [
+          "s6target_self_p0v8gqi"
+        ],
+        "CUSTOM": [
+          "s6target_b_p0v8gqi",
+          "s6target_self_p0v8gqi"
+        ]
+      },
+      "apiScopeChecks": {
+        "adminHasTargets": true,
+        "deptHasA": true,
+        "deptNotA1": true,
+        "deptNotB": true,
+        "childHasA": true,
+        "childHasA1": true,
+        "childNotB": true,
+        "customHasB": true,
+        "customNotA": true,
+        "selfHasOwned": true,
+        "selfNotA": true,
+        "selfNotB": true
+      }
+    },
+    "consoleErrors": []
+  },
+  "finishedAt": "2026-12-24T05:18:22.271Z"
+}
