@@ -2,8 +2,8 @@
 
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
-> 最后更新：2026-12-24（Asia/Shanghai）
-> 当前阶段：Stage 10 · CRM 业务模块 ✅；下一步：Stage 11 · 报表与数据看板
+> 最后更新：2026-12-25（Asia/Shanghai）
+> 当前阶段：Stage 11 · 报表与数据看板 ✅；下一步：Stage 12 · 搜索 / 开放平台 / 计费
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -20,7 +20,7 @@
 | Stage 8 | 审批流引擎 | ✅ |
 | Stage 9 | 表单引擎 | ✅ |
 | Stage 10 | CRM 业务模块 | ✅ |
-| Stage 11 | 报表与数据看板 | ⬜ |
+| Stage 11 | 报表与数据看板 | ✅ |
 | Stage 12 | 搜索/开放平台/计费 | ⬜ |
 | Stage 13 | 测试/CI/CD/可观测/部署 | ⬜ |
 | Stage 14 | 性能与安全加固 | ⬜ |
@@ -34,22 +34,80 @@
 - Stage 5 前端接入：Vue 3.5 + Pinia + Vue Router 4 + Element Plus 2.14；新增依赖 `@element-plus/icons-vue`（菜单图标）与 devDeps `vitest` / `@vue/test-utils` / `jsdom` / `axios-mock-adapter`。TanStack Query / VueUse / ECharts 仍留后续阶段。
 - Stage 6 后端新增 `module-iam` 的 `iam.admin.*`（entity/mapper/dto/service/controller，字典/参数/审计/登录日志）与 `V6__admin_pages_rbac.sql`；前端新增 8 个真实 `views/system/*` 页面与 8 个通用组件；未引入新依赖（Vitest 等沿用 Stage 5）。
 - Stage 9 前端新增 `FormRenderer`/`FormFieldControl`/`FormDesigner` 与 `views/form/{definition,instance}`；无新依赖；`module-form` 后端依赖 `module-workflow`（端口反转）与 `module-iam`。
+- Stage 11 新增 `module-report`（数据集 SQL 护栏/参数绑定、行列权限、只读报表数据源、看板/组件、订阅/快照/通知、Excel/PDF 导出）；`admin-api` 依赖它；`module-report` 依赖 `module-iam`（角色/用户/部门查找）与 `module-message`（`NotificationService`/`JobService`/`JobHandler`/`JobScheduler`）；新增后端依赖 `jsqlparser 5.2`（已在本地 m2 的 MyBatis-Plus 传递依赖中）与 POI（复用 Stage 10）；前端首次接入 **ECharts 6.1.0**（唯一新依赖），`views/report/*`；无 Spring Cloud/XXL-JOB，`@DataScope` 未扩散。
 - Stage 10 新增 `module-crm` 实现（客户/联系人/商机/跟进 + 分配/批量 + 看板/阶段 + 异步导入导出 + 审批联动），`admin-api` 依赖它；`module-crm` 依赖 `module-iam`（`@DataScope`、`UserDirectoryService`）与 `module-workflow`（`WorkflowEngineService`、`WorkflowEvent`）；前端 `views/crm/{customer,contact,opportunity,opportunity/board,followup,job}`；无新前端依赖、无 Spring Cloud/XXL-JOB。
 
-## 下一步：Stage 11 · 报表与数据看板
+## 下一步：Stage 12 · 搜索 / 开放平台 / 计费
 
-Stage 11 目标（STAGES，强度 High）：可配置报表与可视化。
-任务：数据集（参数化 SQL / 字段定义 / 行列权限）；ECharts 拖拽看板（指标卡/折线/柱状/饼图/表格）；
-定时报表（订阅 + 邮件/站内信）；导出 Excel/PDF；走从库查询。
-验收：参数化 SQL 正确；注入被拦；行列权限不同；看板保存预览分享；定时通知；导出正确；走从库；超时保护。
+Stage 12 尚未开始；等用户明确指令后再从干净 `main` 新建 `stage-12`。任务见 `docs/STAGES.md` Stage 12：统一搜索（MySQL→ES 同步 + 全局搜索）、开放平台（AppKey/Secret/OAuth2/Webhook/限流/文档）、计费（套餐/订阅/用量/账单/发票/支付回调幂等，独立模块）、知识库（文档树/权限/全文搜索/版本）。验收：ES 有同步且搜索按权限过滤；AppKey 验签+限流；重复回调只记一次；伪造回调拒绝；金额 decimal 精确+审计；知识库越权不可见。
 
-准备项：
+Stage 11 准备/基线（供 Stage 12 保持）：后端 **113 tests**（基线 102 + 11），前端 **21 files / 88 tests**（基线 18/79 + 9）；V1–V11 冻结，新 DDL 只写 V12+；`@DataScope` 仍只在 CRM 与既有 `/system/users` 列表；不引 Spring Cloud/XXL-JOB；ECharts 已接入按需 chunk。
 
-1. 从干净 `main` 新建 `stage-11`；先读 HANDOFF、`docs/STAGES.md` Stage 11、`docs/STATE.md`、`docs/stage10-acceptance.md` 与 `docs/stage10-crm.md`。
-2. 基线：后端 **102 tests**、前端 **18 files / 79 tests**；`mvn -B -ntp spotless:check test`（需 JDK 21+）与 `pnpm lint/format:check/test/build` 全绿。
-3. 冻结 V1–V10，新 DDL 只写 `V11+`；`@DataScope` 仍只在 CRM/既有 `/system/users`（数据集的行/列权限走 Stage 11 自己的数据集权限，不扩散 `@DataScope`）；不引 Spring Cloud / XXL-JOB；ECharts 按 AGENTS 技术栈在 Stage 11 接入。
-4. 复用 Stage 7 通知/模板/文件下载与 `sys_job` + JobHandler 白名单、Stage 8/9 流程/表单；数据集用参数化 SQL（禁止拼串）、行/列权限、只读从库连接与超时保护。
-5. PASS 后：`docs/stage11-acceptance.md` + `docs/evidence/stage11/` → HANDOFF 标 ✅ → 权限矩阵/STATE/README → commit → 合并 `main --no-ff` → tag `stage-11-done`。
+## Stage 11 交付记录
+
+### 结论
+
+- 功能：`module-report` 完整报表与数据看板 —— 数据集（只读 SELECT 安全护栏、`:name` 命名参数绑定、参数/字段定义、1–60s statement timeout、1–5000 行上限、可配置结果缓存）；按角色行/列权限（`report_access_rule`：ALL/SELF/DEPT 子树/CUSTOM，隐藏列并集，无规则默认放开、有规则未命中 403）；可选只读报表数据源（`REPORT_DB_*` → 独立 Hikari `report-readonly-pool`，MySQL `SET SESSION TRANSACTION READ ONLY`，未配置回退 primary，结果/日志 `dataSource=report|primary`）；看板/组件（METRIC/LINE/BAR/PIE/TABLE，12 列栅格、拖拽设计器、属性面板、预览/保存/发布/分享 token/角色可见性/Redis 结果缓存/自动刷新）；定时订阅（每条订阅一条 `sys_job` + `report.subscription` JobHandler，真实 JobScheduler 触发 → 快照 → Stage 7 通知中心 SITE/EMAIL），手动运行与运行记录快照；Excel（SXSSF 流式）/PDF（Java2D 表格图像 → PDF 1.4 DCTDecode 图像页）；`/report/options`。
+
+- **验收：PASS（F1–F8 全部通过）；FAIL 最小修复清单：无。** 真实环境 API E2E **131/131**（RID `1O0U3F`，`docs/evidence/stage11/e2e-summary.json`）；Playwright UI smoke **28/28**（RID `1O5WIX`，13 张 PNG，0 pageerror / 0 5xx，`ui-summary.json`）；报告 [`docs/stage11-acceptance.md`](./docs/stage11-acceptance.md) + 设计 [`docs/stage11-report.md`](./docs/stage11-report.md)。
+
+- 门禁：后端 `mvn -B -ntp spotless:check test` → **113 tests / 0 failures / 0 errors**（基线 102 + `Stage11ReportIntegrationTests` 8 + `Stage11ReportSchedulerTests` 1 + `ReportDataSourceProviderTest` 2）；前端 `pnpm test` → **21 files / 88 tests**（基线 18/79 + `DatasetView.spec` 3 + `DashboardDesign.spec` 3 + `reportChart.spec` 3）；`pnpm lint`、`format:check`、`build` 全通过。
+
+### Flyway V11（真实 MySQL version=11 success=1；V1–V10 未改）
+
+`backend/admin-api/src/main/resources/db/migration/V11__report_dashboard.sql`：
+- 新表 6 张：`report_dataset`（名称/说明/SQL 模板/params_json/fields_json/timeout_seconds/max_rows/cache_seconds）、`report_access_rule`（dataset×role 唯一、rule_type ALL/SELF/DEPT/CUSTOM、row_column、filter_expr、hidden_columns）、`report_dashboard`（grid_cols、status DRAFT/PUBLISHED、visible_roles_json、share_enabled/share_token 唯一、refresh_seconds、cache_seconds、published_at）、`report_widget`（dashboard_id、widget_type、dataset_id、params_json、field_map_json、options_json、pos_x/pos_y/width/height、sort_no）、`report_subscription`（target_type/id、cron_expression、recipients_json、channels、params_json、enabled、job_id、last_*）、`report_snapshot`（trigger_type、status、title、summary、snapshot_json LONGTEXT、recipient_count/notified_count/error_message）；均带 tenant/审计/逻辑删/乐观锁；每表单表索引 ≤2；无物理外键。
+- **权限**：V4 的 14 个 `report:*` 占位码统一重命名为 **`rpt:*`**（`UPDATE sys_permission` + `UPDATE sys_menu`；权限 ID/role1 授权不变，`report:*` 归零）；新增 6 个权限（5133–5138）：`rpt:dataset:rule`、`rpt:dashboard:view`、`rpt:dashboard:publish`、`rpt:subscription:run`、`rpt:export:excel`、`rpt:export:pdf`；role1 role_permission 133–138。
+- **菜单**：新增 9 个（1141–1149，role1 role_menu 141–149）：1141 看板设计器 C hidden `/report/dashboard/design` → `report/dashboard/design`（`rpt:dashboard:list`，父 1100）、1142 看板浏览 C hidden `/report/dashboard/view` → `report/dashboard/view`（`rpt:dashboard:view`，父 1100）、1143 发布 F（1106，`rpt:dashboard:publish`）、1144/1145 导出 Excel/PDF F（1106）、1146 行列权限 F（1101，`rpt:dataset:rule`）、1147 立即运行 F（1111，`rpt:subscription:run`）、1148/1149 数据集导出 Excel/PDF F（1101）。**真实库：权限 132→138（`rpt` 20）、有效菜单 140→149、role1 138/149；`sys_menu` 表内 158 行（9 个历史软删）。**
+- H2 `admin-api/src/test/resources/test-schema.sql`：追加 6 张 report 表（含顶部 DROP 以便多上下文重初始化）+ 20 个 `rpt:*` 权限（ID 101–120，role1 授权 101–120，仅测试）。
+
+### 后端（`module-report`；全部 `@PreAuthorize` + tenant，写操作 `@AuditLog(module="report")`）
+
+| 资源 | 接口（权限） |
+| --- | --- |
+| 数据集 `/report/datasets` | `GET`（list，`rpt:dataset:list`）、`GET /{id}`（详情含参数/字段/rules）、`POST`/`PUT /{id}`/`DELETE /{id}`（create/update/delete）、`POST /{id}/test-run`（`rpt:dataset:execute`）、`GET/PUT /{id}/rules`（`rpt:dataset:rule`） |
+| 看板 `/report/dashboards` | `GET`、`GET /{id}`（list）、`GET /available`（list 或 view）、`POST`/`PUT /{id}`/`DELETE /{id}`（create/update/delete）、`PUT /{id}/widgets`（update）、`POST /{id}/publish|unpublish`（publish）、`POST /{id}/share`（share）、`POST /{id}/preview` 与 `POST /report/dashboards/preview`（update/create）、`POST /{id}/view`（view 或 list）；`GET /report/share/{token}`（view 或 list） |
+| 订阅 `/report/subscriptions` | `GET`、`GET /{id}`、`GET /{id}/runs`（list）、`POST`/`PUT /{id}`/`DELETE /{id}`（create/update/delete）、`POST /{id}/run`（run） |
+| 导出 `/report/export` | `POST /excel`（`rpt:export:excel`）、`POST /pdf`（`rpt:export:pdf`） |
+| 选项 `/report/options` | `GET`（hasAnyAuthority rpt:dataset:list / rpt:dashboard:list / rpt:subscription:list）→ roles/users/datasets/dashboards + dataSource{active,configured,url,username} |
+
+- **SQL 护栏（`ReportSqlValidator`）**：仅单条平铺 SELECT（1 个 SELECT）；拒绝 `;`、注释、`${}`、`@` 变量、DDL/DML/UNION/WITH/FOR/危险函数（SLEEP/BENCHMARK/LOAD_FILE/GET_LOCK…）；JSqlParser 5.2 AST：PlainSelect only、FROM/JOIN 仅物理表、JOIN 只允许 INNER/LEFT、禁止跨库；表必须通过 `allowed-table-prefixes`（默认 `crm_,sys_`）+ `denied-tables`（sys_user/sys_role_permission/sys_job/sys_notification*/sys_audit_log/sys_tenant…）+ `DatabaseMetaData` 检查存在 `tenant_id`；执行前为每张表注入 `<alias>.tenant_id = :tenantId`（JOIN 注入 ON，租户条件不可被 `OR 1=1` 绕过）；参数只能 `:name` 命名绑定（保留 tenantId/currentUserId/userDeptIds 不可声明），保存时校验未声明参数；`JdbcTemplate.setQueryTimeout` 1–60s + `setMaxRows(maxRows+1)` 截断（1–5000）；列名统一小写；Long/BigInteger 数字归一；超时/坏 SQL 转 400。
+- **行列权限（`ReportAccessResolver`）**：`ALL`=不限制行但仍并集隐藏列；`SELF`=`<row_column>=:currentUserId`；`DEPT`=`<row_column> IN (:userDeptIds)`（本人+启用子部门子树）；`CUSTOM`=布尔表达式（仅 currentUserId/userDeptIds/tenantId + 已声明参数，保存时同一 token 校验 + parseCondExpression）；无规则允许、有规则未命中 403；多角色 OR；隐藏列并集；`row_column` 允许 `col|alias.col`、hidden 仅简单标识符；整体替换（物理删旧+新增，唯一 conflict 避免）；**`@DataScope` 未使用**。
+- **只读数据源**：`application.yml` 读 `REPORT_DB_URL/HOST/PORT/NAME/USER/PASSWORD/DRIVER/POOL_SIZE`；`ReportDataSourceProvider` 配置即建独立 Hikari `report-readonly-pool`（setReadOnly + MySQL `SET SESSION TRANSACTION READ ONLY`，failure lazy），未配置回退 primary；`dataSource` 出现在每个结果与 `report-query ... datasource=report` 日志；启动日志 `Report datasource: report (separate read-only pool, url=…, user=a***)`；`/report/options` 暴露 info；`ReportCache`（Redis 生产 / memory 测试），key 含 tenant/user/roles/params/dataset updatedAt，TTL = dataset/看板 cacheSeconds（≤3600，`REPORT_CACHE_ENABLED=false` 可关），Redis 失败退化为 miss。
+- **看板**：`ReportDashboardService` 栅格列 1–24 默认 12；widget 校验 type/dataset 归属/x+y+w/h 边界/≤60 组件；`visible_roles_json` 空=全部有浏览权限的人，非空=当前角色交集（`available` 只返 PUBLISHED + 可见，`viewForViewer` 强制 PUBLISHED+可见，`previewForDesigner` 可草稿，`share token` 跳过可见但要求已发布+分享开启）；share 关/下线后 404、重生成换 token；`ReportDashboardService.viewByShareToken`；ad-hoc 预览 & 保存预览；`ReportWidgetResult` 端渲染。预览/导出按 **当前用户** 行列权限执行。
+- **订阅/快照（`ReportSubscriptionService` / `ExecutionService` / `ReportSubscriptionJobHandler`）**：recipients `USER/ROLE/EMAIL` 校验并解析（角色→启用用户；EMAIL 优先匹配启用用户走通知中心，未匹配走 Mock 邮件日志；去重；≤50）；channels SITE/EMAIL；cron Spring 6 段校验；每条订阅建/改/删 `sys_job`（invoke_target `report.subscription`，job_group `REPORT_SUBSCRIPTION`，并发禁止，状态同步，cron 同步）；调度以 `tenant + job_id` 找订阅 → 切到订阅创建者 CurrentUser 执行（行列权限按创建者）→ 裁剪快照（每结果 ≤200 行）→ `NotificationService.send`（SYSTEM，SITE/EMAIL，link `/report/dashboard/view?id=` 或 `/report/dataset?id=`）→ `report_snapshot`（SCHEDULE/MANUAL，SUCCESS/FAILED，recipient/notified，error）→ 回写订阅 last_*；失败写 FAILED 快照并抛错（JobService 记 success=0）；手动 `/run` 同服务（MANUAL，不走 sys_job_log）；运行记录分页。
+- **导出**：`ReportExportService` + `ReportPdfSupport`；SXSSF（window 100）Excel：数据集 `data`+`meta`；看板每组件一个 sheet（safe 31 字符 / 重名后缀）+ `meta`；PDF 1.4（Java2D A4 1240×1754 图像 → JPEG → DCTDecode XObject，xref/trailer 手写完整，长表分页重复表头，`pdf-max-rows` 300 行提示，看板组件明细表），无 PDF 第三方依赖；目标/权限/参数/行列/租户同查询路径；响应 `Content-Disposition` × `Cache-Control: no-store`；写操作审计。
+- **IAM 增量**：`UserDirectoryService` 新增 `findRoleIds`、`findActiveUserIdsByRoleId`、`findActiveUserIdsByEmail`、`listActiveRoles`（`RoleBrief`）；**message 增量**：`SysJobEntity.nextRunAt @TableField(updateStrategy=FieldStrategy.ALWAYS)`（禁用清空 next_run_at）。
+
+### 前端
+
+- 新增 `types/report.ts`、`api/report.ts`、`utils/reportChart.ts`（buildChartOption/metricValue/formatCell）；`views/report/components/{ReportChart.vue,ReportWidgetResult.vue}`（ECharts 6.1.0 按需：Line/Bar/Pie + Grid/Legend/Tooltip + CanvasRenderer；单实例 init/setOption/resize/dispose，ResizeObserver + window resize）。
+- `views/report/dataset/index.vue`（ProTable + SQL/参数/字段编辑 dialog + 测试运行（参数表单/默认值/结果 dataSource、cached、truncate、duration、列/行）+ 行列权限 dialog（角色/类型/rowColumn/filterExpr/hidden 逗号串）+ 导出 Excel/PDF/删除）。
+- `views/report/dashboard/index.vue`（available 卡片 + 管理 ProTable + 预览弹窗按栅格渲染 + 发布/下线/分享弹窗/删除）；`dashboard/design.vue`（左组件库 HTML5 drag → 画布、画布内 drag 移动、右下角 handle 鼠标 resize、属性面板：标题/类型/数据集/字段映射/x y w h/参数 JSON/图例·平滑、顶部看板元数据/可见角色/保存/预览/发布/分享）；`dashboard/view.vue`（`?id=` → `/view`、`?share=` → `/share/{token}`，自动刷新、刷新、导出 Excel/PDF、空态/错误态）；`views/report/subscription/index.vue`（ProTable + 新建/编辑 dialog：目标类型/目标/Cron 预设/接收人动态行 USER·ROLE·EMAIL/通道/数据集参数 JSON/启用 + 立即运行 + 运行记录 dialog）。
+- Router 修复：守卫在刷新恢复 / dynamicRoutesReady 分支 `return { path: to.path, query: to.query, hash: to.hash, replace: true }`（原 `path: to.fullPath` 丢 query，分享 `?share=` 与 viewer `?id=` 整页刷新会失效）；动态隐藏菜单 1141/1142 已能解析 `report/dashboard/{design,view}.vue`。
+
+### 测试与验收证据
+
+- 后端新增 11（总 **113**）：`Stage11ReportIntegrationTests` 8（参数化执行/注入/行列权限/超时与行上限/看板设计预览发布可见性分享缓存/订阅通知快照/Excel·PDF 导出/权限与租户）；`Stage11ReportSchedulerTests` 1（真实 JobScheduler 500ms 轮询 + `*/2` cron 触发订阅 → 快照/通知/job_log/禁用清 next_run_at）；`ReportDataSourceProviderTest` 2（REPORT_DB 配置走独立 source、未配置回退 primary）。
+- 前端新增 9（总 **21 files / 88 tests**）：`DatasetView.spec` 3（参数化测试运行 dataSource、行列权限保存、SQL 编辑器建数据集）、`DashboardDesign.spec` 3（新建保存 5 类字段/宽度持久化、已有看板更新、ad-hoc 预览）、`reportChart.spec` 3（LINE 聚合、BAR/PIE 映射、metric 兜底）。
+- 真实 API E2E **131/131**（RID `1O0U3F`，checks 分布 setup 9 / F1 16 / F2 19 / F3 15 / F4 28 / F5 21 / F6 13 / F7 5 / F8 5）：含 `scripts` 真实 env（8080 + V11 + REPORT_DB_*），等待真实 JobScheduler `*/5`（30s 内）触发；导出的 xlsx 用 Python openpyxl 重读、PDF 检查头/尾/MediaBox/DCTDecode；F8 真实 1s 超时 elapsed 1037ms 第 1s 取消返回 400。
+- UI smoke **28/28**（RID `1O5WIX`，13 PNG：`ui-01-dataset-list`…`ui-13-subscription-runs-dialog`；`ui-viewer-export-1O5WIX.xlsx`）：真实 Playwright Chromium + Vite 5173 + Redis 验证码；拖拽 palette→canvas 成功；属性面板 dataset/field/params/w 3→4；预览弹窗 3 个 ECharts canvas；保存→发布→分享→整页刷新 viewer（ECharts 3 canvas、metric=15）→真实下载；订阅对话框创建→立即运行→运行记录 MANUAL SUCCESS；0 pageerror / 0 5xx。
+- 验收修复真实缺陷 4 个：① `sys_job.next_run_at` 禁用时 updateById 忽略 null → 加 FieldStrategy.ALWAYS（Stage 7 既有缺陷，F5 暴露）；② report 可空字段（dataset description/params/fields、dashboard description/visibleRoles/publishedAt、subscription paramsJson）清空不落库 → ALWAYS + 订阅状态回写读全行；③ CUSTOM `:userDeptIds` 未绑定部门 → resolver 按表达式检测；④ 路由守卫丢 query → `{path, query, hash}`（见 §5 报告）。
+- 失败重跑 RID：API `1NZX4F`（脚本 LIKE 缺 %）→ `1O0H0P`（xlsx 体积阈值）→ **`1O0U3F`**；UI `1O2WIE` → `1O3E25`（query 丢失，真实缺陷）→ **`1O5WIX`**。
+
+### 本地验收残留（仅 data / 未手改 schema；8080/5173 已停，Redis 已清）
+
+- Flyway version=11 success=1；权限 **138**（rpt 20）、有效菜单 **149**、role1 138/149；`sys_menu` 158 行（9 软删）；`report:*` 0。
+- 残留：`report_dataset` 27、`report_access_rule` 2、`report_dashboard` 4、`report_widget` 20、`report_subscription` 5、`report_snapshot` 7、审计 module=report 154、`sys_job` job_group=REPORT_SUBSCRIPTION 5、`sys_notification` 报表订阅 9；用户 `s11_%` 24、角色 `S11_%` 21、部门 `S11%` 9、`sys_user_role` 21；`crm_customer` 151→172。`report_access_rule` 2 条为两轮 UI 验收对同一数据集的规则保存结果（1 条 ADMIN ALL hidden remark + 1 条其它角色 ALL）。
+- 未手工改库（仅 Flyway V11 + API/UI 数据；tenant-2 夹具 SQL 行已删除）；`.env` 未改；仅启动命令注入 `REPORT_DB_HOST/PORT/NAME/USER/PASSWORD` + `JOB_POLL_INTERVAL_MS=1000`；验收脚本 `/tmp/s11-e2e-acceptance.cjs`、`/tmp/s11-ui-smoke.cjs` 未提交。本机 app 账号无 CREATE USER 权限，未建独立只读 DB 用户：report 池使用现有 app 账号 + `SET SESSION TRANSACTION READ ONLY` + SELECT-only 校验；生产应换仅 SELECT 的专用 `REPORT_DB_USER`（代码已支持）。
+- 证据目录只保留最终 RID 产物；失败轮次截图/旧导出件已删。
+
+### 关键文件（Stage 11）
+
+- 迁移：`backend/admin-api/src/main/resources/db/migration/V11__report_dashboard.sql`；测试 schema `admin-api/src/test/resources/test-schema.sql`。
+- 后端：`module-report/.../report/{config,dto,entity,mapper,sql,service,job,controller}`：`ReportSqlValidator`、`ReportTablePolicy`、`ReportQueryExecutor`、`ReportAccessResolver`、`ReportParamSupport`、`ReportDataSourceProvider`、`ReportDatasetService`、`ReportDashboardService`、`ReportSubscriptionService`、`ReportSubscriptionExecutionService`、`ReportExportService`、`ReportPdfSupport`、`ReportOptionsService`、`ReportCache`/`RedisReportCache`/`MemoryReportCache`、`ReportSubscriptionJobHandler`、`ReportDtos`、6 controller；IAM `UserDirectoryService`；`SysJobEntity`。
+- 前端：`types/report.ts`、`api/report.ts`、`utils/reportChart.ts`、`views/report/components/{ReportChart,ReportWidgetResult}.vue`、`views/report/{dataset,dashboard,subscription}/index.vue`、`views/report/dashboard/{design,view}.vue`、`views/report/__tests__/{DatasetView,DashboardDesign,reportChart}.spec.ts`、`router/index.ts`。
+- 证据：`docs/evidence/stage11/`（`e2e-summary.json/md` 131 checks、`ui-summary.json/md` 28 checks、`ui-01…13*.png`、`s11-dataset-export-1O0U3F.xlsx/pdf`、`s11-dashboard-export-1O0U3F.xlsx/pdf`、`ui-viewer-export-1O5WIX.xlsx`）。
 
 ## Stage 10 交付记录
 

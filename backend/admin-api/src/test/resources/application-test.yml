@@ -30,3 +30,15 @@ platform:
   message:
     scheduler-enabled: false
     poll-interval-ms: 3600000
+  report:
+    cache-enabled: true
+    cache-provider: memory
+    default-timeout-seconds: 5
+    default-max-rows: 1000
+    max-max-rows: 5000
+    allowed-table-prefixes: crm_,sys_
+    read-only-datasource:
+      url: ''
+      host: ''
+      username: ''
+      password: ''

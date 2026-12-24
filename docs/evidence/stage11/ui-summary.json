@@ -1,0 +1,273 @@
+{
+  "stage": "stage11",
+  "kind": "ui-smoke",
+  "rid": "1O5WIX",
+  "tag": "S11UI1O5WIX",
+  "at": "2026-12-24T14:41:29.933Z",
+  "startedAt": "2026-12-24T14:41:01.929Z",
+  "total": 28,
+  "passed": 28,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "login: admin logged into the real Web GUI",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/dashboard"
+      }
+    },
+    {
+      "name": "dataset page lists E2E datasets",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置\n默认\n数据集\n\t\n说明\n\t\n超时 / 行上限 / 缓存\n\t\n更新时间\n\t\n操作\nS11UI1O3E25 UI 数据集\n\t\n-\n\t\n15s / 1000 行 / 0s\n\t\n2026-12-24 22:39:09\n\t\n测试运行\n编辑\n行列权限\nExcel\nPDF\n删除\n\n\nS11UI1O2WIE UI 数据集\n\t\n-\n\t\n15s / 1000 行 / 0s\n\t\n2026-12-24 22:38"
+      }
+    },
+    {
+      "name": "dataset created through the SQL editor (params + fields) and toast shown",
+      "passed": true,
+      "evidence": {
+        "toast": "数据集已创建"
+      }
+    },
+    {
+      "name": "new dataset appears in the ProTable list",
+      "passed": true,
+      "evidence": {
+        "row": "S11UI1O5WIX UI 数据集\n\t\n-\n\t\n15s / 1000 行 / 0s\n\t\n2026-12-24 22:41:05\n\t\n测试运行\n编辑\n行列权限\nExcel\nPDF\n删除"
+      }
+    },
+    {
+      "name": "test-run dialog prefilled the default value from the parameter definition",
+      "passed": true,
+      "evidence": {
+        "value": "S11E1O0U3F-%"
+      }
+    },
+    {
+      "name": "test-run rendered rows + dataSource=report + columns",
+      "passed": true,
+      "evidence": {
+        "resultText": "数据源：report\n实时查询\n返回 7 / 上限 1000 行\n1 ms\n客户编号\n\t\ncustomer_name\nS11E1O0U3F-A1\n\t\nS11E1O0U3F 客户A1\n\n\nS11E1O0U3F-A2\n\t\nS11E1O0U3F 客户A2\n\n\nS11E1O0U3F-A3\n\t\nS11E1O0U3F 客户A3\n\n\nS11E1O0U3F-ADM1\n\t\nS11E1O0U3F 客户管理员1\n\n\nS11E1O0U3F-ADM2\n\t\nS11E1O0U3F 客户管理员2\n\n\nS11E1O0U3F-B1\n\t\nS11E1O0U3F 客户B1\n\n\nS11E1O0U3F-B2\n\t\nS11E1O0U3F 客户"
+      }
+    },
+    {
+      "name": "rules dialog saved role rule (SUPER_ADMIN ALL + hidden column remark)",
+      "passed": true,
+      "evidence": {
+        "toast": "行列权限已保存"
+      }
+    },
+    {
+      "name": "hidden column configured in UI disappears from the test-run result (备注 / remark hidden)",
+      "passed": true,
+      "evidence": {
+        "resultText": "数据源：report\n实时查询\n返回 7 / 上限 1000 行\n1 ms\n客户编号\n\t\n客户名称\n\t\n负责人\n\t\n部门\nS11E1O0U3F-A1\n\t\nS11E1O0U3F 客户A1\n\t\n2136108914366656500\n\t\n2136108913137725400\n\n\nS11E1O0U3F-A2\n\t\nS11E1O0U3F 客户A2\n\t\n2136108914366656500\n\t\n2136108913137725400\n\n\nS11E1O0U3F-A3\n\t\nS11E1O0U3F 客户A3\n\t\n2136108914366656500\n\t\n1\n\n\nS11E1O0U3F-ADM1\n\t\nS11E1"
+      }
+    },
+    {
+      "name": "dashboard browse page lists the published E2E dashboard for admin (role-visible)",
+      "passed": true,
+      "evidence": {
+        "card": "S11E1O0U3F 销售看板\nStage 11 E2E dashboard\n组件 5 · 2026-12-24 22:37:09\n查看"
+      }
+    },
+    {
+      "name": "drag from the left palette onto the canvas created a widget",
+      "passed": true,
+      "evidence": {
+        "dragCreated": true
+      }
+    },
+    {
+      "name": "designer canvas holds 5 widgets (TABLE dragged + METRIC/LINE/BAR/PIE added)",
+      "passed": true,
+      "evidence": {
+        "widgetCount": 5
+      }
+    },
+    {
+      "name": "property panel adjusts widget size (w: 3 -> 4)",
+      "passed": true,
+      "evidence": {
+        "before": "3",
+        "after": "4"
+      }
+    },
+    {
+      "name": "unsaved preview dialog shows 5 widget results incl. metric text and ECharts canvases",
+      "passed": true,
+      "evidence": {
+        "previewCanvases": 3,
+        "textHead": "预览 · 未保存预览\n拖拽明细\n客户编号\n\t\n客户名称\n\t\n负责人\n\t\n部门\nS11E1O0U3F-A1\n\t\nS11E1O0U3F 客户A1\n\t\n2136108914366656514\n\t\n2136108913137725441\n\n\nS11E1O0U3F-A2\n\t\nS11E1O0U3F 客户A2\n\t\n2136108914366656514\n\t\n2136108913137725441\n\n\nS11E1"
+      }
+    },
+    {
+      "name": "designer save created the dashboard with 5 widgets via POST /report/dashboards",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "id": "2136109978121842689",
+        "widgets": 5
+      }
+    },
+    {
+      "name": "saved widget types include METRIC/LINE/BAR/PIE/TABLE; metric fieldMap/params persisted; width change persisted",
+      "passed": true,
+      "evidence": {
+        "widgets": [
+          "TABLE:12x4:{}:{}",
+          "METRIC:4x2:{\"valueField\":\"total\"}:{\"ownerId\":\"1\"}",
+          "LINE:6x4:{\"xField\":\"customer_level\",\"yFields\":[\"customer_count\"]}:{}",
+          "BAR:6x4:{}:{}",
+          "PIE:4x4:{}:{}"
+        ]
+      }
+    },
+    {
+      "name": "designer publish changed the dashboard to PUBLISHED",
+      "passed": true,
+      "evidence": {
+        "status": "PUBLISHED"
+      }
+    },
+    {
+      "name": "designer share dialog exposes /report/dashboard/view?share=<token>",
+      "passed": true,
+      "evidence": {
+        "sharePath": "/report/dashboard/view?share=ef6d85e338e44cfd940c74f16b2d0d3b"
+      }
+    },
+    {
+      "name": "viewer page shows the dashboard title, 5 widgets, metric value and ECharts canvases",
+      "passed": true,
+      "evidence": {
+        "viewerWidgets": 5,
+        "viewerCanvas": 3,
+        "title": "S11UI1O5WIX 拖拽看板"
+      }
+    },
+    {
+      "name": "metric widget displays a numeric value",
+      "passed": true,
+      "evidence": {
+        "metricText": "15"
+      }
+    },
+    {
+      "name": "viewer export Excel triggers a real file download (.xlsx)",
+      "passed": true,
+      "evidence": {
+        "filename": "dashboard-2136109978121842689.xlsx"
+      }
+    },
+    {
+      "name": "published UI dashboard appears in the browse cards with a 查看 button",
+      "passed": true,
+      "evidence": {
+        "card": "S11UI1O5WIX 拖拽看板\n—\n组件 5 · 2026-12-24 22:41:20\n查看"
+      }
+    },
+    {
+      "name": "subscription created through the configuration dialog",
+      "passed": true,
+      "evidence": {
+        "toast": "订阅已创建"
+      }
+    },
+    {
+      "name": "subscription row lists target dashboard, cron, recipient and channels",
+      "passed": true,
+      "evidence": {
+        "row": "S11UI1O5WIX 看板订阅\n\t\n看板\n S11UI1O5WIX 拖拽看板\n\t\n0 0 9 * * *\n\t\n用户 超级管理员\n\t\nSITE\n\t\n启用\n\t\n尚未运行\n\t\n2026-12-25 09:00:00\n\t\n立即运行\n运行记录\n编辑\n删除"
+      }
+    },
+    {
+      "name": "立即运行 produced a SUCCESS run with notifications for the configured recipient",
+      "passed": true,
+      "evidence": {
+        "run": {
+          "snapshotId": "2136110009973387266",
+          "status": "SUCCESS",
+          "message": "看板《S11UI1O5WIX 拖拽看板》\n· 拖拽明细：7 行\n· 客户总数：15\n· 客户等级分布：4 行\n· 等级柱状：4 行\n· 等级占比：4 行，共 5 个组件、20 行数据快照",
+          "recipientCount": 1,
+          "notifiedCount": 1
+        }
+      }
+    },
+    {
+      "name": "run-now success toast reports notified count",
+      "passed": true,
+      "evidence": {
+        "toast": "已运行：成功通知 1 / 1 人"
+      }
+    },
+    {
+      "name": "run-history dialog shows the MANUAL SUCCESS snapshot with recipient/notified counts",
+      "passed": true,
+      "evidence": {
+        "runsText": "运行记录 · S11UI1O5WIX 看板订阅\n运行时间\n\t\n触发\n\t\n状态\n\t\n接收/通知\n\t\n摘要 / 错误\n2026-12-24 22:41:28.040\n\t\nMANUAL\n\t\nSUCCESS\n\t\n1 / 1\n\t\n看板《S11UI1O5WIX 拖拽看板》 · 拖拽明细：7 行 · 客户总数：15 · 客户等级分布：4 行 · 等级柱状：4 行 · 等级占比：4 行，共 5 个组件、20 行数据快照"
+      }
+    },
+    {
+      "name": "no JS pageerror occurred during the UI smoke",
+      "passed": true,
+      "evidence": {
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "no HTTP 5xx response occurred during the UI smoke",
+      "passed": true,
+      "evidence": {
+        "serverErrors": []
+      }
+    }
+  ],
+  "screenshots": [
+    "ui-01-dataset-list.png",
+    "ui-02-dataset-create-dialog.png",
+    "ui-03-dataset-run-dialog.png",
+    "ui-04-dataset-rules-dialog.png",
+    "ui-05-dashboard-list.png",
+    "ui-06-designer-widgets.png",
+    "ui-07-designer-preview-dialog.png",
+    "ui-08-designer-share-dialog.png",
+    "ui-09-dashboard-viewer.png",
+    "ui-10-subscription-list.png",
+    "ui-11-subscription-create-dialog.png",
+    "ui-12-subscription-list-after-create.png",
+    "ui-13-subscription-runs-dialog.png"
+  ],
+  "pageErrors": [],
+  "serverErrors": [],
+  "evidence": {
+    "startedAt": "2026-12-24T14:41:01.929Z",
+    "ui": {
+      "tag": "S11UI1O5WIX",
+      "rid": "1O5WIX",
+      "datasetName": "S11UI1O5WIX UI 数据集",
+      "dashboardId": "2136109978121842689",
+      "dashboardName": "S11UI1O5WIX 拖拽看板",
+      "sharePath": "/report/dashboard/view?share=ef6d85e338e44cfd940c74f16b2d0d3b",
+      "subscriptionName": "S11UI1O5WIX 看板订阅",
+      "runResult": {
+        "snapshotId": "2136110009973387266",
+        "status": "SUCCESS",
+        "message": "看板《S11UI1O5WIX 拖拽看板》\n· 拖拽明细：7 行\n· 客户总数：15\n· 客户等级分布：4 行\n· 等级柱状：4 行\n· 等级占比：4 行，共 5 个组件、20 行数据快照",
+        "recipientCount": 1,
+        "notifiedCount": 1
+      },
+      "viewerWidgets": 5,
+      "viewerCanvas": 3,
+      "metricText": "15",
+      "downloadFilename": "dashboard-2136109978121842689.xlsx",
+      "e2eRid": "1O0U3F"
+    },
+    "finish": {
+      "at": "2026-12-24T14:41:29.933Z",
+      "total": 28,
+      "passed": 28
+    }
+  }
+}

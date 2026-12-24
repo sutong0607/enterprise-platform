@@ -73,6 +73,31 @@ platform:
       secret-key: ${MINIO_ROOT_PASSWORD:}
       bucket: ${MINIO_BUCKET:enterprise-files}
       region: ${MINIO_REGION:us-east-1}
+  report:
+    default-timeout-seconds: ${REPORT_DEFAULT_TIMEOUT_SECONDS:15}
+    min-timeout-seconds: 1
+    max-timeout-seconds: 60
+    default-max-rows: ${REPORT_DEFAULT_MAX_ROWS:1000}
+    max-max-rows: 5000
+    max-tables: 8
+    max-cache-seconds: 3600
+    max-snapshot-rows: 200
+    pdf-max-rows: 300
+    cache-enabled: ${REPORT_CACHE_ENABLED:true}
+    cache-provider: ${REPORT_CACHE_PROVIDER:redis}
+    allowed-table-prefixes: ${REPORT_ALLOWED_TABLE_PREFIXES:crm_,sys_}
+    denied-tables: ${REPORT_DENIED_TABLES:sys_user,sys_user_role,sys_role_permission,sys_role_menu,sys_menu,sys_config,sys_file,sys_file_upload,sys_notification,sys_notification_template,sys_notification_preference,sys_job,sys_job_log,sys_audit_log,sys_login_log,sys_tenant}
+    read-only-datasource:
+      # Optional independent read-only connection for report queries (REPORT_DB_* env vars).
+      # Leave url/host blank to fall back to the primary datasource.
+      url: ${REPORT_DB_URL:}
+      host: ${REPORT_DB_HOST:}
+      port: ${REPORT_DB_PORT:3306}
+      database: ${REPORT_DB_NAME:}
+      username: ${REPORT_DB_USER:}
+      password: ${REPORT_DB_PASSWORD:}
+      driver-class-name: ${REPORT_DB_DRIVER:}
+      max-pool-size: ${REPORT_DB_POOL_SIZE:5}
   message:
     redis-channel: ${MESSAGE_REDIS_CHANNEL:platform:ws:notification}
     heartbeat-seconds: 25

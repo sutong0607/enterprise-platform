@@ -1,6 +1,6 @@
 # Enterprise Platform Frontend
 
-Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页 + Stage 8 审批流页面与 AntV X6 设计器 + Stage 9 表单渲染器/设计器/表单页面 + Stage 10 CRM 页面/商机看板/任务中心）。
+Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页 + Stage 8 审批流页面与 AntV X6 设计器 + Stage 9 表单渲染器/设计器/表单页面 + Stage 10 CRM 页面/商机看板/任务中心 + Stage 11 报表数据集/看板设计器/看板浏览/订阅 + ECharts）。
 仓库级说明、后端与基础设施启动命令见根目录 [README](../README.md)，完整阶段进度见 [HANDOFF](../HANDOFF.md)。
 
 ## 启动
@@ -18,7 +18,7 @@ pnpm dev                    # http://localhost:5173 ，/api 代理到 http://loc
 ## 脚本
 
 ```bash
-pnpm test          # Vitest（15 files / 70 tests）
+pnpm test          # Vitest（21 files / 88 tests）
 pnpm lint          # ESLint --max-warnings=0
 pnpm format:check  # Prettier
 pnpm build         # vue-tsc -b && vite build
@@ -32,19 +32,20 @@ src/
 ├── api/http.ts        # axios 单例、Result 解包、ApiError、401 单飞 refresh + 重试一次
 ├── api/auth.ts        # /auth/captcha|login|refresh|logout|me
 ├── api/system.ts      # /system/users|roles|depts|menus|permissions|dicts|configs|audit-logs|login-logs
+├── api/report.ts      # /report/{datasets,dashboards,subscriptions,export,options,share}（Stage 11）
 ├── stores/auth.ts     # accessToken 仅内存；refreshToken 仅 sessionStorage；hasPerm；login/refresh/loadMe/logout
 ├── stores/tabs.ts     # 多标签（sessionStorage ep.ui.tabs）
 ├── stores/app.ts      # 暗黑/主题色/折叠（localStorage ep.ui.prefs）
 ├── stores/dict.ts     # 字典 options 缓存：GET /system/dicts/options/{dictType}
 ├── router/            # index 守卫；menuRoutes（菜单树→路由）；viewLoader（glob 懒加载）
 ├── layouts/           # DefaultLayout + 侧边栏/顶栏/标签/递归菜单
-├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（5 页）+ workflow/{task,instance,definition}（Stage 8）+ form/{definition,instance}（Stage 9）+ crm/{customer,contact,opportunity,opportunity/board,followup,job}（Stage 10）
+├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（5 页）+ workflow/{task,instance,definition}（Stage 8）+ form/{definition,instance}（Stage 9）+ crm/{customer,contact,opportunity,opportunity/board,followup,job}（Stage 10）+ report/{dataset,dashboard（index/design/view）,subscription,components/{ReportChart,ReportWidgetResult}}（Stage 11）
 │   └── system/        # user/dept/role/menu/dict/config/audit/loginlog（8 个真实管理页）
 ├── components/        # Auth + ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell/FormRenderer/FormFieldControl
 ├── directives/auth.ts # v-auth
 ├── i18n/              # zh-CN / en 轻量骨架
-├── utils/             # table（本地分页排序）、format、confirm、notify、redirect、storage、theme、formSchema（表达式/联动/前后端同文案校验）
-└── types/             # api、auth、system（各管理 DTO 镜像）、table、workflow、form、ops、crm
+├── utils/             # table（本地分页排序）、format、confirm、notify、redirect、storage、theme、formSchema（表达式/联动/前后端同文案校验）、reportChart（ECharts option / metric / cell）
+└── types/             # api、auth、system（各管理 DTO 镜像）、table、workflow、form、ops、crm、report
 ```
 
 - **不硬编码菜单/权限/字典**：`/auth/me` 的 `menus`（M 目录 / C 页面 / F 按钮）与 `permissions` 是唯一来源。
@@ -70,6 +71,7 @@ src/
 - Stage 9：`components/FormRenderer.vue`（按 schema 动态渲染；props `schema/layout/readonly/disabled`；v-model 只含可见字段；expose `validate()`；`FormRenderer.validate()` 文案与后端 `FormDataValidator` 一致，摘要 `data-testid=form-renderer-summary`；只读时选项 label/子表表格/附件签名 URL）；`components/FormFieldControl.vue`（13 类型控件：字典 SELECT 用 `DictSelect`、附件用 `FileUpload`、子表在 Renderer）；`utils/formSchema.ts`（`validateForm`/`computeFieldStates`/`evaluateFormExpression`，镜像后端规则/联动/表达式）；`views/form/definition/FormDesigner.vue`（13 类型调色板拖拽/点击、画布重排、属性面板、校验/跨字段/联动/布局配置、JSON 预览、`save`/`publish` emit）；`views/form/{definition,instance}/index.vue`；工作流发起弹窗「绑定表单」、`WorkflowInstanceDetail` 只读 FormRenderer（`hideForm`）、待办「编辑表单」块；`types/workflow.ts`/`api/workflow.ts` 增加 form 字段与 `updateTaskFormData`。
 
 - Stage 10：`types/crm.ts`、`api/crm.ts`、`views/crm/useCrmOptions.ts`；`views/crm/customer/index.vue`（高级筛选 + ProTable + 新增/编辑 + 分配/转移 + 批量分配/转移/删除 + 导入 dialog + 导出 + 详情抽屉/联系人/商机/转移历史/跟进时间线/快速跟进）；`views/crm/contact/index.vue`、`views/crm/followup/index.vue`（CRUD + 筛选）；`views/crm/opportunity/index.vue`（高级筛选、CRUD、阶段流转 dialog、审批发起 dialog、详情抽屉/阶段日志/审批记录/跟进）；`views/crm/opportunity/board.vue`（6 阶段看板 + 原生 HTML5 拖拽调 `POST /crm/opportunities/{id}/stage`，无 `crm:opportunity:stage` 权限不可拖）；`views/crm/job/index.vue`（`?jobId` 当前任务进度卡 + 任务列表 + 错误明细 dialog + 导出 xlsx 下载，PENDING/RUNNING 时 1.2s 轮询）。复用 `ProTable/SearchForm/DictSelect/DictTag/ConfirmDelete`、`v-auth`、`notifySuccess`、`saveBlob`、`formatDateTime`；字典 `crm_*` + `workflow_status` + `gender`；无新前端依赖。新增 `views/crm/__tests__/CustomerView.spec.ts`（3）、`OpportunityBoard.spec.ts`（3，含 dragstart→dragover→drop 调 stage API 与权限禁用）、`JobCenter.spec.ts`（3，含进度/错误明细/下载）；前端 **18 files / 79 tests**；真实 UI smoke 27/27（RID `1LXANX`，18 张截图）。见 [docs/stage10-acceptance.md](../docs/stage10-acceptance.md)、[docs/stage10-crm.md](../docs/stage10-crm.md)。
+- Stage 11：`types/report.ts`、`api/report.ts`、`utils/reportChart.ts`（`buildChartOption`/`metricValue`/`formatCell`：LINE/BAR xField·yFields·seriesField、PIE nameField·valueField、METRIC valueField、重复 x 求和）；`views/report/components/ReportChart.vue`（**echarts 6.1.0** 按需注册 Line/Bar/Pie + Grid/Legend/Tooltip + CanvasRenderer，响应式 resize/dispose）与 `ReportWidgetResult.vue`（METRIC 大字 / TABLE / 图表 / 错误）；`views/report/dataset/index.vue`（ProTable + SQL/参数/字段编辑 + 测试运行 + 行列权限 + 导出/删除）；`views/report/dashboard/index.vue`（可浏览卡片 + 管理 ProTable + 预览/发布/分享/删除）；`dashboard/design.vue`（组件库 drag→画布、画布 drag 移动、resize handle、属性面板选数据集/字段映射/参数 JSON/布局、保存/预览/发布/分享）；`dashboard/view.vue`（`?id=`/`?share=` + 自动刷新 + 导出）；`views/report/subscription/index.vue`（ProTable + 新建/编辑 dialog（目标/Cron/接收人 USER·ROLE·EMAIL/通道/参数/启用）+ 立即运行 + 运行记录）。新增 `views/report/__tests__/{DatasetView,DashboardDesign,reportChart}.spec.ts`（3+3+3）→ 前端 **21 files / 88 tests**；真实 UI smoke 28/28（RID `1O5WIX`，13 张截图）。同时 `router/index.ts` 守卫恢复路径保留 query/hash（修复整页刷新丢 `?id=`/`?share=` 的既有缺陷）。见 [docs/stage11-acceptance.md](../docs/stage11-acceptance.md)、[docs/stage11-report.md](../docs/stage11-report.md)。
 
 ## 验收
 

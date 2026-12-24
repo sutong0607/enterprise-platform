@@ -6,10 +6,12 @@ import com.enterprise.platform.common.tenant.TenantContext;
 import com.enterprise.platform.iam.rbac.entity.SysDeptEntity;
 import com.enterprise.platform.iam.rbac.entity.SysRoleEntity;
 import com.enterprise.platform.iam.rbac.entity.SysUserEntity;
+import com.enterprise.platform.iam.rbac.entity.SysUserRoleEntity;
 import com.enterprise.platform.iam.rbac.mapper.RbacRelationMapper;
 import com.enterprise.platform.iam.rbac.mapper.SysDeptMapper;
 import com.enterprise.platform.iam.rbac.mapper.SysRoleMapper;
 import com.enterprise.platform.iam.rbac.mapper.SysUserMapper;
+import com.enterprise.platform.iam.rbac.mapper.SysUserRoleMapper;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,16 +30,19 @@ public class UserDirectoryService {
   private final SysRoleMapper roleMapper;
   private final SysDeptMapper deptMapper;
   private final RbacRelationMapper relationMapper;
+  private final SysUserRoleMapper userRoleMapper;
 
   public UserDirectoryService(
       SysUserMapper userMapper,
       SysRoleMapper roleMapper,
       SysDeptMapper deptMapper,
-      RbacRelationMapper relationMapper) {
+      RbacRelationMapper relationMapper,
+      SysUserRoleMapper userRoleMapper) {
     this.userMapper = userMapper;
     this.roleMapper = roleMapper;
     this.deptMapper = deptMapper;
     this.relationMapper = relationMapper;
+    this.userRoleMapper = userRoleMapper;
   }
 
   /**
@@ -149,6 +154,60 @@ public class UserDirectoryService {
     return out;
   }
 
+  /** Role ids held by a user in the current tenant (ordered by role id). */
+  public List<Long> findRoleIds(long userId) {
+    return userRoleMapper
+        .selectList(
+            new QueryWrapper<SysUserRoleEntity>()
+                .eq("tenant_id", tenantId())
+                .eq("user_id", userId)
+                .orderByAsc("role_id"))
+        .stream()
+        .map(SysUserRoleEntity::getRoleId)
+        .distinct()
+        .toList();
+  }
+
+  /** Active users holding the given role, used to resolve report subscription recipients. */
+  public List<Long> findActiveUserIdsByRoleId(long roleId) {
+    return relationMapper.selectUserIdsByRole(tenantId(), roleId).stream()
+        .filter(this::existsActiveUser)
+        .distinct()
+        .sorted()
+        .toList();
+  }
+
+  /** Active users whose e-mail matches, used to resolve report e-mail recipients. */
+  public List<Long> findActiveUserIdsByEmail(String email) {
+    String value = email == null ? "" : email.trim();
+    if (value.isEmpty()) {
+      return List.of();
+    }
+    return userMapper
+        .selectList(
+            new QueryWrapper<SysUserEntity>()
+                .eq("tenant_id", tenantId())
+                .eq("status", 1)
+                .eq("email", value)
+                .orderByAsc("id"))
+        .stream()
+        .map(SysUserEntity::getId)
+        .toList();
+  }
+
+  /** Enabled roles of the current tenant for report row/column rule configuration. */
+  public List<RoleBrief> listActiveRoles() {
+    return roleMapper
+        .selectList(
+            new QueryWrapper<SysRoleEntity>()
+                .eq("tenant_id", tenantId())
+                .eq("status", 1)
+                .orderByAsc("sort_no", "id"))
+        .stream()
+        .map(r -> new RoleBrief(r.getId(), r.getRoleCode(), r.getRoleName()))
+        .toList();
+  }
+
   /** True when the department exists in the current tenant. */
   public boolean existsDept(long deptId) {
     SysDeptEntity dept = deptMapper.selectById(deptId);
@@ -194,6 +253,8 @@ public class UserDirectoryService {
   public record UserBrief(Long id, String name, Long deptId) {}
 
   public record DeptBrief(Long id, String name, Long parentId) {}
+
+  public record RoleBrief(Long id, String code, String name) {}
 
   private long tenantId() {
     Long tenantId = TenantContext.getTenantId();

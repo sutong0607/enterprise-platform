@@ -1,3 +1,9 @@
+DROP TABLE IF EXISTS report_snapshot;
+DROP TABLE IF EXISTS report_subscription;
+DROP TABLE IF EXISTS report_widget;
+DROP TABLE IF EXISTS report_dashboard;
+DROP TABLE IF EXISTS report_access_rule;
+DROP TABLE IF EXISTS report_dataset;
 DROP TABLE IF EXISTS wf_task_record;
 DROP TABLE IF EXISTS wf_task;
 DROP TABLE IF EXISTS wf_node_exec;
@@ -1092,3 +1098,164 @@ INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted)
 (91, 1, 1, 91, 0), (92, 1, 1, 92, 0), (93, 1, 1, 93, 0), (94, 1, 1, 94, 0),
 (95, 1, 1, 95, 0), (96, 1, 1, 96, 0), (97, 1, 1, 97, 0), (98, 1, 1, 98, 0),
 (99, 1, 1, 99, 0), (100, 1, 1, 100, 0);
+
+-- Stage 11 report tables (H2 mirror of V11__report_dashboard.sql, comments/index names dropped).
+CREATE TABLE report_dataset (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  dataset_name VARCHAR(128) NOT NULL,
+  description VARCHAR(500),
+  sql_template CLOB NOT NULL,
+  params_json CLOB,
+  fields_json CLOB,
+  timeout_seconds INT NOT NULL DEFAULT 15,
+  max_rows INT NOT NULL DEFAULT 1000,
+  cache_seconds INT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_report_dataset PRIMARY KEY (id)
+);
+
+CREATE TABLE report_access_rule (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  dataset_id BIGINT NOT NULL,
+  role_id BIGINT NOT NULL,
+  rule_type VARCHAR(16) NOT NULL DEFAULT 'ALL',
+  row_column VARCHAR(128),
+  filter_expr VARCHAR(1000),
+  hidden_columns VARCHAR(1000),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_report_access_rule PRIMARY KEY (id),
+  CONSTRAINT uk_report_rule_role UNIQUE (tenant_id, dataset_id, role_id)
+);
+
+CREATE TABLE report_dashboard (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  dashboard_name VARCHAR(128) NOT NULL,
+  description VARCHAR(500),
+  grid_cols INT NOT NULL DEFAULT 12,
+  status VARCHAR(16) NOT NULL DEFAULT 'DRAFT',
+  visible_roles_json CLOB,
+  share_enabled TINYINT NOT NULL DEFAULT 0,
+  share_token VARCHAR(64),
+  refresh_seconds INT NOT NULL DEFAULT 0,
+  cache_seconds INT NOT NULL DEFAULT 60,
+  published_at DATETIME(3),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_report_dashboard PRIMARY KEY (id),
+  CONSTRAINT uk_report_dashboard_share UNIQUE (share_token)
+);
+
+CREATE TABLE report_widget (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  dashboard_id BIGINT NOT NULL,
+  title VARCHAR(128) NOT NULL,
+  widget_type VARCHAR(16) NOT NULL,
+  dataset_id BIGINT NOT NULL,
+  params_json CLOB,
+  field_map_json CLOB,
+  options_json CLOB,
+  pos_x INT NOT NULL DEFAULT 0,
+  pos_y INT NOT NULL DEFAULT 0,
+  width INT NOT NULL DEFAULT 4,
+  height INT NOT NULL DEFAULT 4,
+  sort_no INT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_report_widget PRIMARY KEY (id)
+);
+
+CREATE TABLE report_subscription (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  subscription_name VARCHAR(128) NOT NULL,
+  target_type VARCHAR(16) NOT NULL,
+  target_id BIGINT NOT NULL,
+  cron_expression VARCHAR(128) NOT NULL,
+  recipients_json CLOB NOT NULL,
+  channels VARCHAR(64) NOT NULL DEFAULT 'SITE',
+  params_json CLOB,
+  enabled TINYINT NOT NULL DEFAULT 1,
+  job_id BIGINT,
+  last_run_at DATETIME(3),
+  last_status VARCHAR(16),
+  last_message VARCHAR(1000),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_report_subscription PRIMARY KEY (id)
+);
+
+CREATE TABLE report_snapshot (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  subscription_id BIGINT NOT NULL,
+  trigger_type VARCHAR(16) NOT NULL DEFAULT 'SCHEDULE',
+  status VARCHAR(16) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  summary VARCHAR(2000),
+  snapshot_json CLOB,
+  recipient_count INT NOT NULL DEFAULT 0,
+  notified_count INT NOT NULL DEFAULT 0,
+  error_message VARCHAR(1000),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_report_snapshot PRIMARY KEY (id)
+);
+
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(101, 1, 'rpt:dataset:list', '数据集查看', 'report', 'dataset', 'list', 1, 0),
+(102, 1, 'rpt:dataset:create', '数据集-新增', 'report', 'dataset', 'create', 1, 0),
+(103, 1, 'rpt:dataset:update', '数据集-修改', 'report', 'dataset', 'update', 1, 0),
+(104, 1, 'rpt:dataset:delete', '数据集-删除', 'report', 'dataset', 'delete', 1, 0),
+(105, 1, 'rpt:dataset:execute', '数据集-执行', 'report', 'dataset', 'execute', 1, 0),
+(106, 1, 'rpt:dataset:rule', '数据集-行列权限配置', 'report', 'dataset', 'rule', 1, 0),
+(107, 1, 'rpt:dashboard:list', '数据看板查看', 'report', 'dashboard', 'list', 1, 0),
+(108, 1, 'rpt:dashboard:create', '数据看板-新增', 'report', 'dashboard', 'create', 1, 0),
+(109, 1, 'rpt:dashboard:update', '数据看板-修改', 'report', 'dashboard', 'update', 1, 0),
+(110, 1, 'rpt:dashboard:delete', '数据看板-删除', 'report', 'dashboard', 'delete', 1, 0),
+(111, 1, 'rpt:dashboard:share', '数据看板-分享', 'report', 'dashboard', 'share', 1, 0),
+(112, 1, 'rpt:dashboard:view', '数据看板-浏览', 'report', 'dashboard', 'view', 1, 0),
+(113, 1, 'rpt:dashboard:publish', '数据看板-发布', 'report', 'dashboard', 'publish', 1, 0),
+(114, 1, 'rpt:subscription:list', '报表订阅查看', 'report', 'subscription', 'list', 1, 0),
+(115, 1, 'rpt:subscription:create', '报表订阅-新增', 'report', 'subscription', 'create', 1, 0),
+(116, 1, 'rpt:subscription:update', '报表订阅-修改', 'report', 'subscription', 'update', 1, 0),
+(117, 1, 'rpt:subscription:delete', '报表订阅-删除', 'report', 'subscription', 'delete', 1, 0),
+(118, 1, 'rpt:subscription:run', '报表订阅-立即运行', 'report', 'subscription', 'run', 1, 0),
+(119, 1, 'rpt:export:excel', '报表-导出Excel', 'report', 'export', 'excel', 1, 0),
+(120, 1, 'rpt:export:pdf', '报表-导出PDF', 'report', 'export', 'pdf', 1, 0);
+
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(101, 1, 1, 101, 0), (102, 1, 1, 102, 0), (103, 1, 1, 103, 0), (104, 1, 1, 104, 0),
+(105, 1, 1, 105, 0), (106, 1, 1, 106, 0), (107, 1, 1, 107, 0), (108, 1, 1, 108, 0),
+(109, 1, 1, 109, 0), (110, 1, 1, 110, 0), (111, 1, 1, 111, 0), (112, 1, 1, 112, 0),
+(113, 1, 1, 113, 0), (114, 1, 1, 114, 0), (115, 1, 1, 115, 0), (116, 1, 1, 116, 0),
+(117, 1, 1, 117, 0), (118, 1, 1, 118, 0), (119, 1, 1, 119, 0), (120, 1, 1, 120, 0);
