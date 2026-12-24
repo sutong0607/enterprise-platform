@@ -1,6 +1,6 @@
 # 权限矩阵 · Stage 4（RBAC / 组织 / 菜单 / 数据范围）
 
-> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24；Stage 7 更新：2026-12-24；Stage 8 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
+> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24；Stage 7 更新：2026-12-24；Stage 8 更新：2026-12-24；Stage 9 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
 > `sys_permission`、`sys_menu` / `sys_role_menu`、`sys_role` / `sys_user_role` / `sys_role_permission`。
 > 本文档是设计基线，不替代数据库。
 >
@@ -29,7 +29,7 @@
 
 | 角色 / 类别 | 来源 | data_scope | 权限点 | 菜单 |
 | --- | --- | --- | --- | --- |
-| `SUPER_ADMIN` | V4 种子 + V6 追加 + V7 追加 | `1` ALL | 125 / 125 全部权限（含全部 43 个 `system:*`、20 个 `ops:*`） | 全部 131 个有效菜单节点 |
+| `SUPER_ADMIN` | V4 种子 + V6 追加 + V7 追加 + V9 追加 | `1` ALL | 128 / 128 全部权限（含全部 43 个 `system:*`、20 个 `ops:*`、7 个 `form:*`、15 个 `workflow:*`） | 全部 134 个有效菜单节点 |
 | 新建角色（不传 dataScope，不配授权） | `POST /system/roles` 默认 | `4` SELF | 0（需显式调用授权接口） | 0（需显式分配菜单） |
 | Stage 4 数据范围验收角色（`S4RT-*_SCOPE_{ALL,DEPT,CHILD,SELF,CUSTOM}`） | 验收 API 创建，仅 demo 登录用 | 1 / 2 / 3 / 4 / 5 | 0（demo 接口仅要求 authenticated）；用于证明结果集差异 | 无需菜单 |
 | Stage 4 授权缓存验收角色（`S4RT-*_GRANT`） | 验收 API 创建 | `4` SELF | 初始 0；grant 后 `system:user:list`，revoke 后回到 0 | 无 |
@@ -145,8 +145,8 @@
   `F` 按钮节点沿用 `permissionCode`（旧契约）并新增 `perms` 别名；`/system/menus` 额外返回 `redirect,status`。
 - 角色分配菜单使用 `PUT /system/roles/{id}/menus` 或 `/assign` 的 `menuIds`；菜单与权限**分别**分配，若只给菜单
   不给 `sys_role_permission` 中对应权限码，带该权限码的菜单/按钮不会出现在 `/auth/me`（已有集成测试覆盖）。
-- `SUPER_ADMIN` 的 **131 个有效菜单 / 125 个权限**来自 V4 种子 + V6/V7 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单；V7 新增 3 个 `ops` 权限与 3 个菜单：1129 通知设置 C、1130/1131 文件恢复/彻底删 F）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
-  权限成立（`sys_menu` deleted=0 计 131；表内总行 140，另 9 个是 Stage 4–6 验收的软删菜单）。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
+- `SUPER_ADMIN` 的 **134 个有效菜单 / 128 个权限**来自 V4 种子 + V6/V7/V9 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单；V7 新增 3 个 `ops` 权限与 3 个菜单：1129 通知设置 C、1130/1131 文件恢复/彻底删 F；V9 新增 3 个权限（`form:instance:list`、`form:instance:detail`、`workflow:task:editform`）与 3 个菜单：1132 表单实例 C、1133 详情 F、1134 修改表单 F）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
+  权限成立（`sys_menu` deleted=0 计 134；表内总行 143，另 9 个是 Stage 4–6 验收的软删菜单）。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
 
 ## 5. 缓存失效与租户校验
 
@@ -163,24 +163,24 @@
 - `sys_user` 已有 `UNIQUE (tenant_id, username)`（Stage 1 的 `uk_user_tenant_username`）；本阶段未新增重复约束，
   并在登录查询/测试中按 `(tenant_id, username)` 使用它。
 
-## 6. 完整权限点清单（125 个，按 module）
+## 6. 完整权限点清单（128 个，按 module）
 
 > `SUPER_ADMIN` 拥有下表全部；其他角色只应通过 `/system/roles/{id}/permissions` 显式授予。权限码格式始终
-> `module:resource:action`。Stage 4 基线 118 个；Stage 6 V6 新增 4 个 `system:dictdata:*`（122）；**Stage 7 V7 新增 3 个：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`（125）**，均授予 `SUPER_ADMIN`。
+> `module:resource:action`。Stage 4 基线 118 个；Stage 6 V6 新增 4 个 `system:dictdata:*`（122）；Stage 7 V7 新增 3 个：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`（125）；**Stage 9 V9 新增 3 个：`form:instance:list`、`form:instance:detail`、`workflow:task:editform`（128）**，均授予 `SUPER_ADMIN`。
 
 | module | 数量 | 权限码 |
 | --- | --- | --- |
 | billing | 1 | `billing:bill:list` |
 | crm | 18 | `crm:contact:create`, `crm:contact:delete`, `crm:contact:list`, `crm:contact:update`, `crm:customer:assign`, `crm:customer:create`, `crm:customer:delete`, `crm:customer:export`, `crm:customer:list`, `crm:customer:update`, `crm:followup:create`, `crm:followup:delete`, `crm:followup:list`, `crm:followup:update`, `crm:opportunity:create`, `crm:opportunity:delete`, `crm:opportunity:list`, `crm:opportunity:update` |
 | dashboard | 1 | `dashboard:overview:view` |
-| form | 5 | `form:definition:create`, `form:definition:delete`, `form:definition:list`, `form:definition:publish`, `form:definition:update` |
+| form | 7 | `form:definition:create`, `form:definition:delete`, `form:definition:list`, `form:definition:publish`, `form:definition:update`, `form:instance:detail`, `form:instance:list` |
 | knowledge | 4 | `knowledge:document:create`, `knowledge:document:delete`, `knowledge:document:list`, `knowledge:document:update` |
 | openplatform | 4 | `openplatform:app:create`, `openplatform:app:delete`, `openplatform:app:list`, `openplatform:app:update` |
 | ops | 20 | `ops:file:delete`, `ops:file:download`, `ops:file:list`, `ops:file:purge`, `ops:file:restore`, `ops:file:upload`, `ops:job:create`, `ops:job:delete`, `ops:job:execute`, `ops:job:list`, `ops:job:log`, `ops:job:update`, `ops:notification:list`, `ops:notification:read`, `ops:notification:send`, `ops:notification:settings`, `ops:template:create`, `ops:template:delete`, `ops:template:list`, `ops:template:update` |
 | report | 14 | `report:dashboard:create`, `report:dashboard:delete`, `report:dashboard:list`, `report:dashboard:share`, `report:dashboard:update`, `report:dataset:create`, `report:dataset:delete`, `report:dataset:execute`, `report:dataset:list`, `report:dataset:update`, `report:subscription:create`, `report:subscription:delete`, `report:subscription:list`, `report:subscription:update` |
 | search | 1 | `search:global:query` |
 | system | 43 | `system:audit:export`, `system:audit:list`, `system:config:create`, `system:config:delete`, `system:config:list`, `system:config:update`, `system:dept:create`, `system:dept:delete`, `system:dept:list`, `system:dept:update`, `system:dict:create`, `system:dict:delete`, `system:dict:list`, `system:dict:update`, `system:dictdata:create`, `system:dictdata:delete`, `system:dictdata:list`, `system:dictdata:update`, `system:loginlog:export`, `system:loginlog:list`, `system:menu:create`, `system:menu:delete`, `system:menu:list`, `system:menu:update`, `system:permission:create`, `system:permission:delete`, `system:permission:list`, `system:permission:update`, `system:role:assign`, `system:role:create`, `system:role:delete`, `system:role:list`, `system:role:update`, `system:tenant:create`, `system:tenant:delete`, `system:tenant:list`, `system:tenant:update`, `system:user:create`, `system:user:delete`, `system:user:export`, `system:user:list`, `system:user:reset`, `system:user:update` |
-| workflow | 14 | `workflow:definition:create`, `workflow:definition:delete`, `workflow:definition:list`, `workflow:definition:publish`, `workflow:definition:update`, `workflow:instance:cancel`, `workflow:instance:list`, `workflow:instance:start`, `workflow:task:addsign`, `workflow:task:approve`, `workflow:task:list`, `workflow:task:reject`, `workflow:task:transfer`, `workflow:task:withdraw` |
+| workflow | 15 | `workflow:definition:create`, `workflow:definition:delete`, `workflow:definition:list`, `workflow:definition:publish`, `workflow:definition:update`, `workflow:instance:cancel`, `workflow:instance:list`, `workflow:instance:start`, `workflow:task:addsign`, `workflow:task:approve`, `workflow:task:editform`, `workflow:task:list`, `workflow:task:reject`, `workflow:task:transfer`, `workflow:task:withdraw` |
 
 ## 7. 验收对照
 
@@ -252,3 +252,23 @@
 
 - 归属/范围：所有 `/workflow/**` 接口 `@PreAuthorize` + 租户插件/显式 tenant；按 id 查实例/任务 404 跨租户不泄漏；任务 approve/reject/transfer/add-sign 仅当前 PENDING 任务的 `assignee_id` 可操作（非 assignee 403）；撤回仅发起人（非发起人 403）；`@DataScope` **未使用/未扩散**。
 - 完整接口与状态机/DSL/审批人规则文档：[docs/stage8-workflow.md](./stage8-workflow.md)；验收见 [docs/stage8-acceptance.md](./stage8-acceptance.md)（E2E 52/52，UI 13/13，后端 89 / 前端 63 tests）。
+
+## 11. Stage 9 追加：表单引擎（V9 新增 3 权限 / 3 菜单）
+
+- **Flyway V9**（`V9__form_engine.sql`，真实 MySQL version=9 success=1；V1–V8 未改）：`wf_form_def.active_key + uk_wf_form_active`、新表 `form_instance`/`form_instance_field`、`wf_instance.form_key/form_version/form_instance_id + idx`、新字典 `form_instance_status`（type 15/data 46）。首次真实迁移因 utf8mb4 索引（`value_text` 全列）超 3072 字节失败 → 改为前缀 `value_text(191)` 后重跑成功（清理本地失败迁移部分对象与 success=0 history 行；V1–V8 未改）。
+- **新权限 3 个**：5126 `form:instance:list`、5127 `form:instance:detail`、5128 `workflow:task:editform`；**新菜单 3 个**：1132 表单实例 C `/form/instance` → `form/instance/index`（父 1075 表单中心、权限 `form:instance:list`）、1133 详情 F（父 1132、`form:instance:detail`）、1134 修改表单 F（父 1069 待办任务、`workflow:task:editform`）；均授 `SUPER_ADMIN`（role_permission 126–128 / role_menu 132–134）。
+- **真实库计数**：`sys_permission` **128**（form 7、workflow 15）、有效菜单 **134**；role1 权限 128 / 菜单 134、form 权限 7 / workflow 权限 15。`docs/permission-matrix.md` §6 的 `form | 7`、`workflow | 15` 已同步。
+- 权限/接口映射：
+
+| 能力 | 权限点（`@PreAuthorize`） |
+| --- | --- |
+| 表单定义列表 / 详情 | `form:definition:list`（V4 复用） |
+| 表单定义新增 / 修改 / 删除 | `form:definition:create` / `form:definition:update` / `form:definition:delete`（V4 复用） |
+| 表单定义发布及停用（disable） | `form:definition:publish`（V4 复用；未新增 disable 权限） |
+| 表单实例列表 | `form:instance:list`（V9 新增） |
+| 表单实例详情 | `form:instance:detail`（V9 新增） |
+| 待办审批中修改表单 `PUT /workflow/tasks/{id}/form-data` | `workflow:task:editform`（V9 新增） |
+| 流程定义 / 实例 / 待办原有接口 | 沿用 V4 `workflow:*` 14 个权限码（Total 15 仅多 editform） |
+
+- 归属/范围：`/form/**` 全部 `@PreAuthorize` + 显式 tenant（+ 租户拦截器）；实例列表支持 `mine=true` 仅本人（`created_by`），详情租户内存在性判断；跨租户按 id 404、无权限 403、未认证 401；定义写操作 `@AuditLog(module="form")`、任务改表单 `@AuditLog(module="workflow", action="task-edit-form")`；`@DataScope` **未使用/未扩散**（仍仅 crm demo + `/system/users` list）。
+- 完整 schema 规范 / 接口 / 组件 API / 设计器说明见 [docs/stage9-form-engine.md](./stage9-form-engine.md)；验收见 [docs/stage9-acceptance.md](./stage9-acceptance.md)（API E2E 76/76、UI 30/30、后端 95 tests、前端 15 files/70 tests）。

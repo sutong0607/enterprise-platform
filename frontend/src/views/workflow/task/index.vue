@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import DictTag from '../../../components/DictTag.vue'
+import FormRenderer from '../../../components/FormRenderer.vue'
 import ProTable from '../../../components/ProTable.vue'
 import SearchForm from '../../../components/SearchForm.vue'
 import WorkflowInstanceDetail from '../components/WorkflowInstanceDetail.vue'
@@ -14,6 +15,7 @@ import {
   listTodoTasks,
   rejectTask,
   transferTask,
+  updateTaskFormData,
   withdrawTask,
 } from '../../../api/workflow'
 import { useAuthStore } from '../../../stores/auth'
@@ -125,8 +127,52 @@ const canWithdraw = computed(
     detail.value?.instance.startedBy === auth.user?.id,
 )
 
+const editingForm = ref(false)
+const savingForm = ref(false)
+const taskFormModel = ref<Record<string, unknown>>({})
+const taskFormRendererRef = ref<InstanceType<typeof FormRenderer> | null>(null)
+const canEditForm = computed(
+  () =>
+    canAct.value &&
+    detail.value?.formSchema?.settings?.taskEditable === true &&
+    !!detail.value?.instance.formInstanceId,
+)
+
+function startEditForm(): void {
+  editingForm.value = true
+  taskFormModel.value = JSON.parse(JSON.stringify(detail.value?.instance.formData ?? {})) as Record<
+    string,
+    unknown
+  >
+}
+
+function cancelEditForm(): void {
+  editingForm.value = false
+}
+
+async function saveTaskForm(): Promise<void> {
+  if (!activeTask.value || savingForm.value) return
+  const result = taskFormRendererRef.value?.validate()
+  if (!result) return
+  if (!result.valid) {
+    ElMessage.error(result.message)
+    return
+  }
+  savingForm.value = true
+  try {
+    afterAction(await updateTaskFormData(activeTask.value.id, result.data))
+    editingForm.value = false
+    notifySuccess('表单已更新')
+  } catch {
+    // The http layer already shows the backend message.
+  } finally {
+    savingForm.value = false
+  }
+}
+
 async function openDetail(row: WorkflowTaskView): Promise<void> {
   activeTask.value = row
+  editingForm.value = false
   detailVisible.value = true
   detailLoading.value = true
   detail.value = null
@@ -143,6 +189,7 @@ async function openDetail(row: WorkflowTaskView): Promise<void> {
 
 function afterAction(nextDetail: WorkflowInstanceDetailView): void {
   detail.value = nextDetail
+  editingForm.value = false
   if (activeTask.value) {
     activeTask.value =
       nextDetail.tasks.find((task) => task.id === activeTask.value?.id) ?? activeTask.value
@@ -359,6 +406,14 @@ onMounted(() => {
           </el-button>
         </template>
         <el-button
+          v-if="canEditForm && !editingForm"
+          v-auth="'workflow:task:editform'"
+          data-testid="task-edit-form"
+          @click="startEditForm"
+        >
+          编辑表单
+        </el-button>
+        <el-button
           v-if="canWithdraw"
           v-auth="'workflow:task:withdraw'"
           type="warning"
@@ -372,8 +427,39 @@ onMounted(() => {
           当前任务已处理或你不是任务处理人，仅可查看详情。
         </span>
       </div>
+      <div
+        v-if="editingForm && detail && detail.formSchema"
+        class="task-form-edit"
+        data-testid="task-form-editor"
+      >
+        <el-alert
+          type="info"
+          :closable="false"
+          show-icon
+          title="审批中修改表单：保存后按实例记录的 form_version 重新校验并更新表单数据"
+        />
+        <FormRenderer
+          ref="taskFormRendererRef"
+          v-model="taskFormModel"
+          :schema="detail.formSchema"
+          :layout="detail.formLayout"
+        />
+        <div class="task-form-edit__actions">
+          <el-button
+            type="primary"
+            :loading="savingForm"
+            data-testid="task-form-save"
+            @click="saveTaskForm"
+          >
+            保存表单
+          </el-button>
+          <el-button :disabled="savingForm" data-testid="task-form-cancel" @click="cancelEditForm">
+            取消
+          </el-button>
+        </div>
+      </div>
       <el-skeleton v-if="detailLoading" :rows="8" animated />
-      <WorkflowInstanceDetail v-else :detail="detail" />
+      <WorkflowInstanceDetail v-else :detail="detail" :hide-form="editingForm" />
     </el-drawer>
   </div>
 </template>
@@ -420,5 +506,17 @@ onMounted(() => {
 .task-actions__hint {
   color: var(--app-text-muted, #94a3b8);
   font-size: 12px;
+}
+
+.task-form-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.task-form-edit__actions {
+  display: flex;
+  gap: 8px;
 }
 </style>

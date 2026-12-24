@@ -18,7 +18,8 @@ public interface WfInstanceMapper extends BaseMapper<WfInstanceEntity> {
   @InterceptorIgnore(tenantLine = "true")
   @Select(
       "SELECT id, tenant_id, def_id, def_key, def_version, business_key, business_type, title,"
-          + " status, current_node_key, current_node_name, form_data, variables_json, started_by,"
+          + " status, current_node_key, current_node_name, form_data, variables_json, form_key,"
+          + " form_version, form_instance_id, started_by,"
           + " started_at, ended_at, created_by, created_at, updated_by, updated_at, deleted, version"
           + " FROM wf_instance WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted = 0"
           + " FOR UPDATE")

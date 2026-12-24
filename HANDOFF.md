@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-24（Asia/Shanghai）
-> 当前阶段：Stage 8 · 审批流引擎 ✅；下一步：Stage 9 · 表单引擎
+> 当前阶段：Stage 9 · 表单引擎 ✅；下一步：Stage 10 · CRM 业务模块
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -18,7 +18,7 @@
 | Stage 6 | 后台管理页面与通用组件 | ✅ |
 | Stage 7 | 审计/文件/消息 | ✅ |
 | Stage 8 | 审批流引擎 | ✅ |
-| Stage 9 | 表单引擎 | ⬜ |
+| Stage 9 | 表单引擎 | ✅ |
 | Stage 10 | CRM 业务模块 | ⬜ |
 | Stage 11 | 报表与数据看板 | ⬜ |
 | Stage 12 | 搜索/开放平台/计费 | ⬜ |
@@ -33,21 +33,91 @@
 - Stage 4 的 RBAC/组织/菜单/数据范围实现放在 `module-iam` 的 `iam.rbac.*`、`iam.datascope.*` 包（复用认证域与显式租户查询）；没有改其余业务模块（`module-org/permission` 等仍为空壳）。
 - Stage 5 前端接入：Vue 3.5 + Pinia + Vue Router 4 + Element Plus 2.14；新增依赖 `@element-plus/icons-vue`（菜单图标）与 devDeps `vitest` / `@vue/test-utils` / `jsdom` / `axios-mock-adapter`。TanStack Query / VueUse / ECharts 仍留后续阶段。
 - Stage 6 后端新增 `module-iam` 的 `iam.admin.*`（entity/mapper/dto/service/controller，字典/参数/审计/登录日志）与 `V6__admin_pages_rbac.sql`；前端新增 8 个真实 `views/system/*` 页面与 8 个通用组件；未引入新依赖（Vitest 等沿用 Stage 5）。
+- Stage 9 前端新增 `FormRenderer`/`FormFieldControl`/`FormDesigner` 与 `views/form/{definition,instance}`；无新依赖；`module-form` 后端依赖 `module-workflow`（端口反转）与 `module-iam`。
 
-## 下一步：Stage 9 · 表单引擎
+## 下一步：Stage 10 · CRM 业务模块
 
-Stage 9 目标（STAGES，强度 High）：JSON Schema 动态表单（字段类型/校验/联动/布局）+ 版本；渲染器（只读/编辑）；实例 JSON + 关键字段冗余列；
-与审批流节点绑定；设计器（Formily-Vue 或简化）；数据权限。验收：按 schema 正确渲染；前后端校验一致；请假表单绑定流程跑通；旧实例按旧版本渲染；冗余列可筛；越权被拒；设计器可存可发布。准备项：
+Stage 10 目标（STAGES，强度 High）：完整 CRM 业务模块（客户/联系人/商机/跟进 CRUD + 数据权限 + 审计、客户分配、跟进时间线、商机看板拖拽、高级筛选、导入导出（异步 + 进度 + 错误明细）、与审批流联动（合同/折扣）、前端页面/看板/详情、集成测试）。
+验收：数据范围不同；审计记录；拖拽更新；导入成功 + 错误明细；异步导入进度；审批流转；复用通用组件。
 
-1. 从干净 `main` 新建 `stage-9`；先读 HANDOFF、`docs/STAGES.md` Stage 9、`docs/STATE.md`、`docs/stage8-workflow.md` 与本 Stage 8 记录。
-2. **V2 已有 `wf_form_def`**（`form_key/form_name/form_version/status/schema_json/layout_json`；uk `(tenant, form_key, form_version)`；在 `V2__init_workflow.sql` 中）；
-   `module-form` 仍为空壳；V4 已有 `form:definition:*`（5 个权限）与 form/definition/index 菜单；V1–V8 不可改，新 DDL 只写 `V9+`。
-3. 与 Stage 8 集成：`wf_instance.form_data` / `variables_json` 是现有表单/变量入口；Stage 9 表单 schema 绑定节点后可替代 JSON 文本 formData 输入；
-   `ApproverResolver` 的 `FORM_FIELD` 读表单字段、`ConditionExpression` 的 `$form.*`/`$vars.*` 已可用；保持 Stage 8 接口与数据兼容（旧实例按旧版本 schema 渲染）。
-4. 约束延续：模块化单体，module-form 与 workflow 通过 service 接口/事件交互（不跨模块查表）；`@PreAuthorize` + 显式 tenant；**不要扩散 `@DataScope`**（仅 crm demo 与 `/system/users` list）；Long→String、PageResult、错误规范不变；不引 Spring Cloud / XXL-JOB；复用 @AuditLog、文件签名 URL、DictSelect/DictTag、ProTable/Designer 经验。
-5. 前端沿用动态路由 `componentPath` + `v-auth` + 通用组件；`frontend/src/views/form/*` 页面/渲染器/简化设计器（可参考 Stage 8 X6 设计器的显式尺寸/zIndex 踩坑）；字典走 `/system/dicts/options/{dictType}`。
-6. 测试基线：后端 **89 tests**、前端 **13 files / 63 tests**；`pnpm lint/format:check/build` 全绿；新测试不得减少基线；加强 schema 渲染/校验/版本/越权覆盖。
-7. PASS 后：`docs/stage9-acceptance.md` + `docs/evidence/stage9/` → HANDOFF 标 ✅ → 权限矩阵/STATE/README → commit → 合并 `main --no-ff` → tag `stage-9-done`。
+准备项：
+
+1. 从干净 `main` 新建 `stage-10`；先读 HANDOFF、`docs/STAGES.md` Stage 10、`docs/STATE.md`、`docs/stage9-acceptance.md` 与 `docs/stage9-form-engine.md`。
+2. 基线：后端 **95 tests**、前端 **15 files / 70 tests**；`mvn -B -ntp spotless:check test`（需 JDK 21+）与 `pnpm lint/format:check/test/build` 全绿。
+3. 冻结 V1–V9，新 DDL 只写 `V10+`；CRM 已有 `crm_customer` / V3 / V5 demo 与 18 个 `crm:*` 权限；`@DataScope` 仍仅用于 CRM 查询（不扩散到其他管理列表）；不引 Spring Cloud / XXL-JOB。
+4. 复用 Stage 8/9：审批流通过 `POST /workflow/instances` 传可选 `formKey` + `businessKey`（表单引擎校验、`$form.*` 条件、`FORM_FIELD` 审批人可用）；`form_instance` 可按 `businessKey`/`formKey`/可索引字段查询；模块间只通过 service/事件（不跨模块查表）；复用 `@AuditLog`、`ProTable`、`DictSelect`/`DictTag`、`FormRenderer`、文件签名 URL。
+5. PASS 后：`docs/stage10-acceptance.md` + `docs/evidence/stage10/` → HANDOFF 标 ✅ → 权限矩阵/STATE/README → commit → 合并 `main --no-ff` → tag `stage-10-done`。
+
+## Stage 9 交付记录
+
+### 结论
+
+- 功能：表单引擎 `module-form` 全部落地 —— 版本化 JSON-Schema 表单定义（13 种字段类型、规则校验、跨字段表达式、联动显隐/禁用/必填/选项覆盖、栅格/分组/跨列布局；DRAFT 可改、发布不可变、同 key 单 ACTIVE）；
+  表单实例 `form_instance` + 可索引字段冗余表 `form_instance_field`（数值/日期/文本三列）、按 formKey/关键字段/时间/`mine` 查询；
+  `FormRenderer`（只读/编辑、字典 `DictSelect`/`DictTag`、上传 `FileUpload`、子表、签名 URL 下载、前后端同文案校验）、简化 `FormDesigner`（拖拽 + 属性 + 校验/联动/布局 + JSON 预览 + 保存/发布/新建版本）、表单定义/实例页面；
+  与审批流绑定：`wf_instance.form_key/form_version/form_instance_id`、发起按记录版本校验、`$form.*` 条件与 `FORM_FIELD` 审批人沿用并对齐 Stage 8、审批详情返回记录版本 `formSchema/formLayout` 只读渲染、待办按 `settings.taskEditable` 编辑表单（`PUT /workflow/tasks/{id}/form-data`）。
+- **验收：PASS（F 1–7 全部通过）；FAIL 最小修复清单：无。** 真实环境（MySQL 26.7+Redis+MinIO）API E2E **76/76 checks**（RID `1I9P5M`）；
+  Playwright UI smoke **30/30**（RID `1IJGQT`，11 张截图 01–11）；报告 [`docs/stage9-acceptance.md`](./docs/stage9-acceptance.md) + 设计/schema 规范 [`docs/stage9-form-engine.md`](./docs/stage9-form-engine.md)；证据 `docs/evidence/stage9/`。
+- 门禁：后端 `mvn -B -ntp spotless:check test` → **95 tests / 0 failures / 0 errors**（89 基线 + 6：`Stage9FormEngineIntegrationTests`）；
+  前端 `pnpm test` → **15 files / 70 tests**（63 基线 + 7：FormRenderer 4 + FormDesigner 3）；`pnpm lint` / `format:check` / `build` 通过。
+
+### Flyway V9（真实 MySQL version=9 success=1；V1–V8 未改）
+
+`backend/admin-api/src/main/resources/db/migration/V9__form_engine.sql`：
+- `wf_form_def.active_key` + `uk_wf_form_active(tenant_id, active_key)` → ACTIVE 版本占位、唯一索引 + 发布行锁锁同 key → 同 formKey 仅 1 ACTIVE。
+- 新表 `form_instance`（form_key/form_name/form_version/business_key/data_json/status/wf_instance_id + 审计列；idx key/business/wf/creator）；新表 `form_instance_field`（instance_id/field_key/value_text VARCHAR(1000)/value_number DECIMAL(38,10)/value_date DATETIME(3) + 审计列；uk(tenant,instance,field_key)、text 前缀索引 `value_text(191)`、number/date 索引）。
+- `wf_instance` 新增 `form_key`、`form_version`、`form_instance_id` + `idx_wf_instance_form(tenant, form_key, form_version)`。
+- 新权限 3 个（5126–5128）：`form:instance:list`、`form:instance:detail`、`workflow:task:editform`；新菜单 3 个（1132 表单实例 C `/form/instance` → `form/instance/index`、1133 详情 F（父 1132）、1134 修改表单 F（父 1069））；授 `SUPER_ADMIN`（role_permission 126–128 / role_menu 132–134）。**真实库：权限 125→128、有效菜单 131→134；form 权限 7、workflow 权限 15；role1 128/134。**
+- 新字典 `form_instance_status`（type 15、data 46 `SUBMITTED` 已提交）。
+- 真实 MySQL 首次迁移因 utf8mb4 索引超 3072 字节失败（`value_text` 全列索引）→ 改为前缀 191，清理本地失败迁移部分对象并删除 success=0 history 行后重跑 V9 成功；V1–V8 未动。H2 `test-schema.sql` 同步 3 张表/V9 列/字典与 form+workflow 权限（仅测试）。
+
+### Schema 规范摘要（详见 `docs/stage9-form-engine.md`）
+
+- 顶层 `{fields[1..200], validators[≤100], linkage[≤100], settings:{taskEditable?}}`；字段 `{key,label,type,required?,disabled?,indexed?,defaultValue?,props?,rules?}`；字段 key `^[A-Za-z_][A-Za-z0-9_]{0,63}$` 且唯一。
+- 13 类型：TEXT/TEXTAREA/NUMBER/DATE/DATE_RANGE/SELECT(字典或静态选项)/RADIO/MULTI_SELECT/SUBTABLE(明细)/ATTACHMENT/CASCADER/SWITCH/DESCRIPTION。
+- 规则：`required`（或顶层 required）、`minLength/maxLength`、`pattern`（Java 正则 find 语义）、`min/max`、`minItems/maxItems`、`minDate/maxDate`、`maxFiles`，可带 `message`；另有 DATE_RANGE 起止内置校验、子表/附件/级联内置消息。
+- 跨字段 `validators: [{expression, message?, fields?}]` 复用 Stage 8 安全 DSL（`$form.x`，无函数/反射；`&&||` 无短路）；求值异常：联动不命中 / 跨字段视为通过。
+- 联动 `linkage: [{when, target, visible?, disabled?, required?, options?}]` 按序应用（后者覆盖）；隐藏字段丢弃值并跳过校验、禁用字段保留值但跳过校验、`options` 覆盖平铺选项。
+- 布局 `{columns:1..4, groups:[{title, columns?, fields:[key]}], spans:{key:1..4}}`；未分组可见字段按 schema 顺序追加；未知/重复引用 400。
+- 校验输出：`表单校验失败：{errors.join("；")}`，前端 `validateForm`/`FormRenderer.validate()` 与后端 `FormDataValidator` 同顺序/同文案（验收中 UI 摘要文本与 API message 逐字相等）；默认值回填、NUMBER 数字字符串归一、隐藏丢弃、禁用跳过均一致。
+- 可索引字段：TEXT/TEXTAREA/NUMBER/DATE/DATE_RANGE/SELECT/RADIO/MULTI_SELECT/CASCADER/SWITCH；TEXT/TEXTAREA indexed 必须 maxLength ≤1000。存储：NUMBER→value_number；DATE→value_date（当日 00:00）；DATE_RANGE→value_date=起始日 + value_text `start~end`；SELECT/RADIO/SWITCH→value_text；MULTI_SELECT→逗号连接；CASCADER→`/` 连接。筛选：`fieldKey` + `fieldOp(eq|like|between|)` + `fieldValue(+fieldValue2)`，数字 eq/between、日期 eq/between（整天边界）、文本 eq/like；fieldKey 需要 formKey 且字段必须 indexed；非法组合 400。
+
+### 接口与权限（全部 Result；@PreAuthorize + tenant；写定义 `@AuditLog(module="form")`；未用 @DataScope）
+
+| 资源 | 接口（权限） |
+| --- | --- |
+| 表单定义 `/form/definitions` | `GET`（form:definition:list；page/size/formKey/keyword/status；行 schema/layout=null）、`GET /{id}`（含 schema/layout，任意状态）、`POST`（create；同 key 自动新版本 DRAFT）、`PUT /{id}`（update；仅 DRAFT、formKey 不可改）、`DELETE /{id}`（delete；仅 DRAFT）、`POST /{id}/publish`（publish；旧 ACTIVE 归档 + 本版 ACTIVE）、`POST /{id}/disable`（publish；ACTIVE→ARCHIVED） |
+| 表单实例 `/form/instances` | `GET`（form:instance:list；page/size/formKey/businessKey/status/mine/keyword/startTime/endTime/fieldKey/fieldOp/fieldValue/fieldValue2；行 data=null）、`GET /{id}`（form:instance:detail；`{instance{data},schema,layout}`，schema 取实例记录 form_version 对应版本） |
+| 工作流增量 | `POST /workflow/instances` 新增可选 `formKey`、`formVersion`（version 必须 ACTIVE；无 formKey 走旧路径）；`GET /workflow/instances/{id}` 增加 `formSchema/formLayout`；`InstanceView` 增加 `formKey/formVersion/formInstanceId`；`PUT /workflow/tasks/{id}/form-data`（**workflow:task:editform**；body `{formData}`；assignee+PENDING+RUNNING+taskEditable+校验；返回更新后 InstanceDetailView） |
+| 错误 | 非法 schema/表单数据 400（`表单校验失败：...`）；跨租户/不存在 404；无权限 403；未认证 401；任务已处理/实例结束 400（BUSINESS_ERROR 1000，沿用 Stage 8） |
+
+### 前端
+
+- `types/form.ts`、`api/form.ts`、`utils/formSchema.ts`（validateForm/computeFieldStates/evaluateFormExpression 等，与后端同语义）；`components/FormRenderer.vue`（props schema/layout/readonly/disabled；v-model 可见字段数据；expose validate/resetValidation/getData；内部字段组/栅格/spans；只读选项 label、子表表格、附件签名下载链接）；`components/FormFieldControl.vue`（全字段控件；字典 SELECT 用 DictSelect；附件用 FileUpload；子表在 Renderer）。
+- `views/form/definition/FormDesigner.vue`（调色板 13 类型拖拽/点击、画布重排、属性面板 key/label/必填/可索引/选项/字典/子表列 JSON/级联选项 JSON/校验规则/跨字段/联动规则/布局分组、JSON 预览 `designer-json-preview`、`save`/`publish` emit、expose addField/selectField/removeSelected/getPayload）；`views/form/definition/index.vue`（ProTable 筛选/编辑设计/发布/删除草稿/新建版本/停用 + 设计器弹窗）；`views/form/instance/index.vue`（筛选含关键字段筛选 + 只读渲染详情）。
+- 工作流集成：发起弹窗新增「绑定表单」ACTIVE 表单下拉（选中后按 schema 渲染、默认值回填、校验失败不请求；未选保留原 JSON formData 兼容）；`WorkflowInstanceDetail` 有 formSchema 时用只读 FormRenderer（`hideForm` prop）；待办详情 `canEditForm = canAct && settings.taskEditable && formInstanceId` → 「编辑表单」→ 编辑块 → 保存调 `updateTaskFormData`；`types/workflow.ts` 增 form 字段与 formSchema/formLayout；`api/workflow.ts` 增 updateTaskFormData。**缺陷修复**：FormRenderer 内 el-form-item 不带 `prop`，避免被发起弹窗外层 el-form 误校验（曾报 `leaveType is required`）。
+
+### 测试与验收证据
+
+- 后端新增 6（总 **95**）：`Stage9FormEngineIntegrationTests` 6（schema 校验/发布不可变/单 ACTIVE；数据校验/联动/跨字段/子表/附件/级联；工作流绑定+$form 条件+FORM_FIELD+旧路径兼容；索引筛选+权限+跨租户；旧版本渲染；待办编辑表单）。89 基线全绿。
+- 前端新增 7（总 **15 files / 70 tests**）：`FormRenderer.spec.ts` 4（渲染/默认值/必填；范围/正则/跨字段同文案；联动显隐/必填/禁用/选项变化+隐藏丢弃；只读）、`FormDesigner.spec.ts` 3（拖拽+属性+保存/发布；规则/跨字段/联动/布局；JSON 预览+删除字段）。
+- 真实 E2E：`e2e-summary.json` **76/76**（F1–F7 + setup V9/权限/菜单/列/字典 + extra 审计/列表/ACTIVE 不可删/坏 schema）；`ui-summary.json` **30/30**（设计器真实拖拽 `nativeDrag=true`、13 类型渲染、联动显隐、前后端同文案 `equal=true`、发起→详情→待办改表单→通过、实例筛选、旧/新版本渲染；0 pageerror / 0 5xx；11 张 PNG）。
+- 验收修复真实问题：① V9 `value_text` 全列 utf8mb4 索引超 3072 → 前缀 `value_text(191)`（本地清理失败迁移后重跑 v9 success=1）；② 发起弹窗中外层 el-form 校验到 FormRenderer 的 el-form-item `prop` → 移除 prop，由 FormRenderer 自管错误；③ 测试断言/ fixture 修正（非产品）。**FAIL 最小修复清单：无。**
+- 文档：`docs/stage9-form-engine.md`（模块/表/schema 规范/表达式/实例/接口/组件 API/设计器使用/边界）、`docs/stage9-acceptance.md`、`docs/permission-matrix.md` §11、`docs/STATE.md`、`README.md`、`frontend/README.md`。
+
+### 关键文件（Stage 9）
+
+- 迁移：`backend/admin-api/src/main/resources/db/migration/V9__form_engine.sql`
+- 后端：`module-form/src/main/java/com/enterprise/platform/form/**`（`schema/FormSchemaValidator,FormDataValidator`、`service/FormDefinitionService,FormInstanceService`、`controller/FormDefinitionController,FormInstanceController`、`entity/mapper/dto/config`）；`module-workflow/.../service/FormBindingGateway.java`（端口）+ `WorkflowEngineService/WorkflowQueryService/WorkflowTaskController/WorkflowDtos/WfInstanceEntity/WfInstanceMapper` 增量。
+- 测试：`Stage9FormEngineIntegrationTests.java`；`test-schema.sql`（3 张表 + V9 列/权限/role1 授权/字典）。前端：`types/form.ts`、`api/form.ts`、`utils/formSchema.ts`、`components/FormRenderer.vue`、`FormFieldControl.vue`、`views/form/definition/{index.vue,FormDesigner.vue,__tests__/FormDesigner.spec.ts}`、`views/form/instance/index.vue`、`components/__tests__/FormRenderer.spec.ts`；`types/workflow.ts`、`api/workflow.ts`、`WorkflowInstanceDetail.vue`、`views/workflow/{instance,task}/index.vue`。
+- 证据：`docs/evidence/stage9/`（`e2e-summary.json/md`、`ui-summary.json/md`、11 张 PNG 01–11）。
+
+### 本地验收残留（仅 data / 未手改业务 schema；8080/5173 已停）
+
+- Flyway v9；`sys_permission` 128、有效菜单 134、role1 权限 128/菜单 134、form 7/workflow 15；字典 `form_instance_status` 1+1。
+- `wf_form_def` 29、`form_instance` 31（其中 tenant_id=2 跨租户 fixture 2）、`form_instance_field` 83、`wf_instance` 带 form_key 29；`s9%` 用户 9 / 角色 6 / 字典 5；审计 module=form 63；`wf_task/wf_node_exec/wf_task_record` 新增若干。
+- 验收轮次 RID：API E2E `1I8POI`（首轮断言失败）、`1I9F2E`（跨租户 id 冲突失败）、`1I9P5M`（最终 PASS）；UI `1IC73T`（首轮 el-form-item 缺陷失败）、`1IJGQT`（最终 PASS）。最终证据以 `1I9P5M` / `1IJGQT` 为准；`docs/evidence/stage9/` 已被最终 PASS 轮覆盖。
+- 未手改业务 schema：仅 Flyway V9 + API/测试数据；另 §验收修复①的本地失败迁移修复（清理部分对象 + 失败 history 行）；验收后 Redis `auth:*` 已清、8080/5173 已停。
 
 ## Stage 8 交付记录
 

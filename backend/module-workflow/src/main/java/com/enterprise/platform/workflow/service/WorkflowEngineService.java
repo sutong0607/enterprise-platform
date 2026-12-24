@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,6 +78,7 @@ public class WorkflowEngineService {
   private final WorkflowQueryService queryService;
   private final NotificationService notificationService;
   private final JsonMapper jsonMapper;
+  private final ObjectProvider<FormBindingGateway> formGatewayProvider;
 
   public WorkflowEngineService(
       WfDefMapper defMapper,
@@ -90,7 +92,8 @@ public class WorkflowEngineService {
       WorkflowEventPublisher eventPublisher,
       WorkflowQueryService queryService,
       NotificationService notificationService,
-      JsonMapper jsonMapper) {
+      JsonMapper jsonMapper,
+      ObjectProvider<FormBindingGateway> formGatewayProvider) {
     this.defMapper = defMapper;
     this.instanceMapper = instanceMapper;
     this.nodeExecMapper = nodeExecMapper;
@@ -103,6 +106,7 @@ public class WorkflowEngineService {
     this.queryService = queryService;
     this.notificationService = notificationService;
     this.jsonMapper = jsonMapper;
+    this.formGatewayProvider = formGatewayProvider;
   }
 
   // ------------------------------------------------------------------ start
@@ -113,6 +117,10 @@ public class WorkflowEngineService {
     long user = userId();
     String defKey = request.defKey().trim();
     String businessKey = request.businessKey().trim();
+    String formKey = trimToNull(request.formKey());
+    if (formKey == null && request.formVersion() != null) {
+      throw invalid("指定 formVersion 时必须同时提供 formKey");
+    }
     WfDefEntity def = definitionService.requireActive(defKey);
     if (instanceMapper.countByBusinessKey(tenant, defKey, businessKey) > 0) {
       throw new BusinessException(
@@ -122,6 +130,17 @@ public class WorkflowEngineService {
     String title = trimToNull(request.title());
     if (title == null) title = def.getDefName();
     LocalDateTime now = LocalDateTime.now();
+    FormBindingGateway formGateway = null;
+    FormBindingGateway.FormBinding binding = null;
+    if (formKey != null) {
+      formGateway = requireFormGateway();
+      binding =
+          formGateway.createForStart(
+              formKey,
+              request.formVersion(),
+              businessKey,
+              request.formData() == null ? Map.of() : request.formData());
+    }
     WfInstanceEntity instance = new WfInstanceEntity();
     instance.setTenantId(tenant);
     instance.setDefId(def.getId());
@@ -131,8 +150,15 @@ public class WorkflowEngineService {
     instance.setBusinessType(trimToNull(request.businessType()));
     instance.setTitle(title);
     instance.setStatus(RUNNING);
-    instance.setFormData(toJson(request.formData() == null ? Map.of() : request.formData()));
+    instance.setFormData(
+        toJson(
+            binding != null
+                ? binding.data()
+                : (request.formData() == null ? Map.of() : request.formData())));
     instance.setVariablesJson(toJson(request.variables() == null ? Map.of() : request.variables()));
+    instance.setFormKey(binding == null ? null : binding.formKey());
+    instance.setFormVersion(binding == null ? null : binding.formVersion());
+    instance.setFormInstanceId(binding == null ? null : binding.formInstanceId());
     instance.setStartedBy(user);
     instance.setStartedAt(now);
     try {
@@ -140,6 +166,9 @@ public class WorkflowEngineService {
     } catch (DuplicateKeyException ex) {
       throw new BusinessException(
           ErrorCode.PARAM_ERROR, "该业务流程键已发起过（defKey + businessKey 幂等拒绝）：" + businessKey);
+    }
+    if (binding != null) {
+      formGateway.linkInstance(binding.formInstanceId(), instance.getId());
     }
     publish("INSTANCE_STARTED", instance, null, null, "START", RUNNING, user, title);
 
@@ -151,6 +180,64 @@ public class WorkflowEngineService {
             .findFirst()
             .orElseThrow(() -> invalid("流程定义缺少 START 节点"));
     advance(instance, model, startKey);
+    return queryService.detail(instance.getId());
+  }
+
+  // ------------------------------------------------------------------ pending-task form edit
+
+  /**
+   * Edit the bound form data from a PENDING task. Only the current assignee may call this; the form
+   * schema of the instance's recorded version must opt in via {@code settings.taskEditable=true}.
+   * The form module re-validates the data and rewrites the indexed field rows in the same
+   * transaction, then wf_instance.form_data is updated to the normalized data.
+   */
+  @Transactional
+  public InstanceDetailView updateTaskFormData(long taskId, Map<String, Object> formData) {
+    long user = userId();
+    WfTaskEntity original = requireTask(taskId);
+    WfInstanceEntity instance = lockInstance(original.getInstanceId());
+    WfTaskEntity task = reloadTask(taskId);
+    requireAssignee(task, user);
+    requirePendingTask(task);
+    requireRunningInstance(instance);
+    if (instance.getFormInstanceId() == null) {
+      throw invalid("该流程实例未绑定表单，无法修改表单数据");
+    }
+    FormBindingGateway gateway = requireFormGateway();
+    Map<String, Object> normalized =
+        gateway.updateDataForTask(
+            instance.getFormInstanceId(), formData == null ? Map.of() : formData);
+    String json = toJson(normalized);
+    UpdateWrapper<WfInstanceEntity> update =
+        new UpdateWrapper<WfInstanceEntity>()
+            .eq("tenant_id", instance.getTenantId())
+            .eq("id", instance.getId())
+            .set("form_data", json)
+            .set("updated_by", user)
+            .set("updated_at", LocalDateTime.now())
+            .setSql("version = version + 1");
+    if (instanceMapper.update(null, update) != 1) {
+      throw conflict("流程实例状态已变化（并发冲突），请刷新后重试");
+    }
+    instance.setFormData(json);
+    addNodeRecord(
+        instance,
+        task.getId(),
+        task.getNodeKey(),
+        task.getNodeName(),
+        "FORM_UPDATE",
+        user,
+        "审批中修改表单",
+        0L);
+    publish(
+        "TASK_FORM_UPDATED",
+        instance,
+        task.getId(),
+        task.getNodeKey(),
+        "FORM_UPDATE",
+        RUNNING,
+        user,
+        "审批中修改表单");
     return queryService.detail(instance.getId());
   }
 
@@ -1199,6 +1286,14 @@ public class WorkflowEngineService {
 
   private BusinessException conflict(String message) {
     return new BusinessException(ErrorCode.BUSINESS_ERROR, message);
+  }
+
+  private FormBindingGateway requireFormGateway() {
+    FormBindingGateway gateway = formGatewayProvider.getIfAvailable();
+    if (gateway == null) {
+      throw invalid("表单模块未启用：无法使用 formKey 绑定表单");
+    }
+    return gateway;
   }
 
   private long tenantId() {

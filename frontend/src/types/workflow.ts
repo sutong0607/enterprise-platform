@@ -1,4 +1,6 @@
-/** Stage 8 workflow engine frontend contracts. */
+/** Stage 8 workflow engine frontend contracts (extended by Stage 9 form binding). */
+import type { FormLayoutModel, FormSchemaModel } from './form'
+
 export type WorkflowNodeType = 'START' | 'APPROVAL' | 'CONDITION' | 'END'
 
 export interface WorkflowApproverRule {
@@ -72,6 +74,9 @@ export interface WorkflowInstanceView {
   currentNodeName: string | null
   formData: Record<string, unknown>
   variables: Record<string, unknown>
+  formKey: string | null
+  formVersion: number | null
+  formInstanceId: string | null
   startedBy: string
   startedByName: string | null
   startedAt: string | null
@@ -141,6 +146,8 @@ export interface WorkflowInstanceDetailView {
   nodes: WorkflowNodeExecView[]
   tasks: WorkflowTaskView[]
   records: WorkflowTaskRecordView[]
+  formSchema: FormSchemaModel | null
+  formLayout: FormLayoutModel | null
 }
 
 export interface WorkflowInstanceQuery {
@@ -162,6 +169,8 @@ export interface WorkflowStartPayload {
   title?: string
   formData?: Record<string, unknown>
   variables?: Record<string, unknown>
+  formKey?: string
+  formVersion?: number
 }
 
 export interface WorkflowTaskQuery {

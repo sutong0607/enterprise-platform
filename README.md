@@ -1,6 +1,6 @@
 # Enterprise Platform
 
-多租户运营管理平台。**Stage 0（仓库与骨架）… Stage 5（前端骨架与权限接入）、Stage 6（后台管理页面与通用组件）、Stage 7（审计/文件/消息）与 **Stage 8（审批流引擎）** 已完成**：当前有可运行的后端认证/RBAC/字典/参数/日志/文件/消息/审批流/轻量调度 API 与 WebSocket 通知、带登录/动态路由/按钮权限/管理页面的 Vue 3 后台、V1–V8 数据库迁移与统一的基础设施层；业务模块（表单/CRM 等）尚未实现，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）… Stage 5（前端骨架与权限接入）、Stage 6（后台管理页面与通用组件）、Stage 7（审计/文件/消息）、Stage 8（审批流引擎）与 Stage 9（表单引擎）已完成**：当前有可运行的后端认证/RBAC/字典/参数/日志/文件/消息/审批流/表单/轻量调度 API 与 WebSocket 通知、带登录/动态路由/按钮权限/管理页面的 Vue 3 后台（含 X6 流程设计器与简化表单设计器/动态渲染器）、V1–V9 数据库迁移与统一的基础设施层；CRM 等后续业务模块尚未实现，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
@@ -8,11 +8,12 @@
 - 公共基础设施（`common`）：`Result`/`PageResult`/`ErrorCode`/`BusinessException`/全局异常处理、`TenantContext` + `CurrentUserProvider`、MyBatis-Plus 租户拦截与自动填充、`@AuditLog` 异步审计、TraceId、Jackson 3 配置。
 - 认证授权（`module-iam`）：Spring Security 7 无状态过滤链、JWT Access 30min + Redis Refresh 7d 轮换、图形验证码、失败锁定、登出黑名单、登录日志、权限缓存、`/auth/*` 接口；当前用户由 `SecurityContext` 提供。
 - RBAC / 组织 / 菜单 / 数据权限（`module-iam`）：租户感知登录（可选 `tenantCode`）、部门物化 path 树、用户/角色/菜单/权限管理接口、`@DataScope`（ALL/DEPT/DEPT_AND_CHILDREN/SELF/CUSTOM）、动态菜单双过滤、角色分配与权限缓存失效；权限矩阵见 [docs/permission-matrix.md](./docs/permission-matrix.md)。
-- 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios；Stage 5 起含动态路由/权限指令/布局/暗黑主题/轻量 i18n 与 Vitest 单测；Stage 6 起含后台管理页面与通用组件（ProTable/SearchForm/EditDialog/DictSelect 等）；Stage 7 起含真实分片上传组件、消息铃铛与通知设置；Stage 8 起含审批流待办/实例/流程定义与 AntV X6 设计器。
+- 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios；Stage 5 起含动态路由/权限指令/布局/暗黑主题/轻量 i18n 与 Vitest 单测；Stage 6 起含后台管理页面与通用组件（ProTable/SearchForm/EditDialog/DictSelect 等）；Stage 7 起含真实分片上传组件、消息铃铛与通知设置；Stage 8 起含审批流待办/实例/流程定义与 AntV X6 设计器；Stage 9 起含表单定义/实例页、`FormRenderer` 动态渲染器与简化 `FormDesigner`（拖拽/属性/校验/联动/布局/JSON 预览）。
 - 前端权限接入（Stage 5）：Pinia auth store（Access 仅内存、Refresh 仅 sessionStorage）、axios 请求层（Result 解包、401 单飞 Refresh + 重试一次）、`/auth/me` 菜单树→动态路由、`v-auth`/`<Auth>`、多标签 keep-alive 布局、暗黑模式与主题色、i18n 骨架；见 [docs/stage5-acceptance.md](./docs/stage5-acceptance.md)。
 - 后台管理（Stage 6）：V6 权限/字典种子；`iam.admin.*` 字典类型/字典数据、参数配置、审计日志/登录日志查询接口（全部 `@PreAuthorize` + tenant）；`/system/users` 列表接入 `@DataScope`；8 个页面（用户/部门/角色/菜单/字典/参数/审计/登录日志）与通用组件；见 [docs/stage6-acceptance.md](./docs/stage6-acceptance.md)。
 - 审计 / 文件 / 消息（Stage 7）：同步流式 XLSX 审计/登录日志导出（脱敏复用）；`module-file` 的 MinIO 预签名直传/分片续传/秒传/缩略图/短时签名下载/回收站；`module-message` 的站内信/模板/订阅偏好/Notifier Mock/WebSocket（JWT 握手 + Redis Pub/Sub）/轻量调度（手动触发/失败重试/日志）；前端 FileUpload、NotificationBell、通知设置与 4 个 ops 页；见 [docs/stage7-acceptance.md](./docs/stage7-acceptance.md)。
 - 审批流引擎（Stage 8，`module-workflow`）：流程定义 JSON + 版本（DRAFT 可改/publish 后不可变/同 key 单 ACTIVE）；执行引擎（会签 ALL/或签 ANY、条件网关安全 DSL、驳回到发起人/上一节点、转交、后加签、发起人撤回、超时 REMIND/AUTO_APPROVE、businessKey 幂等、实例行锁+条件更新并发）；审批人规则 USER/ROLE/DEPT_LEADER/STARTER_MANAGER/FORM_FIELD；14 类领域事件；前端待办/已办、实例、详情时间线与 AntV X6 简化设计器；见 [docs/stage8-acceptance.md](./docs/stage8-acceptance.md) 与 [docs/stage8-workflow.md](./docs/stage8-workflow.md)。
+- 表单引擎（Stage 9，`module-form`）：V9 表 `form_instance`/`form_instance_field` + `wf_form_def.active_key`/`wf_instance.form_*`；13 种字段类型、规则/跨字段校验/联动/布局；定义版本化（DRAFT 可改、发布不可变、同 key 单 ACTIVE）；实例 + 可索引字段三列冗余与筛选；与审批流绑定（发起按记录版本校验、`$form.*` 条件、`FORM_FIELD` 审批人、旧实例按旧版本渲染、待办按 `settings.taskEditable` 编辑表单）；前端 FormRenderer（只读/编辑、前后端同文案、字典/上传/子表/签名 URL）+ 简化 FormDesigner（拖拽、属性、校验/联动、JSON 预览、保存/发布）；见 [docs/stage9-acceptance.md](./docs/stage9-acceptance.md) 与 [docs/stage9-form-engine.md](./docs/stage9-form-engine.md)。
 - 基础设施：MySQL 8.4 LTS、Redis 7、MinIO 兼容对象存储（Silo）。
 - 工具链：Spotless、ESLint、Prettier、Husky、commitlint、GitHub Actions。
 - 后续接入：TanStack Query、VueUse、ECharts、MapStruct、Lombok 等 AGENTS.md 中的技术栈留到对应阶段，不替换它们。
@@ -31,11 +32,12 @@
 │   ├── module-iam/               # 认证授权 + RBAC/组织/菜单/数据范围 + 字典/参数/日志（rbac.*、datascope.*、admin.*）
 │   ├── module-file/, module-message/  # Stage 7 已实现文件中心/消息中心
 │   ├── module-workflow/              # Stage 8 审批流引擎（定义/执行/事件/超时 JobHandler）
-│   ├── module-tenant/ ... module-crm/  # 后续业务模块边界占位（org/permission/audit/form/crm 等仍为空壳）
+│   ├── module-form/                  # Stage 9 表单引擎（schema 校验/定义版本/实例/审批流网关）
+│   ├── module-tenant/ ... module-crm/  # 后续业务模块边界占位（org/permission/audit/crm 等仍为空壳）
 │   └── admin-api/                # 唯一可启动应用：Actuator + springdoc + 自测入口
 │       ├── src/main/java/.../config/  # MyBatis-Plus(租户→分页→乐观锁)、MapperScan、springdoc 分组、审计配置
 │       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2/3/4 自测入口 + dataScope demo
-│       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子、V5 RBAC/数据范围、V6 管理页权限/字典、V7 审计/文件/消息/调度
+│       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子、V5 RBAC/数据范围、V6 管理页权限/字典、V7 审计/文件/消息/调度、V8 审批流引擎、V9 表单引擎
 ├── frontend/
 │   ├── src/api/                  # http 请求层（Result 解包/401 单飞刷新）、/auth/*、system/*、files.ts、message.ts、health
 │   ├── src/stores/               # auth/tabs/app/health/dict/notifications（Pinia；Access 只在内存）
@@ -44,16 +46,19 @@
 │   ├── src/views/                # login、dashboard、placeholder、error（403/404/500）
 │   │   ├── system/               # user/dept/role/menu/dict/config/audit/loginlog（8 个真实管理页）
 │   │   ├── ops/                  # file/notification/template/job/notification-settings（Stage 7 五个运营页）
-│   │   └── workflow/             # task/instance/definition（Stage 8 三个页面）+ components/WorkflowInstanceDetail.vue
-│   ├── src/components/           # ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell
+│   │   ├── workflow/             # task/instance/definition（Stage 8 三个页面）+ components/WorkflowInstanceDetail.vue
+│   │   └── form/                 # definition（+ FormDesigner.vue）、instance（Stage 9 两个页面）
+│   ├── src/components/           # ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell/FormRenderer/FormFieldControl
 │   ├── src/{directives,i18n,utils,types,test}/
-│   └── src/**/__tests__/         # Vitest：11 文件 57 条
+│   └── src/**/__tests__/         # Vitest：15 文件 70 条
 ├── docs/stage5-acceptance.md      # Stage 5 验收报告；证据 docs/evidence/stage5/
 ├── docs/stage6-acceptance.md      # Stage 6 验收报告；证据 docs/evidence/stage6/
 ├── docs/stage7-acceptance.md      # Stage 7 验收报告；证据 docs/evidence/stage7/
 ├── docs/stage8-acceptance.md      # Stage 8 验收报告；设计 docs/stage8-workflow.md；证据 docs/evidence/stage8/
+├── docs/stage9-acceptance.md      # Stage 9 验收报告；schema 规范/设计 docs/stage9-form-engine.md；证据 docs/evidence/stage9/
 ├── docs/evidence/stage7/          # API/WS E2E + UI smoke JSON + 8 张截图 + 导出 XLSX
 ├── docs/evidence/stage8/          # API E2E 52 + UI smoke 13 JSON + 9 张截图
+├── docs/evidence/stage9/          # API E2E 76 + UI smoke 30 JSON + 11 张截图
 ├── .github/workflows/
 │   ├── backend.yml               # 后端 lint + test
 │   └── frontend.yml              # 前端 lint + format + test + build
@@ -258,9 +263,10 @@ CI 由两个独立 workflow 组成：
   前端真实 `FileUpload`（分片/进度/秒传/断点续传）替换 UploadPlaceholder、`NotificationBell` 铃铛浮层、通知设置页与文件/通知/模板/任务 4 个 ops 页；`pnpm test` 11 files / 57 tests，真实 API/WS E2E 58/58 + UI smoke 13/13 PASS，
   报告 [docs/stage7-acceptance.md](./docs/stage7-acceptance.md)。
 - Stage 8：V8（`wf_node_exec`、`wf_def.active_key`、`wf_task.node_exec_id`、`uk_wf_instance_key_business`、超时扫描 job、workflow_task_status 字典；**无新增权限/菜单**，复用 V4 workflow:* 14 权限/15 菜单）；`module-workflow` 审批流引擎（定义版本/不可变、会签/或签/条件网关/驳回/转交/后加签/撤回、自研安全 DSL、5 种审批人规则、超时 REMIND/AUTO_APPROVE、幂等、并发锁+条件更新、14 类事件）；前端 `views/workflow/*` 待办/已办/实例/详情时间线 + AntV X6 设计器；后端 **89 tests**（57+18）、前端 **13 files / 63 tests**（57+6），真实 API E2E **52/52** + UI smoke **13/13** PASS；报告 [docs/stage8-acceptance.md](./docs/stage8-acceptance.md)、设计 [docs/stage8-workflow.md](./docs/stage8-workflow.md)。
+- Stage 9：V9（`wf_form_def.active_key` + `uk_wf_form_active`、`form_instance`、`form_instance_field(value_text/value_number/value_date)`、`wf_instance.form_key/form_version/form_instance_id`、`form_instance_status` 字典、新权限 3 个 `form:instance:list`/`form:instance:detail`/`workflow:task:editform`、新菜单 1132–1134、role1 授权）；`module-form` 版本化表单定义（13 类型/规则/跨字段/联动/布局）、实例与可索引字段冗余、渲染器/设计器、与审批流绑定（发起校验/`$form.*`/`FORM_FIELD`/旧实例旧版本/待办编辑表单）；前端 `views/form/*`、`FormRenderer`、`FormDesigner`；后端 **95 tests**（89+6）、前端 **15 files / 70 tests**（63+7），真实 API E2E **76/76** + UI smoke **30/30** PASS；报告 [docs/stage9-acceptance.md](./docs/stage9-acceptance.md)、设计/schema 规范 [docs/stage9-form-engine.md](./docs/stage9-form-engine.md)。
 - 当前边界：`@DataScope` 只接 crm_customer demo 与 `/system/users` **list()**，其他管理列表仍是 `@PreAuthorize` + tenant（不做 dataScope）；
   用户/角色/菜单/部门列表仍为后端 List（前端客户端筛选/分页）；`DictSelect`/`DictTag` 页面需 `system:dictdata:list`；
   未命中 componentPath 的菜单（如租户管理、权限点管理等）仍落到 `RoutePlaceholder`；文件/消息的已知边界见 `docs/stage7-acceptance.md` §I；审批流边界（DAG 无结构环/无并行网关、DSL 无函数、设计器不持久化坐标、超时调度单实例轻量、事件为进程内 Spring 事件）见 `docs/stage8-workflow.md` §11。
 - `/placeholder` 只用于证明 MVC 能返回 200，不是业务接口；Stage 3 起必须认证，未认证为 401，带有效 JWT
   仍返回初始的 `{"status":"ok"}` 形状。
-- 当前后端实现认证授权、组织/RBAC/数据范围、字典/参数/审计/登录日志管理、文件中心、消息中心、审批流引擎与轻量调度（WebSocket JWT 握手 + Redis Pub/Sub）；前端为可登录并带 8 个 system 管理页 + 5 个 ops 运营页 + 3 个 workflow 页（含 X6 设计器）的后台（表单/CRM 等业务模块仍为空壳或占位）；不引入 Spring Cloud。权限与接口见 `docs/permission-matrix.md` §9/§10 与 `docs/stage7-acceptance.md`/`docs/stage8-acceptance.md`。
+- 当前后端实现认证授权、组织/RBAC/数据范围、字典/参数/审计/登录日志管理、文件中心、消息中心、审批流引擎、表单引擎（定义/实例/校验/设计器数据 API）与轻量调度（WebSocket JWT 握手 + Redis Pub/Sub）；前端为可登录并带 8 个 system 管理页 + 5 个 ops 运营页 + 3 个 workflow 页（含 X6 设计器）+ 2 个 form 页（表单定义设计器/表单实例）的后台（CRM 等后续业务模块仍为空壳或占位）；不引入 Spring Cloud。权限与接口见 `docs/permission-matrix.md` §9/§10/§11 与 `docs/stage7-acceptance.md`/`docs/stage8-acceptance.md`/`docs/stage9-acceptance.md`。

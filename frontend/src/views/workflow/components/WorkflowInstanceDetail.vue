@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import DictTag from '../../../components/DictTag.vue'
+import FormRenderer from '../../../components/FormRenderer.vue'
 import { formatDateTime } from '../../../utils/format'
 import type { WorkflowInstanceDetailView } from '../../../types/workflow'
 
 defineOptions({ name: 'WorkflowInstanceDetail' })
 
-const props = defineProps<{ detail: WorkflowInstanceDetailView | null }>()
+const props = withDefaults(
+  defineProps<{ detail: WorkflowInstanceDetailView | null; hideForm?: boolean }>(),
+  { hideForm: false },
+)
 
 const instance = computed(() => props.detail?.instance ?? null)
 const formText = computed(() =>
@@ -100,9 +104,23 @@ function timelineType(status: string): 'primary' | 'success' | 'danger' | 'info'
     </el-descriptions>
 
     <div class="workflow-detail__grid">
-      <div>
-        <h4>表单数据</h4>
-        <pre class="workflow-detail__json" data-testid="workflow-detail-form">{{ formText }}</pre>
+      <div v-if="!hideForm">
+        <h4>
+          表单数据
+          <span v-if="instance.formKey" class="workflow-detail__muted">
+            {{ instance.formKey }} v{{ instance.formVersion }}
+          </span>
+        </h4>
+        <div data-testid="workflow-detail-form">
+          <FormRenderer
+            v-if="detail.formSchema"
+            :schema="detail.formSchema"
+            :layout="detail.formLayout"
+            :model-value="instance.formData ?? {}"
+            readonly
+          />
+          <pre v-else class="workflow-detail__json">{{ formText }}</pre>
+        </div>
       </div>
       <div>
         <h4>流程变量</h4>

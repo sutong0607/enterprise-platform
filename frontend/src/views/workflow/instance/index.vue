@@ -5,9 +5,11 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import DictSelect from '../../../components/DictSelect.vue'
 import DictTag from '../../../components/DictTag.vue'
 import EditDialog from '../../../components/EditDialog.vue'
+import FormRenderer from '../../../components/FormRenderer.vue'
 import ProTable from '../../../components/ProTable.vue'
 import SearchForm from '../../../components/SearchForm.vue'
 import WorkflowInstanceDetail from '../components/WorkflowInstanceDetail.vue'
+import { getFormDefinition, listFormDefinitions } from '../../../api/form'
 import {
   getInstanceDetail,
   listDefinitions,
@@ -23,6 +25,7 @@ import type {
   WorkflowInstanceDetailView,
   WorkflowInstanceView,
 } from '../../../types/workflow'
+import type { FormDefinitionView, FormLayoutModel, FormSchemaModel } from '../../../types/form'
 import type { ProTableColumn, ProTableQuery, ProTableResult } from '../../../types/table'
 
 defineOptions({ name: 'WorkflowInstanceView' })
@@ -99,6 +102,7 @@ const startForm = reactive({
   title: '',
   businessKey: '',
   businessType: '',
+  formKey: '',
   formDataText: '{}',
   variablesText: '{}',
 })
@@ -107,12 +111,45 @@ const startRules: FormRules = {
   businessKey: [{ required: true, message: 'businessKey 不能为空', trigger: 'blur' }],
 }
 
+const activeForms = ref<FormDefinitionView[]>([])
+const startFormSchema = ref<FormSchemaModel | null>(null)
+const startFormLayout = ref<FormLayoutModel | null>(null)
+const startFormModel = ref<Record<string, unknown>>({})
+const startFormRendererRef = ref<InstanceType<typeof FormRenderer> | null>(null)
+const startFormLoading = ref(false)
+
 async function loadActiveDefinitions(): Promise<void> {
   try {
     const result = await listDefinitions({ page: 1, size: 100, status: 'ACTIVE' })
     activeDefinitions.value = result.list ?? []
   } catch {
     activeDefinitions.value = []
+  }
+  try {
+    const forms = await listFormDefinitions({ page: 1, size: 100, status: 'ACTIVE' })
+    activeForms.value = forms.list ?? []
+  } catch {
+    activeForms.value = []
+  }
+}
+
+async function onStartFormChange(formKey?: string): Promise<void> {
+  startFormSchema.value = null
+  startFormLayout.value = null
+  startFormModel.value = {}
+  if (!formKey) return
+  const form = activeForms.value.find((item) => item.formKey === formKey)
+  if (!form) return
+  startFormLoading.value = true
+  try {
+    const detail = await getFormDefinition(form.id)
+    startFormSchema.value = detail.schema
+    startFormLayout.value = detail.layout
+  } catch {
+    startFormSchema.value = null
+    startFormLayout.value = null
+  } finally {
+    startFormLoading.value = false
   }
 }
 
@@ -121,8 +158,12 @@ function openStart(): void {
   startForm.title = ''
   startForm.businessKey = ''
   startForm.businessType = ''
+  startForm.formKey = ''
   startForm.formDataText = '{}'
   startForm.variablesText = '{}'
+  startFormSchema.value = null
+  startFormLayout.value = null
+  startFormModel.value = {}
   startVisible.value = true
   void loadActiveDefinitions()
   void nextTick(() => startFormRef.value?.clearValidate())
@@ -148,8 +189,22 @@ async function submitStart(): Promise<void> {
   if (starting.value || !startFormRef.value) return
   const valid = await startFormRef.value.validate().catch(() => false)
   if (!valid) return
-  const formData = parseJsonObject(startForm.formDataText, '表单数据')
-  if (formData === null) return
+  let formData: Record<string, unknown> | null
+  if (startForm.formKey) {
+    const result = startFormRendererRef.value?.validate()
+    if (!result) {
+      ElMessage.error('表单尚未渲染完成，请稍后重试')
+      return
+    }
+    if (!result.valid) {
+      ElMessage.error(result.message)
+      return
+    }
+    formData = result.data
+  } else {
+    formData = parseJsonObject(startForm.formDataText, '表单数据')
+    if (formData === null) return
+  }
   const variables = parseJsonObject(startForm.variablesText, '流程变量')
   if (variables === null) return
   starting.value = true
@@ -159,6 +214,7 @@ async function submitStart(): Promise<void> {
       businessKey: startForm.businessKey.trim(),
       title: startForm.title.trim() || undefined,
       businessType: startForm.businessType.trim() || undefined,
+      formKey: startForm.formKey || undefined,
       formData,
       variables,
     })
@@ -341,7 +397,7 @@ onMounted(() => {
       v-model="startVisible"
       title="发起流程"
       :submitting="starting"
-      width="680px"
+      width="860px"
       confirm-text="发起"
       @confirm="submitStart"
     >
@@ -382,7 +438,37 @@ onMounted(() => {
         <el-form-item label="业务类型">
           <el-input v-model="startForm.businessType" maxlength="64" placeholder="例如 LEAVE" />
         </el-form-item>
-        <el-form-item label="表单数据">
+        <el-form-item label="绑定表单">
+          <el-select
+            v-model="startForm.formKey"
+            clearable
+            filterable
+            placeholder="可选：选择 ACTIVE 表单，按 schema 动态渲染"
+            style="width: 100%"
+            data-testid="start-form-key"
+            @change="onStartFormChange"
+          >
+            <el-option
+              v-for="form in activeForms"
+              :key="form.id"
+              :label="`${form.formName}（${form.formKey} v${form.formVersion}）`"
+              :value="form.formKey"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="startForm.formKey" label="表单内容">
+          <div v-loading="startFormLoading" style="width: 100%" data-testid="start-form-renderer">
+            <FormRenderer
+              v-if="startFormSchema"
+              ref="startFormRendererRef"
+              v-model="startFormModel"
+              :schema="startFormSchema"
+              :layout="startFormLayout"
+            />
+            <el-empty v-else :image-size="50" description="表单加载中…" />
+          </div>
+        </el-form-item>
+        <el-form-item v-else label="表单数据">
           <el-input
             v-model="startForm.formDataText"
             type="textarea"

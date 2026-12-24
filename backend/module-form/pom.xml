@@ -12,12 +12,36 @@
 
   <artifactId>module-form</artifactId>
   <name>enterprise-platform-module-form</name>
-  <description>Form module boundary. Stage 0 only reserves this module; no business logic is implemented.</description>
+  <description>Form engine: versioned JSON-schema form definitions, instances and workflow binding.</description>
 
   <dependencies>
     <dependency>
       <groupId>com.enterprise.platform</groupId>
       <artifactId>common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.enterprise.platform</groupId>
+      <artifactId>module-iam</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.enterprise.platform</groupId>
+      <artifactId>module-workflow</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
     </dependency>
   </dependencies>
 </project>

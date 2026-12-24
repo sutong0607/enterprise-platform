@@ -1,8 +1,11 @@
 DROP TABLE IF EXISTS wf_task_record;
 DROP TABLE IF EXISTS wf_task;
 DROP TABLE IF EXISTS wf_node_exec;
+DROP TABLE IF EXISTS form_instance_field;
+DROP TABLE IF EXISTS form_instance;
 DROP TABLE IF EXISTS wf_instance;
 DROP TABLE IF EXISTS wf_def;
+DROP TABLE IF EXISTS wf_form_def;
 DROP TABLE IF EXISTS crm_customer;
 DROP TABLE IF EXISTS sys_role_dept;
 DROP TABLE IF EXISTS sys_login_log;
@@ -634,6 +637,28 @@ INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, css
 
 -- ================= Stage 8: workflow engine =================
 
+CREATE TABLE wf_form_def (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  form_key VARCHAR(64) NOT NULL,
+  form_name VARCHAR(128) NOT NULL,
+  form_version INT NOT NULL DEFAULT 1,
+  status VARCHAR(16) NOT NULL DEFAULT 'DRAFT',
+  active_key VARCHAR(64),
+  schema_json TEXT NOT NULL,
+  layout_json TEXT,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_wf_form_def PRIMARY KEY (id),
+  CONSTRAINT uk_wf_form_version UNIQUE (tenant_id, form_key, form_version),
+  CONSTRAINT uk_wf_form_active UNIQUE (tenant_id, active_key)
+);
+
 CREATE TABLE wf_def (
   id BIGINT NOT NULL,
   tenant_id BIGINT NOT NULL DEFAULT 0,
@@ -669,6 +694,9 @@ CREATE TABLE wf_instance (
   current_node_name VARCHAR(128),
   form_data TEXT,
   variables_json TEXT,
+  form_key VARCHAR(64),
+  form_version INT,
+  form_instance_id BIGINT,
   started_by BIGINT NOT NULL DEFAULT 0,
   started_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   ended_at DATETIME(3),
@@ -761,6 +789,43 @@ CREATE TABLE wf_task_record (
   CONSTRAINT pk_wf_task_record PRIMARY KEY (id)
 );
 
+CREATE TABLE form_instance (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  form_key VARCHAR(64) NOT NULL,
+  form_name VARCHAR(128) NOT NULL,
+  form_version INT NOT NULL,
+  business_key VARCHAR(128) NOT NULL,
+  data_json TEXT NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'SUBMITTED',
+  wf_instance_id BIGINT,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_form_instance PRIMARY KEY (id)
+);
+
+CREATE TABLE form_instance_field (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  instance_id BIGINT NOT NULL,
+  field_key VARCHAR(64) NOT NULL,
+  value_text VARCHAR(1000),
+  value_number DECIMAL(38, 10),
+  value_date DATETIME(3),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_form_instance_field PRIMARY KEY (id),
+  CONSTRAINT uk_form_field_instance_key UNIQUE (tenant_id, instance_id, field_key)
+);
+
 -- Stage 8 reuses V4 workflow:* permission codes; the H2 fixture adds them for SUPER_ADMIN (role 1).
 INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
 (57, 1, 'workflow:definition:list', '流程定义查看', 'workflow', 'definition', 'list', 1, 0),
@@ -783,3 +848,23 @@ INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted)
 (61, 1, 1, 61, 0), (62, 1, 1, 62, 0), (63, 1, 1, 63, 0), (64, 1, 1, 64, 0),
 (65, 1, 1, 65, 0), (66, 1, 1, 66, 0), (67, 1, 1, 67, 0), (68, 1, 1, 68, 0),
 (69, 1, 1, 69, 0), (70, 1, 1, 70, 0);
+
+-- Stage 9: form engine permissions (V4 form:definition:* codes + new instance/task-edit codes).
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(71, 1, 'form:definition:list', '表单定义查看', 'form', 'definition', 'list', 1, 0),
+(72, 1, 'form:definition:create', '表单定义-新增', 'form', 'definition', 'create', 1, 0),
+(73, 1, 'form:definition:update', '表单定义-修改', 'form', 'definition', 'update', 1, 0),
+(74, 1, 'form:definition:delete', '表单定义-删除', 'form', 'definition', 'delete', 1, 0),
+(75, 1, 'form:definition:publish', '表单定义-发布', 'form', 'definition', 'publish', 1, 0),
+(76, 1, 'form:instance:list', '表单实例查看', 'form', 'instance', 'list', 1, 0),
+(77, 1, 'form:instance:detail', '表单实例详情', 'form', 'instance', 'detail', 1, 0),
+(78, 1, 'workflow:task:editform', '待办任务-修改表单', 'workflow', 'task', 'editform', 1, 0);
+
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(71, 1, 1, 71, 0), (72, 1, 1, 72, 0), (73, 1, 1, 73, 0), (74, 1, 1, 74, 0),
+(75, 1, 1, 75, 0), (76, 1, 1, 76, 0), (77, 1, 1, 77, 0), (78, 1, 1, 78, 0);
+
+INSERT INTO sys_dict_type (id, tenant_id, dict_name, dict_type, status, deleted) VALUES
+(8, 1, '表单实例状态', 'form_instance_status', 1, 0);
+INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, css_class, is_default, sort_no, status, deleted) VALUES
+(21, 1, 'form_instance_status', '已提交', 'SUBMITTED', 'primary', 1, 10, 1, 0);

@@ -158,3 +158,13 @@ export function withdrawTask(id: string, comment?: string): Promise<WorkflowInst
     { comment: comment ?? null },
   )
 }
+
+export function updateTaskFormData(
+  id: string,
+  formData: Record<string, unknown>,
+): Promise<WorkflowInstanceDetailView> {
+  return request.put<WorkflowInstanceDetailView>(
+    `/workflow/tasks/${encodeURIComponent(id)}/form-data`,
+    { formData },
+  )
+}
