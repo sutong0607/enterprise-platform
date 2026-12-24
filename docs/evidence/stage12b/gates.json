@@ -1,0 +1,99 @@
+{
+  "stage": "stage-12-2",
+  "at": "2026-12-24T16:07:40.426Z",
+  "backend": {
+    "command": "cd backend && mvn -B -ntp spotless:check test",
+    "exitCode": 0,
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "baselineTests": 118,
+    "newTests": 6,
+    "newTestClasses": [
+      "Stage12BillingIntegrationTests (5)",
+      "Stage12BillingSchedulerTests (1)"
+    ]
+  },
+  "frontend": {
+    "lint": {
+      "command": "pnpm lint",
+      "exitCode": 0
+    },
+    "formatCheck": {
+      "command": "pnpm format:check",
+      "exitCode": 0
+    },
+    "test": {
+      "command": "pnpm test",
+      "exitCode": 0,
+      "files": 28,
+      "tests": 109,
+      "baselineFiles": 24,
+      "baselineTests": 94,
+      "newFiles": 4,
+      "newTests": 15
+    },
+    "build": {
+      "command": "pnpm build",
+      "exitCode": 0
+    }
+  },
+  "apiE2e": {
+    "rid": "1R8EMU",
+    "checks": 58,
+    "passed": 58,
+    "failed": 0,
+    "byItem": {
+      "setup": {
+        "passed": 6,
+        "failed": 0
+      },
+      "E1": {
+        "passed": 10,
+        "failed": 0
+      },
+      "E2": {
+        "passed": 9,
+        "failed": 0
+      },
+      "E3": {
+        "passed": 19,
+        "failed": 0
+      },
+      "E4": {
+        "passed": 6,
+        "failed": 0
+      },
+      "E5": {
+        "passed": 5,
+        "failed": 0
+      },
+      "E6": {
+        "passed": 3,
+        "failed": 0
+      }
+    },
+    "json": "docs/evidence/stage12b/e2e-summary.json",
+    "md": "docs/evidence/stage12b/e2e-summary.md"
+  },
+  "uiSmoke": {
+    "rid": "1R8NDL",
+    "checks": 22,
+    "passed": 22,
+    "failed": 0,
+    "screenshots": 16,
+    "pageErrors": 0,
+    "serverErrors": 0,
+    "json": "docs/evidence/stage12b/ui-summary.json",
+    "md": "docs/evidence/stage12b/ui-summary.md"
+  },
+  "schema": {
+    "flywayVersion": 13,
+    "flywaySuccess": 1,
+    "billingTables": 11,
+    "permissionsTotal": 178,
+    "billingPermissions": 21,
+    "effectiveMenus": 164
+  },
+  "notes": "Final gates re-run on final code after the BillingUsageService precision-error hardening; E2E + UI re-run afterwards. Callback secret is redacted from all evidence."
+}

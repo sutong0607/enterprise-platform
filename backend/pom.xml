@@ -35,6 +35,7 @@
     <module>module-search</module>
     <module>module-open</module>
     <module>module-kb</module>
+    <module>module-billing</module>
     <module>admin-api</module>
   </modules>
 
@@ -104,6 +105,11 @@
       <dependency>
         <groupId>com.enterprise.platform</groupId>
         <artifactId>module-kb</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.enterprise.platform</groupId>
+        <artifactId>module-billing</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

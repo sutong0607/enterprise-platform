@@ -1,3 +1,14 @@
+DROP TABLE IF EXISTS billing_plan;
+DROP TABLE IF EXISTS billing_plan_quota;
+DROP TABLE IF EXISTS billing_subscription;
+DROP TABLE IF EXISTS billing_subscription_quota;
+DROP TABLE IF EXISTS billing_usage;
+DROP TABLE IF EXISTS billing_bill;
+DROP TABLE IF EXISTS billing_bill_item;
+DROP TABLE IF EXISTS billing_invoice;
+DROP TABLE IF EXISTS billing_payment;
+DROP TABLE IF EXISTS billing_payment_callback_log;
+DROP TABLE IF EXISTS billing_event;
 DROP TABLE IF EXISTS report_snapshot;
 DROP TABLE IF EXISTS kb_doc_version;
 DROP TABLE IF EXISTS kb_doc;
@@ -1490,3 +1501,321 @@ INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted)
 (209, 1, 1, 209, 0), (210, 1, 1, 210, 0), (211, 1, 1, 211, 0), (212, 1, 1, 212, 0),
 (213, 1, 1, 213, 0), (214, 1, 1, 214, 0), (215, 1, 1, 215, 0), (216, 1, 1, 216, 0),
 (217, 1, 1, 217, 0), (218, 1, 1, 218, 0), (219, 1, 1, 219, 0), (220, 1, 1, 220, 0);
+
+
+-- Stage 12-2 billing tables
+CREATE TABLE billing_plan (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  plan_code VARCHAR(64) NOT NULL ,
+  plan_name VARCHAR(128) NOT NULL ,
+  description VARCHAR(500) NULL ,
+  billing_cycle VARCHAR(16) NOT NULL ,
+  price DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  currency VARCHAR(8) NOT NULL DEFAULT 'CNY' ,
+  overage_policy VARCHAR(16) NOT NULL DEFAULT 'REJECT' ,
+  status VARCHAR(16) NOT NULL DEFAULT 'ENABLED' ,
+  plan_version INT NOT NULL DEFAULT 1 ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_plan PRIMARY KEY (id),
+  CONSTRAINT uk_billing_plan_code UNIQUE (tenant_id, plan_code)
+);
+
+CREATE TABLE billing_plan_quota (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  plan_id BIGINT NOT NULL ,
+  metric_code VARCHAR(64) NOT NULL ,
+  metric_name VARCHAR(128) NOT NULL ,
+  included_quota DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  overage_unit_price DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  sort_no INT NOT NULL DEFAULT 0 ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_plan_quota PRIMARY KEY (id)
+);
+
+CREATE TABLE billing_subscription (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  subscription_no VARCHAR(64) NOT NULL ,
+  plan_id BIGINT NOT NULL ,
+  plan_version INT NOT NULL DEFAULT 1 ,
+  plan_name VARCHAR(128) NOT NULL ,
+  billing_cycle VARCHAR(16) NOT NULL DEFAULT 'MONTH' ,
+  status VARCHAR(16) NOT NULL DEFAULT 'PENDING' ,
+  start_at DATETIME(3) NOT NULL ,
+  end_at DATETIME(3) NOT NULL ,
+  auto_renew TINYINT NOT NULL DEFAULT 0 ,
+  cancel_at DATETIME(3) NULL ,
+  cancelled_at DATETIME(3) NULL ,
+  currency VARCHAR(8) NOT NULL DEFAULT 'CNY' ,
+  price DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  overage_policy VARCHAR(16) NOT NULL DEFAULT 'REJECT' ,
+  active_flag TINYINT NULL ,
+  last_paid_at DATETIME(3) NULL ,
+  remark VARCHAR(500) NULL ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_subscription PRIMARY KEY (id),
+  CONSTRAINT uk_billing_sub_no UNIQUE (tenant_id, subscription_no),
+  CONSTRAINT uk_billing_sub_active UNIQUE (tenant_id, active_flag)
+);
+
+CREATE TABLE billing_subscription_quota (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  subscription_id BIGINT NOT NULL ,
+  metric_code VARCHAR(64) NOT NULL ,
+  metric_name VARCHAR(128) NOT NULL ,
+  included_quota DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  used_quota DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  overage_quantity DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  overage_unit_price DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  overage_policy VARCHAR(16) NOT NULL DEFAULT 'REJECT' ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_subscription_quota PRIMARY KEY (id)
+);
+
+CREATE TABLE billing_usage (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  subscription_id BIGINT NOT NULL ,
+  metric_code VARCHAR(64) NOT NULL ,
+  metric_name VARCHAR(128) NOT NULL ,
+  quantity DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  period_start DATETIME(3) NOT NULL ,
+  period_end DATETIME(3) NOT NULL ,
+  source VARCHAR(16) NOT NULL DEFAULT 'API' ,
+  source_event_id VARCHAR(128) NULL ,
+  dedupe_key VARCHAR(191) NOT NULL ,
+  occurred_at DATETIME(3) NOT NULL ,
+  remark VARCHAR(500) NULL ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_usage PRIMARY KEY (id),
+  CONSTRAINT uk_billing_usage_dedupe UNIQUE (tenant_id, dedupe_key)
+);
+
+CREATE TABLE billing_bill (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  bill_no VARCHAR(64) NOT NULL ,
+  subscription_id BIGINT NOT NULL ,
+  plan_id BIGINT NOT NULL ,
+  plan_name VARCHAR(128) NOT NULL ,
+  period_start DATETIME(3) NOT NULL ,
+  period_end DATETIME(3) NOT NULL ,
+  currency VARCHAR(8) NOT NULL DEFAULT 'CNY' ,
+  subtotal DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  total_amount DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  paid_amount DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  status VARCHAR(16) NOT NULL DEFAULT 'ISSUED' ,
+  generated_at DATETIME(3) NOT NULL ,
+  due_at DATETIME(3) NOT NULL ,
+  paid_at DATETIME(3) NULL ,
+  remark VARCHAR(500) NULL ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_bill PRIMARY KEY (id),
+  CONSTRAINT uk_billing_bill_no UNIQUE (tenant_id, bill_no),
+  CONSTRAINT uk_billing_bill_period UNIQUE (tenant_id, subscription_id, period_start, period_end)
+);
+
+CREATE TABLE billing_bill_item (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  bill_id BIGINT NOT NULL ,
+  item_type VARCHAR(16) NOT NULL ,
+  metric_code VARCHAR(64) NOT NULL ,
+  metric_name VARCHAR(128) NOT NULL ,
+  quantity DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  unit_price DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  amount DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  description VARCHAR(255) NULL ,
+  sort_no INT NOT NULL DEFAULT 0 ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_bill_item PRIMARY KEY (id)
+);
+
+CREATE TABLE billing_invoice (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  invoice_no VARCHAR(64) NOT NULL ,
+  bill_id BIGINT NOT NULL ,
+  subscription_id BIGINT NOT NULL ,
+  title VARCHAR(255) NOT NULL ,
+  tax_no VARCHAR(64) NULL ,
+  email VARCHAR(128) NULL ,
+  amount DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  currency VARCHAR(8) NOT NULL DEFAULT 'CNY' ,
+  status VARCHAR(16) NOT NULL DEFAULT 'APPLIED' ,
+  remark VARCHAR(500) NULL ,
+  applied_at DATETIME(3) NOT NULL ,
+  issued_at DATETIME(3) NULL ,
+  closed_at DATETIME(3) NULL ,
+  file_key VARCHAR(255) NULL ,
+  file_size BIGINT NULL ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_invoice PRIMARY KEY (id),
+  CONSTRAINT uk_billing_invoice_no UNIQUE (tenant_id, invoice_no)
+);
+
+CREATE TABLE billing_payment (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  payment_no VARCHAR(64) NOT NULL ,
+  bill_id BIGINT NOT NULL ,
+  subscription_id BIGINT NOT NULL ,
+  amount DECIMAL(18,4) NOT NULL DEFAULT 0.0000 ,
+  currency VARCHAR(8) NOT NULL DEFAULT 'CNY' ,
+  channel VARCHAR(32) NOT NULL DEFAULT 'MOCK' ,
+  status VARCHAR(16) NOT NULL DEFAULT 'PENDING' ,
+  provider_txn_id VARCHAR(128) NULL ,
+  idempotency_key VARCHAR(128) NOT NULL ,
+  paid_at DATETIME(3) NULL ,
+  refunded_at DATETIME(3) NULL ,
+  remark VARCHAR(500) NULL ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_payment PRIMARY KEY (id),
+  CONSTRAINT uk_billing_payment_no UNIQUE (tenant_id, payment_no),
+  CONSTRAINT uk_billing_payment_idem UNIQUE (tenant_id, idempotency_key),
+  CONSTRAINT uk_billing_payment_provider UNIQUE (tenant_id, channel, provider_txn_id)
+);
+
+CREATE TABLE billing_payment_callback_log (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  payment_no VARCHAR(64) NULL ,
+  callback_id VARCHAR(128) NULL ,
+  provider_txn_id VARCHAR(128) NULL ,
+  idempotency_key VARCHAR(191) NOT NULL ,
+  raw_body TEXT NULL ,
+  signature VARCHAR(128) NULL ,
+  timestamp_epoch BIGINT NULL ,
+  nonce VARCHAR(128) NULL ,
+  verify_result VARCHAR(16) NOT NULL DEFAULT 'VALID' ,
+  process_status VARCHAR(16) NOT NULL DEFAULT 'RECEIVED' ,
+  duplicate_count INT NOT NULL DEFAULT 0 ,
+  error_message VARCHAR(500) NULL ,
+  amount DECIMAL(18,4) NULL ,
+  received_at DATETIME(3) NOT NULL ,
+  processed_at DATETIME(3) NULL ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_payment_callback_log PRIMARY KEY (id),
+  CONSTRAINT uk_billing_callback_idem UNIQUE (idempotency_key)
+);
+
+CREATE TABLE billing_event (
+  id BIGINT NOT NULL ,
+  tenant_id BIGINT NOT NULL DEFAULT 0 ,
+  event_type VARCHAR(64) NOT NULL ,
+  biz_type VARCHAR(64) NOT NULL ,
+  biz_id BIGINT NULL ,
+  biz_key VARCHAR(191) NOT NULL ,
+  amount DECIMAL(18,4) NULL ,
+  currency VARCHAR(8) NULL ,
+  detail_json TEXT NULL ,
+  operator_id BIGINT NOT NULL DEFAULT 0 ,
+  occurred_at DATETIME(3) NOT NULL ,
+  created_by BIGINT NOT NULL DEFAULT 0 ,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  updated_by BIGINT NOT NULL DEFAULT 0 ,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ,
+  deleted TINYINT NOT NULL DEFAULT 0 ,
+  version INT NOT NULL DEFAULT 0 ,
+  CONSTRAINT pk_billing_event PRIMARY KEY (id),
+  CONSTRAINT uk_billing_event_biz_key UNIQUE (tenant_id, biz_key)
+);
+
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(300, 1, 'billing:plan:list', 'billing:plan:list', 'billing', 'plan', 'list', 1, 0),
+(301, 1, 'billing:plan:create', 'billing:plan:create', 'billing', 'plan', 'create', 1, 0),
+(302, 1, 'billing:plan:update', 'billing:plan:update', 'billing', 'plan', 'update', 1, 0),
+(303, 1, 'billing:plan:delete', 'billing:plan:delete', 'billing', 'plan', 'delete', 1, 0),
+(304, 1, 'billing:subscription:list', 'billing:subscription:list', 'billing', 'subscription', 'list', 1, 0),
+(305, 1, 'billing:subscription:create', 'billing:subscription:create', 'billing', 'subscription', 'create', 1, 0),
+(306, 1, 'billing:subscription:update', 'billing:subscription:update', 'billing', 'subscription', 'update', 1, 0),
+(307, 1, 'billing:usage:list', 'billing:usage:list', 'billing', 'usage', 'list', 1, 0),
+(308, 1, 'billing:usage:report', 'billing:usage:report', 'billing', 'usage', 'report', 1, 0),
+(309, 1, 'billing:bill:list', 'billing:bill:list', 'billing', 'bill', 'list', 1, 0),
+(310, 1, 'billing:bill:generate', 'billing:bill:generate', 'billing', 'bill', 'generate', 1, 0),
+(311, 1, 'billing:bill:download', 'billing:bill:download', 'billing', 'bill', 'download', 1, 0),
+(312, 1, 'billing:invoice:list', 'billing:invoice:list', 'billing', 'invoice', 'list', 1, 0),
+(313, 1, 'billing:invoice:apply', 'billing:invoice:apply', 'billing', 'invoice', 'apply', 1, 0),
+(314, 1, 'billing:invoice:issue', 'billing:invoice:issue', 'billing', 'invoice', 'issue', 1, 0),
+(315, 1, 'billing:invoice:update', 'billing:invoice:update', 'billing', 'invoice', 'update', 1, 0),
+(316, 1, 'billing:payment:list', 'billing:payment:list', 'billing', 'payment', 'list', 1, 0),
+(317, 1, 'billing:payment:create', 'billing:payment:create', 'billing', 'payment', 'create', 1, 0),
+(318, 1, 'billing:payment:refund', 'billing:payment:refund', 'billing', 'payment', 'refund', 1, 0),
+(319, 1, 'billing:event:list', 'billing:event:list', 'billing', 'event', 'list', 1, 0),
+(320, 1, 'billing:job:manage', 'billing:job:manage', 'billing', 'job', 'manage', 1, 0);
+
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(300, 1, 1, 300, 0),
+(301, 1, 1, 301, 0),
+(302, 1, 1, 302, 0),
+(303, 1, 1, 303, 0),
+(304, 1, 1, 304, 0),
+(305, 1, 1, 305, 0),
+(306, 1, 1, 306, 0),
+(307, 1, 1, 307, 0),
+(308, 1, 1, 308, 0),
+(309, 1, 1, 309, 0),
+(310, 1, 1, 310, 0),
+(311, 1, 1, 311, 0),
+(312, 1, 1, 312, 0),
+(313, 1, 1, 313, 0),
+(314, 1, 1, 314, 0),
+(315, 1, 1, 315, 0),
+(316, 1, 1, 316, 0),
+(317, 1, 1, 317, 0),
+(318, 1, 1, 318, 0),
+(319, 1, 1, 319, 0),
+(320, 1, 1, 320, 0);

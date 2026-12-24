@@ -92,7 +92,10 @@ public class SecurityConfig {
                       "/open/api/**",
                       "/open/oauth/**",
                       "/open/docs",
-                      "/open/docs/**")
+                      "/open/docs/**",
+                      // Stage 12-2: billing public endpoints are verified by HMAC callback
+                      // signature or the signed FileStorage URL, never by a bearer token.
+                      "/billing/public/**")
                   .permitAll();
               if (testEnabled) {
                 authorize.requestMatchers("/test/**").permitAll();

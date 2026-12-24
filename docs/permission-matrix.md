@@ -395,3 +395,52 @@
 - **搜索数据过滤（不是权限码替代）**：搜索先要求命中资源权限码（`crm:customer:list`/`crm:opportunity:list`/`kb:doc:read`），再按 `SearchVisibility`：
   CRM 数据范围 `ALL` / `SELF(resource_created_by)` / `DEPT(dept_id)` / `DEPT_AND_CHILDREN|CUSTOM(deptIds)`（与 CRM 列表的 `DataScopeCriteria` 相同，但不在搜索模块新增注解）；KB 空间 PUBLIC/ROLES/PRIVATE + 文档 INHERIT/RESTRICTED/PRIVATE；DRAFT 不入索引/普通读者 404。`KbAccess` 与全局搜索共用同一 helper。
 - **安全说明**：`open:*`/`kb:*` 写操作 `@AuditLog(module="open"|"kb")`；`search:index:rebuild` audit module=search；AppSecret/Webhook secret AES-256-GCM 存储、只创建/轮换返回一次；OAuth code/access token 只存 SHA-256；nonce/限流 Redis（失败回单机内存）；`@DataScope` 未扩散。设计/验收见 [docs/stage12a-search-open-kb.md](./stage12a-search-open-kb.md)、[docs/stage12a-acceptance.md](./stage12a-acceptance.md)。
+
+## 15. Stage 12-2 追加：计费（module-billing，V13）
+
+- **Flyway V13**（`V13__billing.sql`，真实 MySQL version=13 success=1；V1–V12 未改）：11 新表 `billing_plan`、`billing_plan_quota`、`billing_subscription`、`billing_subscription_quota`、`billing_usage`、`billing_bill`、`billing_bill_item`、`billing_invoice`、`billing_payment`、`billing_payment_callback_log`、`billing_event`；均 tenant/audit/deleted/version、金额 DECIMAL(18,4)、无物理外键。唯一索引：`billing_plan(tenant_id,plan_code)`、`billing_subscription(tenant_id,subscription_no)`、`billing_subscription(tenant_id,active_flag)`（有效订阅唯一）、`billing_usage(tenant_id,dedupe_key)`、`billing_bill(tenant_id,bill_no)`、`billing_bill(tenant_id,subscription_id,period_start,period_end)`（账期唯一）、`billing_invoice(tenant_id,invoice_no)`、`billing_payment(tenant_id,payment_no)`、`billing_payment(tenant_id,idempotency_key)`、`billing_payment(tenant_id,channel,provider_txn_id)`、`billing_payment_callback_log(idempotency_key)`、`billing_event(tenant_id,biz_key)`。
+- **权限 21 个（其中 20 个新增；`billing:bill:list` 复用 V4 占位 5114，全部授 SUPER_ADMIN role1，role1 持 21）**：
+
+| 资源 | 权限码（ID） |
+| --- | --- |
+| plan（4） | `billing:plan:list`（5159）、`billing:plan:create`（5160）、`billing:plan:update`（5161）、`billing:plan:delete`（5162） |
+| subscription（3） | `billing:subscription:list`（5163）、`billing:subscription:create`（5164）、`billing:subscription:update`（5165：激活/续费/取消/变更套餐） |
+| usage（2） | `billing:usage:list`（5166）、`billing:usage:report`（5167） |
+| bill（3） | `billing:bill:list`（**既有 5114**）、`billing:bill:generate`（5169）、`billing:bill:download`（5170） |
+| invoice（4） | `billing:invoice:list`（5171）、`billing:invoice:apply`（5172）、`billing:invoice:issue`（5173）、`billing:invoice:update`（5174：驳回/撤销） |
+| payment（3） | `billing:payment:list`（5175）、`billing:payment:create`（5176）、`billing:payment:refund`（5177） |
+| event（1） | `billing:event:list`（5178） |
+| job（1） | `billing:job:manage`（5179） |
+
+- role_permission 新增 159–179（20 条，168 留空；5114 由既有 role_permission 114 授权）。
+- **菜单**：复用 V4 旧菜单 1121 → 改名「账单与发票」、父级改 1162 计费中心、route `/billing/bill`；新增 10 行：1162 计费中心（M `/billing`）、1163 套餐管理（C `/billing/plan` → `billing/plan/index`，`billing:plan:list`）、1164 订阅管理（C `/billing/subscription` → `billing/subscription/index`，`billing:subscription:list`）、1166 支付与流水（C `/billing/payment` → `billing/payment/index`，`billing:payment:list`）、按钮 1167 生成账单（parent 1121，`billing:bill:generate`）、1168 开具发票（1121，`billing:invoice:issue`）、1169 创建支付单（1166，`billing:payment:create`）、1170 订阅操作（1164，`billing:subscription:update`）、1171 用量上报（1164，`billing:usage:report`）、1172 支付退款（1166，`billing:payment:refund`）；role1 role_menu 155–165（158 留空，1121 由既有 121 授权）。
+- **真实库计数**：`sys_permission` **178**（billing 21；role1 持有 178）、有效菜单 **164**（role1 164；新增 10 行 + 复用/改名 1 行 + 原 154 中 1121 保留）。
+- **接口权限映射**（全部 `@PreAuthorize` + tenant；`@DataScope` **未用于** billing）：
+
+| 能力 | 权限点 |
+| --- | --- |
+| 套餐列表/详情 `GET /billing/plans`、`/{id}` | `billing:plan:list` |
+| 套餐新建 / 修改·版本+1 / 删除（有有效订阅时拒绝） | `billing:plan:create` / `update` / `delete` |
+| 订阅列表/详情 `GET /billing/subscriptions`、`/{id}` | `billing:subscription:list` |
+| 订阅开通 `POST /billing/subscriptions` | `billing:subscription:create` |
+| 订阅激活/续费/取消/变更套餐 `POST …/activate|renew|cancel`、`PUT …/plan` | `billing:subscription:update` |
+| 用量列表 `GET /billing/usage` | `billing:usage:list` |
+| 用量上报 `POST /billing/usage/report`（配额策略 REJECT/OVERAGE、dedupeKey 幂等） | `billing:usage:report` |
+| 账单列表/详情 `GET /billing/bills`、`/{id}` | `billing:bill:list` |
+| 账单生成 `POST /billing/bills/generate`（手工/到期补生成） | `billing:bill:generate` |
+| 账单下载 `GET /billing/bills/{id}/download-url` | `billing:bill:download` |
+| 发票列表/详情 `GET /billing/invoices`、`/{id}`；已开具发票下载 `GET …/download-url` | `billing:invoice:list` |
+| 发票申请 `POST /billing/invoices/apply` | `billing:invoice:apply` |
+| 发票开具 `POST /billing/invoices/{id}/issue` | `billing:invoice:issue` |
+| 发票驳回/撤销 `POST …/reject|cancel` | `billing:invoice:update` |
+| 支付单列表/详情 `GET /billing/payments`、`/{id}` | `billing:payment:list` |
+| 支付单创建 `POST /billing/payments`（idempotencyKey 唯一） | `billing:payment:create` |
+| 退款 `POST /billing/payments/{id}/refund` | `billing:payment:refund` |
+| 资金流水/事件 `GET /billing/events` | `billing:event:list` |
+| 计费周期任务 `GET /billing/jobs`、`POST /billing/jobs/ensure` | `billing:job:manage` |
+| `POST /billing/public/payment-callback` | **无权限码/JWT**；HMAC-SHA256 + timestamp（±300s）+ nonce 防重放 + 幂等键；permitAll（`SecurityConfig`） |
+| `GET /billing/public/invoice-download`、`/bill-download` | **无权限码/JWT**；`FileUrlSigner` 短时效签名 URL（variant=invoice/bill，篡改/过期 403）；permitAll |
+
+- **数据范围/租户**：billing 不使用 `@DataScope`；MyBatis-Plus 租户插件 + 显式 `tenant_id` 条件；跨租户按 id 统一 404（测试覆盖 plan/bill/refund/update）。同租户内按权限码控制（无创建人/部门行级范围）。公开回调仅以 `payment_no` 反查 tenant_id（`@InterceptorIgnore(tenantLine)`，仅返回 tenant_id），随后设置租户上下文。
+- **安全与幂等**：回调 `paymentNo:callbackId` 唯一（`billing_payment_callback_log.idempotency_key`），重复只累加 `duplicate_count`；nonce Redis `billing:cb:nonce:{nonce}`（600s，Redis 不可用内存回退）；支付创建/用量/账单/资金事件各自唯一键；资金写操作 `@Transactional` + `@Version`；资金流水 `billing_event` 只追加、`biz_key` 唯一；写操作 `@AuditLog(module="billing")`；未改其他模块的 `@DataScope` 使用点（仅 `SecurityConfig` 加 `/billing/public/**` permitAll + 注入 `module-billing`）。
+- 设计见 [docs/stage12b-billing.md](./stage12b-billing.md)；验收见 [docs/stage12b-acceptance.md](./stage12b-acceptance.md)（API E2E 58/58、UI smoke 22/22、后端 124 tests、前端 28 files/109 tests）。

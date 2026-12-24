@@ -1,0 +1,551 @@
+{
+  "stage": "stage-12-2",
+  "kind": "api-e2e",
+  "rid": "1R8EMU",
+  "tag": "S12B1R8EMU",
+  "startedAt": "2026-12-24T16:06:57.558Z",
+  "at": "2026-12-24T16:07:06.236Z",
+  "meta": {
+    "rid": "1R8EMU",
+    "tag": "S12B1R8EMU",
+    "callbackSecretRedacted": true
+  },
+  "totals": {
+    "checks": 58,
+    "passed": 58,
+    "failed": 0
+  },
+  "byItem": {
+    "setup": {
+      "passed": 6,
+      "failed": 0
+    },
+    "E1": {
+      "passed": 10,
+      "failed": 0
+    },
+    "E2": {
+      "passed": 9,
+      "failed": 0
+    },
+    "E3": {
+      "passed": 19,
+      "failed": 0
+    },
+    "E4": {
+      "passed": 6,
+      "failed": 0
+    },
+    "E5": {
+      "passed": 5,
+      "failed": 0
+    },
+    "E6": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "checks": [
+    {
+      "item": "setup",
+      "name": "admin login works",
+      "passed": true,
+      "evidence": {
+        "permissionsCount": 178
+      }
+    },
+    {
+      "item": "setup",
+      "name": "Flyway V13 success=1 and V1-V12 history intact",
+      "passed": true,
+      "evidence": {
+        "v13": "13\t1"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "11 Stage 12-2 billing tables exist",
+      "passed": true,
+      "evidence": {
+        "tables": "billing_bill,billing_bill_item,billing_event,billing_invoice,billing_payment,billing_payment_callback_log,billing_plan,billing_plan_quota,billing_subscription,billing_subscription_quota,billing_usage"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "billing:* permissions = 21, all granted to SUPER_ADMIN",
+      "passed": true,
+      "evidence": {
+        "perms": 21
+      }
+    },
+    {
+      "item": "setup",
+      "name": "billing menus (计费中心/套餐/订阅/账单与发票/支付与流水) exist and are granted to role 1",
+      "passed": true,
+      "evidence": {
+        "menu": "账单与发票,计费中心,套餐管理,订阅管理,支付与流水"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "admin /auth/me carries billing permissions and 计费中心 menu",
+      "passed": true,
+      "evidence": {
+        "hasBillingPlanCreate": true
+      }
+    },
+    {
+      "item": "E1",
+      "name": "subscription created ACTIVE with plan snapshot (v1, CNY 10.0000)",
+      "passed": true,
+      "evidence": {
+        "status": "ACTIVE",
+        "price": 10
+      }
+    },
+    {
+      "item": "E1",
+      "name": "completed-period bill generated (base fee 10.0000, ISSUED)",
+      "passed": true,
+      "evidence": {
+        "billNo": "BILL20261225000659857E",
+        "total": 10
+      }
+    },
+    {
+      "item": "E1",
+      "name": "payment order created PENDING with amount 10.0000",
+      "passed": true,
+      "evidence": {
+        "paymentNo": "PAY20261225000659037B"
+      }
+    },
+    {
+      "item": "E1",
+      "name": "payment creation idempotent: same paymentNo, only one row",
+      "passed": true,
+      "evidence": {
+        "paymentNo": "PAY20261225000659037B"
+      }
+    },
+    {
+      "item": "E1",
+      "name": "first signed callback processed (accepted, not duplicate)",
+      "passed": true,
+      "evidence": {
+        "paymentStatus": "SUCCESS",
+        "billStatus": "PAID"
+      }
+    },
+    {
+      "item": "E1",
+      "name": "payment SUCCESS, bill PAID paid_amount 10.0000, provider txn written back",
+      "passed": true,
+      "evidence": {
+        "bill": "PAID/10.0000"
+      }
+    },
+    {
+      "item": "E1",
+      "name": "exact duplicate callback returns accepted+duplicate without re-posting",
+      "passed": true,
+      "evidence": {
+        "duplicate": true,
+        "message": "重复回调，幂等忽略（未重复记账）"
+      }
+    },
+    {
+      "item": "E1",
+      "name": "callback log stays ONE row; duplicate_count=1; payment/bill/ledger not duplicated",
+      "passed": true,
+      "evidence": {
+        "logRows": 1,
+        "duplicateCount": 1
+      }
+    },
+    {
+      "item": "E1",
+      "name": "same callbackId + fresh nonce is idempotent too (duplicate count 2, still one ledger entry)",
+      "passed": true,
+      "evidence": {
+        "duplicateCount": 2
+      }
+    },
+    {
+      "item": "E1",
+      "name": "first callback body/signature/timestamp/nonce persisted in raw callback log",
+      "passed": true,
+      "evidence": {
+        "idemKeyPrefix": "PAY20261225000659037B:CB1-1R8EMU"
+      }
+    },
+    {
+      "item": "E2",
+      "name": "forged signature rejected 403 (standard Result error)",
+      "passed": true,
+      "evidence": {
+        "message": "回调签名校验失败"
+      }
+    },
+    {
+      "item": "E2",
+      "name": "forged callback logged INVALID/REJECTED and funds untouched",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E2",
+      "name": "expired timestamp (valid signature, now-3600s) rejected 403",
+      "passed": true,
+      "evidence": {
+        "message": "回调时间戳已过期（超过允许时间窗）"
+      }
+    },
+    {
+      "item": "E2",
+      "name": "expired callback logged EXPIRED and funds untouched",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E2",
+      "name": "nonce replay with different callbackId rejected 403 (防重放)",
+      "passed": true,
+      "evidence": {
+        "message": "回调重放被拒绝（nonce 已绑定其他回调）"
+      }
+    },
+    {
+      "item": "E2",
+      "name": "replay logged REPLAY and did not change funds",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E2",
+      "name": "missing signature header rejected 403",
+      "passed": true,
+      "evidence": {
+        "message": "缺少回调验签头（X-Billing-Signature/Timestamp/Nonce）"
+      }
+    },
+    {
+      "item": "E2",
+      "name": "amount mismatch (valid signature) rejected 400, logged FAILED, no double ledger",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "回调金额与支付单金额不一致"
+      }
+    },
+    {
+      "item": "E2",
+      "name": "raw callback log keeps both valid+invalid attempts (all raw bodies recorded)",
+      "passed": true,
+      "evidence": {
+        "totalLogs": 5
+      }
+    },
+    {
+      "item": "E3",
+      "name": "three usage reports accepted (25+5 api_calls, 8 storage_gb)",
+      "passed": true,
+      "evidence": {
+        "u1": 25,
+        "u3": 8
+      }
+    },
+    {
+      "item": "E3",
+      "name": "bill amounts decimal-exact: 99.9900 + 20×0.3333 + 3×1.2345 = 110.3595",
+      "passed": true,
+      "evidence": {
+        "total": 110.3595,
+        "items": [
+          {
+            "type": "BASE",
+            "metric": "PLAN_FEE",
+            "qty": 1,
+            "unit": 99.99,
+            "amount": 99.99
+          },
+          {
+            "type": "OVERAGE",
+            "metric": "api_calls",
+            "qty": 20,
+            "unit": 0.3333,
+            "amount": 6.666
+          },
+          {
+            "type": "OVERAGE",
+            "metric": "storage_gb",
+            "qty": 3,
+            "unit": 1.2345,
+            "amount": 3.7035
+          }
+        ]
+      }
+    },
+    {
+      "item": "E3",
+      "name": "bill items: BASE 1×99.9900; API 20×0.3333=6.6660; storage 3×1.2345=3.7035",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E3",
+      "name": "BILL_GENERATED ledger row with amount 110.3595 and DECIMAL(18,4) column",
+      "passed": true,
+      "evidence": {
+        "decimal4Columns": 19
+      }
+    },
+    {
+      "item": "E3",
+      "name": "regenerating same subscription+period returns the same bill (unique period)",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E3",
+      "name": "invoice applied: APPLIED, amount 110.3595 snapshot",
+      "passed": true,
+      "evidence": {
+        "invoiceNo": "INV202612250007010E8A"
+      }
+    },
+    {
+      "item": "E3",
+      "name": "expect 400 for POST /billing/invoices/apply",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 1000,
+        "message": "该账单已有处理中或已开具的发票"
+      }
+    },
+    {
+      "item": "E3",
+      "name": "invoice issued: ISSUED + PDF artifact size > 0 + issuedAt",
+      "passed": true,
+      "evidence": {
+        "fileSize": "950"
+      }
+    },
+    {
+      "item": "E3",
+      "name": "expect 400 for POST /billing/invoices/2136131539608477697/reject",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 1000,
+        "message": "仅已申请状态的发票可驳回，当前状态：ISSUED"
+      }
+    },
+    {
+      "item": "E3",
+      "name": "expect 400 for POST /billing/invoices/2136131539608477697/issue",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 1000,
+        "message": "仅已申请状态的发票可开具，当前状态：ISSUED"
+      }
+    },
+    {
+      "item": "E3",
+      "name": "invoice signed download URL returned (short TTL, variant invoice)",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E3",
+      "name": "signed invoice URL downloads real PDF (no bearer token)",
+      "passed": true,
+      "evidence": {
+        "bytes": 950,
+        "contentType": "application/pdf"
+      }
+    },
+    {
+      "item": "E3",
+      "name": "tampered invoice signed URL rejected 403",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E3",
+      "name": "invoice ledger entries INVOICE_APPLIED + INVOICE_ISSUED with amount 110.3595",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E3",
+      "name": "@AuditLog rows exist for billing plan-create/usage-report/bill-generate/invoice-issue",
+      "passed": true,
+      "evidence": {
+        "planCreate": 2,
+        "usageReport": 3,
+        "billGenerate": 3,
+        "invoiceIssue": 1
+      }
+    },
+    {
+      "item": "E3",
+      "name": "billing audit rows are in sys_audit_log with module=billing",
+      "passed": true,
+      "evidence": {
+        "example": "billing/invoice-download-url/1"
+      }
+    },
+    {
+      "item": "E3",
+      "name": "invoice APPLIED -> REJECTED; rejected invoice cannot be issued",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E3",
+      "name": "invoice APPLIED -> CANCELLED; cancelled invoice cannot be issued",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E3",
+      "name": "signed bill URL downloads bill text containing TOTAL=110.3595",
+      "passed": true,
+      "evidence": {
+        "bytes": 512
+      }
+    },
+    {
+      "item": "E4",
+      "name": "REJECT plan: usage 6/10 accepted; duplicate dedupeKey returns duplicate=true and is not counted twice",
+      "passed": true,
+      "evidence": {
+        "duplicate": true
+      }
+    },
+    {
+      "item": "E4",
+      "name": "expect 400 for POST /billing/usage/report",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 1000,
+        "message": "用量超出套餐配额：指标 api_calls 配额 10，已用 6，本次 5；超配额策略为 REJECT，已拒绝"
+      }
+    },
+    {
+      "item": "E4",
+      "name": "REJECT policy blocks over-quota report (6+5>10): 400, no usage row, used_quota stays 6",
+      "passed": true,
+      "evidence": {
+        "usedQuota": 6
+      }
+    },
+    {
+      "item": "E4",
+      "name": "expect 400 for POST /billing/usage/report",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 400,
+        "message": "订阅未配置计量指标：unknown_metric"
+      }
+    },
+    {
+      "item": "E4",
+      "name": "expect 400 for POST /billing/usage/report",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "code": 400,
+        "message": "用量发生时间不在订阅有效期内"
+      }
+    },
+    {
+      "item": "E4",
+      "name": "OVERAGE policy accepts 12 then 3: used_quota=15, overage_quantity=5 (included 10)",
+      "passed": true,
+      "evidence": {
+        "used": 15,
+        "overage": 5,
+        "unit": 0.75
+      }
+    },
+    {
+      "item": "E5",
+      "name": "billing.jobs.ensure created sys_job rows for billing.subscription.cycle and billing.bill.cycle (reusing JobScheduler)",
+      "passed": true,
+      "evidence": {
+        "billJobId": "2136131544553562114",
+        "subJobId": "2136131544540979202",
+        "cron": "0 5 0 * * *"
+      }
+    },
+    {
+      "item": "E5",
+      "name": "real JobScheduler fired billing.bill.cycle on cron and generated exactly one bill for the completed period",
+      "passed": true,
+      "evidence": {
+        "billNo": "BILL202612250007055270",
+        "total": 10
+      }
+    },
+    {
+      "item": "E5",
+      "name": "sys_job_log has SUCCESS SCHEDULE run for billing.bill.cycle (and subscription.cycle also ran)",
+      "passed": true,
+      "evidence": {
+        "billRuns": 1
+      }
+    },
+    {
+      "item": "E5",
+      "name": "bill-period uniqueness holds while scheduler may run again (still 1 bill for sub)",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "E5",
+      "name": "NotificationService produced SITE notification 计费账单已生成 for the bill",
+      "passed": true,
+      "evidence": {
+        "notifications": 4
+      }
+    },
+    {
+      "item": "E6",
+      "name": "tenant 1 admin cannot read tenant 2 plan/bill or refund tenant 2 payment (all 404)",
+      "passed": true,
+      "evidence": {
+        "plan": 404,
+        "bill": 404,
+        "refund": 404,
+        "update": 404
+      }
+    },
+    {
+      "item": "E6",
+      "name": "tenant 1 list queries do not include tenant 2 rows",
+      "passed": true,
+      "evidence": {
+        "plans": 0,
+        "bills": 0
+      }
+    },
+    {
+      "item": "E6",
+      "name": "cross-tenant rows remain untouched in DB (paid_amount 0.0000, plan name original)",
+      "passed": true,
+      "evidence": null
+    }
+  ],
+  "artifacts": {
+    "invoicePdfBytes": 950,
+    "invoiceId": "2136131539608477697",
+    "billId": "2136131538765422594",
+    "paymentNo": "PAY20261225000659037B"
+  }
+}

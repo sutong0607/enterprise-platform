@@ -1,0 +1,200 @@
+{
+  "stage": "stage-12-2",
+  "kind": "ui-smoke",
+  "rid": "1R8NDL",
+  "e2eRid": "1R8EMU",
+  "startedAt": "2026-12-24T16:07:08.889Z",
+  "at": "2026-12-24T16:07:29.574Z",
+  "e2eTag": "S12B1R8EMU",
+  "ui": {
+    "planCode": "S12BUI1R8NDL",
+    "planName": "UI 计费套餐 1R8NDL",
+    "invoiceTitle": "UI 发票抬头 1R8NDL",
+    "paymentNo": "PAY20261225000659037B",
+    "invoicePdfBytes": 950
+  },
+  "totals": {
+    "checks": 22,
+    "passed": 22,
+    "failed": 0
+  },
+  "screenshots": [
+    "ui-01-billing-plan-list.png",
+    "ui-02-billing-plan-created.png",
+    "ui-03-billing-plan-edited.png",
+    "ui-04-billing-subscription-list.png",
+    "ui-05-billing-subscription-created.png",
+    "ui-06-billing-subscription-usage.png",
+    "ui-07-billing-subscription-cancelled.png",
+    "ui-08-billing-bill-list.png",
+    "ui-09-billing-bill-detail.png",
+    "ui-10-billing-invoice-applied.png",
+    "ui-11-billing-invoice-issued.png",
+    "ui-12-billing-invoice-downloaded.png",
+    "ui-13-billing-payment-list.png",
+    "ui-14-billing-payment-refunded.png",
+    "ui-15-billing-event-ledger.png",
+    "ui-16-billing-event-succeeded.png"
+  ],
+  "pageErrors": [],
+  "serverErrors": [],
+  "checks": [
+    {
+      "name": "login: admin logged into the real Web GUI",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/dashboard"
+      }
+    },
+    {
+      "name": "menu: sidebar exposes 计费中心 with its pages",
+      "passed": true,
+      "evidence": {
+        "sample": "E | Enterprise Platform | 工作台 | 系统管理 | 运营中心 | 审批流程 | 表单中心 | 客户关系 | 报表中心 | 知识库 | 平台扩展 | 开放平台 | 计费中心 | 多租户运营管理平台"
+      }
+    },
+    {
+      "name": "plan page: lists E2E plan with DECIMAL price and overage policy",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 套餐编码 | \t | 套餐名称 | \t | 周期 | \t | 周期价格 | \t | 超配额策略 | \t | 版本 | \t | 状态 | \t | 更新时间 | \t | 操作 | S12B1R8EMU-SCHED | \t | S12B1R8EMU-SCHED | \t | 按月 | \t | CNY 10.0000 | \t | 拒绝超额 | \t | 1 | \t | 启用 | \t | 2026-12-25 00:07:02 | \t | 编辑 | 删除 | S12B"
+      }
+    },
+    {
+      "name": "plan page: creating a plan through the dialog persists quota items and shows it in the table",
+      "passed": true,
+      "evidence": {
+        "toast": "套餐已创建"
+      }
+    },
+    {
+      "name": "plan page: editing bumps the plan version and shows the new price 11.9900",
+      "passed": true,
+      "evidence": {
+        "toast": "套餐已更新（套餐版本 +1，已有订阅仍保留旧快照）"
+      }
+    },
+    {
+      "name": "subscription page: lists E2E subscriptions with state-machine statuses and quota usage",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 订阅编号 | \t | 套餐 | \t | 状态 | \t | 有效期 | \t | 价格 | \t | 配额使用 | \t | 操作 | SUB20261225000702DC5B | \t | S12B1R8EMU-SCHED  | v1 | \t | 已过期 | \t | 2026-11-23 00:07:02 | → 2026-12-23 00:07:02 | \t | CNY 10.0000 | \t | 无配额项 | \t | SUB20261225000702A0"
+      }
+    },
+    {
+      "name": "subscription page: opening a subscription from the selected plan creates an ACTIVE subscription with plan v2 snapshot",
+      "passed": true,
+      "evidence": {
+        "toast": "订阅已开通"
+      }
+    },
+    {
+      "name": "subscription page: reporting usage via dialog updates quota usage to 2/5 in the row",
+      "passed": true,
+      "evidence": {
+        "toast": "用量已上报：UI 调用 +2.0000"
+      }
+    },
+    {
+      "name": "subscription page: renew confirms and extends the subscription (toast)",
+      "passed": true,
+      "evidence": {
+        "confirmTitle": "续费订阅"
+      }
+    },
+    {
+      "name": "subscription page: cancel confirms and moves the subscription to 已取消",
+      "passed": true,
+      "evidence": {
+        "confirmTitle": "取消订阅",
+        "toast": "订阅已取消"
+      }
+    },
+    {
+      "name": "bill page: lists E2E bill with decimal total 110.3595 and status",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 账单号 | \t | 套餐 | \t | 账期 | \t | 应收 | \t | 已收 | \t | 状态 | \t | 操作 | BILL202612250007055270 | \t | S12B1R8EMU-SCHED | \t | 2026-11-23 00:07:02 → 2026-12-23 00:07:02 | \t | CNY 10.0000 | \t | CNY 0.0000 | \t | 已出账 | \t | 详情 | 申请发票 | 创建支付单 | 下载 |"
+      }
+    },
+    {
+      "name": "bill page: detail dialog shows BASE + OVERAGE items with decimal amounts",
+      "passed": true,
+      "evidence": {
+        "sample": "账单详情 | 账单号\tBILL20261225000700B5EE\t状态\t已出账 | 套餐\tS12B1R8EMU-METER\t账期\t2026-11-23 00:07:00 → 2026-12-23 00:07:00 | 应收\tCNY 110.3595\t已收 / 未结\t0.0000 / 110.3595 | 到期日\t2027-01-01 00:07:00\t支付时间\t— | 类型 | \t | 指标 | \t | 名称 | \t | 数量 | \t | 单价 | \t | 金额 | BASE | \t | PLAN_FEE | \t | 套餐基础费 | \t | 1.0000 | \t | 99.9900 | \t "
+      }
+    },
+    {
+      "name": "bill page: generate dialog calls the period-bill API and returns a bill",
+      "passed": true,
+      "evidence": {
+        "toast": "账单已生成：BILL202612250007055270，应收 CNY 10.0000"
+      }
+    },
+    {
+      "name": "invoice tab: apply from a bill switches to the invoice tab and shows APPLIED 已申请",
+      "passed": true,
+      "evidence": {
+        "toast": "发票申请已提交"
+      }
+    },
+    {
+      "name": "invoice tab: issuing an APPLIED invoice moves it to 已开具",
+      "passed": true,
+      "evidence": {
+        "toast": "发票已开具：INV202612250007235D66"
+      }
+    },
+    {
+      "name": "invoice tab: download opens a short-lived signed URL returning application/pdf 200",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "contentType": "application/pdf"
+      }
+    },
+    {
+      "name": "payment page: lists the E1 payment with SUCCESS status, provider txn and decimal amount",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 支付单号 | \t | 账单ID | \t | 金额 | \t | 渠道 | \t | 状态 | \t | 渠道交易号 | \t | 创建时间 | \t | 操作 | PAY20261225000659037B | \t | 2136131533644177409 | \t | CNY 10.0000 | \t | MOCK | \t | 支付成功 | \t | TXN1-1R8EMU | \t | 2026-12-25 00:06:59 | \t | 退款 | 共 1 条 | 10条/页 | 1 | 前往 | 页"
+      }
+    },
+    {
+      "name": "payment page: refund confirm moves the SUCCESS payment to 已退款",
+      "passed": true,
+      "evidence": {
+        "confirmTitle": "支付退款",
+        "toast": "已退款：PAY20261225000659037B"
+      }
+    },
+    {
+      "name": "payment page: 资金流水 tab shows the new PAYMENT_REFUNDED ledger row with amount 10.0000",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 事件类型 | \t | 业务类型 | \t | 幂等键 | \t | 金额 | \t | 发生时间 | PAYMENT_REFUNDED | \t | PAYMENT | \t | PAYMENT_REFUNDED:PAY20261225000659037B | \t | CNY 10.0000 | \t | 2026-12-25 00:07:26 | INVOICE_ISSUED | \t | INVOICE | \t | INVOICE_ISSUED:INV202612250007235D66 | \t | CNY 1.0000 | \t | 2026-12-25 00:07:24 | IN"
+      }
+    },
+    {
+      "name": "payment page: filtering the ledger by PAYMENT_SUCCEEDED shows the settled payment entry",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 事件类型 | \t | 业务类型 | \t | 幂等键 | \t | 金额 | \t | 发生时间 | PAYMENT_SUCCEEDED | \t | PAYMENT | \t | PAYMENT_SUCCEEDED:PAY20261225000659037B | \t | CNY 10.0000 | \t | 2026-12-25 00:06:59 | 共 1 条 | 10条/页 | 1 | 前往 | 页"
+      }
+    },
+    {
+      "name": "no uncaught page errors during UI smoke",
+      "passed": true,
+      "evidence": {
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "no 5xx HTTP responses during UI smoke",
+      "passed": true,
+      "evidence": {
+        "serverErrors": []
+      }
+    }
+  ]
+}
