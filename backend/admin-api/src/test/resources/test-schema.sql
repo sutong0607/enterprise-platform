@@ -6,6 +6,14 @@ DROP TABLE IF EXISTS form_instance;
 DROP TABLE IF EXISTS wf_instance;
 DROP TABLE IF EXISTS wf_def;
 DROP TABLE IF EXISTS wf_form_def;
+DROP TABLE IF EXISTS crm_import_error;
+DROP TABLE IF EXISTS crm_async_job;
+DROP TABLE IF EXISTS crm_opportunity_approval;
+DROP TABLE IF EXISTS crm_opportunity_stage_log;
+DROP TABLE IF EXISTS crm_customer_transfer;
+DROP TABLE IF EXISTS crm_follow_up;
+DROP TABLE IF EXISTS crm_opportunity;
+DROP TABLE IF EXISTS crm_contact;
 DROP TABLE IF EXISTS crm_customer;
 DROP TABLE IF EXISTS sys_role_dept;
 DROP TABLE IF EXISTS sys_login_log;
@@ -308,15 +316,26 @@ CREATE TABLE sys_login_log (
   CONSTRAINT pk_sys_login_log PRIMARY KEY (id)
 );
 
--- Stage 4 demo table: only the columns used by the data-scope demo entity.
+-- Stage 10: full CRM tables (V3/V5 schema + Stage 10 V10 additions) for H2 tests.
 CREATE TABLE crm_customer (
   id BIGINT NOT NULL,
   tenant_id BIGINT NOT NULL DEFAULT 0,
   customer_no VARCHAR(64) NOT NULL,
   customer_name VARCHAR(255) NOT NULL,
+  short_name VARCHAR(128),
+  customer_type TINYINT NOT NULL DEFAULT 1,
+  industry VARCHAR(64),
+  customer_level VARCHAR(16),
+  customer_source VARCHAR(64),
+  phone VARCHAR(32),
+  email VARCHAR(128),
+  website VARCHAR(255),
+  address VARCHAR(500),
   owner_id BIGINT NOT NULL DEFAULT 0,
   dept_id BIGINT NOT NULL DEFAULT 0,
   status TINYINT NOT NULL DEFAULT 1,
+  last_contact_at DATETIME(3),
+  remark VARCHAR(1000),
   created_by BIGINT NOT NULL DEFAULT 0,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_by BIGINT NOT NULL DEFAULT 0,
@@ -325,6 +344,178 @@ CREATE TABLE crm_customer (
   version INT NOT NULL DEFAULT 0,
   CONSTRAINT pk_crm_customer PRIMARY KEY (id),
   CONSTRAINT uk_crm_customer_no UNIQUE (tenant_id, customer_no)
+);
+
+CREATE TABLE crm_contact (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  customer_id BIGINT NOT NULL,
+  contact_name VARCHAR(128) NOT NULL,
+  title VARCHAR(64),
+  mobile VARCHAR(32),
+  email VARCHAR(128),
+  gender TINYINT NOT NULL DEFAULT 0,
+  is_primary TINYINT NOT NULL DEFAULT 0,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_contact PRIMARY KEY (id)
+);
+
+CREATE TABLE crm_opportunity (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  customer_id BIGINT NOT NULL,
+  opportunity_no VARCHAR(64) NOT NULL,
+  opportunity_name VARCHAR(255) NOT NULL,
+  owner_id BIGINT NOT NULL DEFAULT 0,
+  dept_id BIGINT NOT NULL DEFAULT 0,
+  stage VARCHAR(32) NOT NULL DEFAULT 'LEAD',
+  amount DECIMAL(18, 4) NOT NULL DEFAULT 0,
+  currency CHAR(3) NOT NULL DEFAULT 'CNY',
+  win_rate INT NOT NULL DEFAULT 0,
+  expected_close_at DATETIME(3),
+  status VARCHAR(16) NOT NULL DEFAULT 'OPEN',
+  description TEXT,
+  next_follow_at DATETIME(3),
+  discount_rate DECIMAL(5, 2),
+  contract_no VARCHAR(64),
+  contract_amount DECIMAL(18, 4),
+  approval_status VARCHAR(16),
+  approval_instance_id BIGINT,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_opportunity PRIMARY KEY (id),
+  CONSTRAINT uk_crm_opportunity_no UNIQUE (tenant_id, opportunity_no)
+);
+
+CREATE TABLE crm_follow_up (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  customer_id BIGINT NOT NULL,
+  contact_id BIGINT NOT NULL DEFAULT 0,
+  opportunity_id BIGINT NOT NULL DEFAULT 0,
+  follow_user_id BIGINT NOT NULL DEFAULT 0,
+  follow_type VARCHAR(32) NOT NULL DEFAULT 'PHONE',
+  content TEXT NOT NULL,
+  next_follow_at DATETIME(3),
+  result VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_follow_up PRIMARY KEY (id)
+);
+
+CREATE TABLE crm_customer_transfer (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  customer_id BIGINT NOT NULL,
+  transfer_type VARCHAR(16) NOT NULL DEFAULT 'ASSIGN',
+  from_owner_id BIGINT NOT NULL DEFAULT 0,
+  to_owner_id BIGINT NOT NULL DEFAULT 0,
+  from_dept_id BIGINT NOT NULL DEFAULT 0,
+  to_dept_id BIGINT NOT NULL DEFAULT 0,
+  reason VARCHAR(255),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_customer_transfer PRIMARY KEY (id)
+);
+
+CREATE TABLE crm_opportunity_stage_log (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  opportunity_id BIGINT NOT NULL,
+  from_stage VARCHAR(32),
+  to_stage VARCHAR(32) NOT NULL,
+  from_status VARCHAR(16),
+  to_status VARCHAR(16) NOT NULL,
+  remark VARCHAR(255),
+  operator_id BIGINT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_opportunity_stage_log PRIMARY KEY (id)
+);
+
+CREATE TABLE crm_opportunity_approval (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  opportunity_id BIGINT NOT NULL,
+  instance_id BIGINT NOT NULL,
+  def_key VARCHAR(64) NOT NULL,
+  form_key VARCHAR(64),
+  business_key VARCHAR(128) NOT NULL,
+  discount_rate DECIMAL(5, 2),
+  contract_no VARCHAR(64),
+  contract_amount DECIMAL(18, 4),
+  status VARCHAR(16) NOT NULL DEFAULT 'RUNNING',
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_opportunity_approval PRIMARY KEY (id),
+  CONSTRAINT uk_crm_opp_approval_instance UNIQUE (tenant_id, instance_id)
+);
+
+CREATE TABLE crm_async_job (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  job_type VARCHAR(32) NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+  file_name VARCHAR(255),
+  result_file_name VARCHAR(255),
+  total_rows INT NOT NULL DEFAULT 0,
+  processed_rows INT NOT NULL DEFAULT 0,
+  success_rows INT NOT NULL DEFAULT 0,
+  failed_rows INT NOT NULL DEFAULT 0,
+  params_json TEXT,
+  error_message VARCHAR(1000),
+  file_data BLOB,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_async_job PRIMARY KEY (id)
+);
+
+CREATE TABLE crm_import_error (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  job_id BIGINT NOT NULL,
+  row_no INT NOT NULL,
+  field_name VARCHAR(64),
+  message VARCHAR(500) NOT NULL,
+  raw_row VARCHAR(1000),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_crm_import_error PRIMARY KEY (id)
 );
 
 -- Stage 3/4 auth seed. The admin hash is the Stage 1 seed for Admin@123456.
@@ -868,3 +1059,36 @@ INSERT INTO sys_dict_type (id, tenant_id, dict_name, dict_type, status, deleted)
 (8, 1, '表单实例状态', 'form_instance_status', 1, 0);
 INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, css_class, is_default, sort_no, status, deleted) VALUES
 (21, 1, 'form_instance_status', '已提交', 'SUBMITTED', 'primary', 1, 10, 1, 0);
+
+-- Stage 10: CRM business module permissions (18 V4 codes + 4 new capability codes).
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(79, 1, 'crm:customer:list', '客户管理查看', 'crm', 'customer', 'list', 1, 0),
+(80, 1, 'crm:customer:create', '客户管理-新增', 'crm', 'customer', 'create', 1, 0),
+(81, 1, 'crm:customer:update', '客户管理-修改', 'crm', 'customer', 'update', 1, 0),
+(82, 1, 'crm:customer:delete', '客户管理-删除', 'crm', 'customer', 'delete', 1, 0),
+(83, 1, 'crm:customer:assign', '客户管理-分配', 'crm', 'customer', 'assign', 1, 0),
+(84, 1, 'crm:customer:export', '客户管理-导出', 'crm', 'customer', 'export', 1, 0),
+(85, 1, 'crm:contact:list', '联系人查看', 'crm', 'contact', 'list', 1, 0),
+(86, 1, 'crm:contact:create', '联系人-新增', 'crm', 'contact', 'create', 1, 0),
+(87, 1, 'crm:contact:update', '联系人-修改', 'crm', 'contact', 'update', 1, 0),
+(88, 1, 'crm:contact:delete', '联系人-删除', 'crm', 'contact', 'delete', 1, 0),
+(89, 1, 'crm:opportunity:list', '商机管理查看', 'crm', 'opportunity', 'list', 1, 0),
+(90, 1, 'crm:opportunity:create', '商机管理-新增', 'crm', 'opportunity', 'create', 1, 0),
+(91, 1, 'crm:opportunity:update', '商机管理-修改', 'crm', 'opportunity', 'update', 1, 0),
+(92, 1, 'crm:opportunity:delete', '商机管理-删除', 'crm', 'opportunity', 'delete', 1, 0),
+(93, 1, 'crm:followup:list', '跟进记录查看', 'crm', 'followup', 'list', 1, 0),
+(94, 1, 'crm:followup:create', '跟进记录-新增', 'crm', 'followup', 'create', 1, 0),
+(95, 1, 'crm:followup:update', '跟进记录-修改', 'crm', 'followup', 'update', 1, 0),
+(96, 1, 'crm:followup:delete', '跟进记录-删除', 'crm', 'followup', 'delete', 1, 0),
+(97, 1, 'crm:customer:import', '客户管理-导入', 'crm', 'customer', 'import', 1, 0),
+(98, 1, 'crm:customer:transfer', '客户管理-转移', 'crm', 'customer', 'transfer', 1, 0),
+(99, 1, 'crm:opportunity:stage', '商机管理-阶段流转', 'crm', 'opportunity', 'stage', 1, 0),
+(100, 1, 'crm:opportunity:approval', '商机管理-发起审批', 'crm', 'opportunity', 'approval', 1, 0);
+
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(79, 1, 1, 79, 0), (80, 1, 1, 80, 0), (81, 1, 1, 81, 0), (82, 1, 1, 82, 0),
+(83, 1, 1, 83, 0), (84, 1, 1, 84, 0), (85, 1, 1, 85, 0), (86, 1, 1, 86, 0),
+(87, 1, 1, 87, 0), (88, 1, 1, 88, 0), (89, 1, 1, 89, 0), (90, 1, 1, 90, 0),
+(91, 1, 1, 91, 0), (92, 1, 1, 92, 0), (93, 1, 1, 93, 0), (94, 1, 1, 94, 0),
+(95, 1, 1, 95, 0), (96, 1, 1, 96, 0), (97, 1, 1, 97, 0), (98, 1, 1, 98, 0),
+(99, 1, 1, 99, 0), (100, 1, 1, 100, 0);

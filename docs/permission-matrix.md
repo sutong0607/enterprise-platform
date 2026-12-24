@@ -145,8 +145,8 @@
   `F` 按钮节点沿用 `permissionCode`（旧契约）并新增 `perms` 别名；`/system/menus` 额外返回 `redirect,status`。
 - 角色分配菜单使用 `PUT /system/roles/{id}/menus` 或 `/assign` 的 `menuIds`；菜单与权限**分别**分配，若只给菜单
   不给 `sys_role_permission` 中对应权限码，带该权限码的菜单/按钮不会出现在 `/auth/me`（已有集成测试覆盖）。
-- `SUPER_ADMIN` 的 **134 个有效菜单 / 128 个权限**来自 V4 种子 + V6/V7/V9 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单；V7 新增 3 个 `ops` 权限与 3 个菜单：1129 通知设置 C、1130/1131 文件恢复/彻底删 F；V9 新增 3 个权限（`form:instance:list`、`form:instance:detail`、`workflow:task:editform`）与 3 个菜单：1132 表单实例 C、1133 详情 F、1134 修改表单 F）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
-  权限成立（`sys_menu` deleted=0 计 134；表内总行 143，另 9 个是 Stage 4–6 验收的软删菜单）。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
+- `SUPER_ADMIN` 的 **140 个有效菜单 / 132 个权限**来自 V4 种子 + V6/V7/V9/V10 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单；V7 新增 3 个 `ops` 权限与 3 个菜单：1129 通知设置 C、1130/1131 文件恢复/彻底删 F；V9 新增 3 个权限（`form:instance:list`、`form:instance:detail`、`workflow:task:editform`）与 3 个菜单：1132 表单实例 C、1133 详情 F、1134 修改表单 F）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
+  权限成立（`sys_menu` deleted=0 计 140；表内总行 149，另 9 个是 Stage 4–6 验收的软删菜单）。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
 
 ## 5. 缓存失效与租户校验
 
@@ -163,15 +163,15 @@
 - `sys_user` 已有 `UNIQUE (tenant_id, username)`（Stage 1 的 `uk_user_tenant_username`）；本阶段未新增重复约束，
   并在登录查询/测试中按 `(tenant_id, username)` 使用它。
 
-## 6. 完整权限点清单（128 个，按 module）
+## 6. 完整权限点清单（132 个，按 module）
 
 > `SUPER_ADMIN` 拥有下表全部；其他角色只应通过 `/system/roles/{id}/permissions` 显式授予。权限码格式始终
-> `module:resource:action`。Stage 4 基线 118 个；Stage 6 V6 新增 4 个 `system:dictdata:*`（122）；Stage 7 V7 新增 3 个：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`（125）；**Stage 9 V9 新增 3 个：`form:instance:list`、`form:instance:detail`、`workflow:task:editform`（128）**，均授予 `SUPER_ADMIN`。
+> `module:resource:action`。Stage 4 基线 118 个；Stage 6 V6 新增 4 个 `system:dictdata:*`（122）；Stage 7 V7 新增 3 个：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`（125）；**Stage 9 V9 新增 3 个：`form:instance:list`、`form:instance:detail`、`workflow:task:editform`（128）**；**Stage 10 V10 新增 4 个 crm 权限：`crm:customer:import`、`crm:customer:transfer`、`crm:opportunity:stage`、`crm:opportunity:approval`（132）**，均授予 `SUPER_ADMIN`。
 
 | module | 数量 | 权限码 |
 | --- | --- | --- |
 | billing | 1 | `billing:bill:list` |
-| crm | 18 | `crm:contact:create`, `crm:contact:delete`, `crm:contact:list`, `crm:contact:update`, `crm:customer:assign`, `crm:customer:create`, `crm:customer:delete`, `crm:customer:export`, `crm:customer:list`, `crm:customer:update`, `crm:followup:create`, `crm:followup:delete`, `crm:followup:list`, `crm:followup:update`, `crm:opportunity:create`, `crm:opportunity:delete`, `crm:opportunity:list`, `crm:opportunity:update` |
+| crm | 22 | `crm:contact:create`, `crm:contact:delete`, `crm:contact:list`, `crm:contact:update`, `crm:customer:assign`, `crm:customer:create`, `crm:customer:delete`, `crm:customer:export`, `crm:customer:import`, `crm:customer:list`, `crm:customer:transfer`, `crm:customer:update`, `crm:followup:create`, `crm:followup:delete`, `crm:followup:list`, `crm:followup:update`, `crm:opportunity:approval`, `crm:opportunity:create`, `crm:opportunity:delete`, `crm:opportunity:list`, `crm:opportunity:stage`, `crm:opportunity:update` |
 | dashboard | 1 | `dashboard:overview:view` |
 | form | 7 | `form:definition:create`, `form:definition:delete`, `form:definition:list`, `form:definition:publish`, `form:definition:update`, `form:instance:detail`, `form:instance:list` |
 | knowledge | 4 | `knowledge:document:create`, `knowledge:document:delete`, `knowledge:document:list`, `knowledge:document:update` |
@@ -272,3 +272,34 @@
 
 - 归属/范围：`/form/**` 全部 `@PreAuthorize` + 显式 tenant（+ 租户拦截器）；实例列表支持 `mine=true` 仅本人（`created_by`），详情租户内存在性判断；跨租户按 id 404、无权限 403、未认证 401；定义写操作 `@AuditLog(module="form")`、任务改表单 `@AuditLog(module="workflow", action="task-edit-form")`；`@DataScope` **未使用/未扩散**（仍仅 crm demo + `/system/users` list）。
 - 完整 schema 规范 / 接口 / 组件 API / 设计器说明见 [docs/stage9-form-engine.md](./stage9-form-engine.md)；验收见 [docs/stage9-acceptance.md](./stage9-acceptance.md)（API E2E 76/76、UI 30/30、后端 95 tests、前端 15 files/70 tests）。
+
+## 12. Stage 10 追加：CRM 业务模块（V10 新增 4 权限 / 6 菜单）
+
+- **Flyway V10**（`V10__crm_business.sql`，真实 MySQL version=10 success=1；V1–V9 未改）：`crm_opportunity` 增列 `dept_id`/`discount_rate`/`contract_no`/`contract_amount`/`approval_status`/`approval_instance_id` + `idx_opportunity_dept`；新表 `crm_customer_transfer`、`crm_opportunity_stage_log`、`crm_opportunity_approval`、`crm_async_job`、`crm_import_error`；新字典 6 个 type（`crm_customer_type`、`crm_customer_source`、`crm_follow_type`、`crm_job_status`、`crm_customer_status`、`crm_opportunity_status`）+ 21 data；无手改库。
+- **新权限 4 个**（5129–5132）：`crm:customer:import`（客户管理-导入）、`crm:customer:transfer`（客户管理-转移）、`crm:opportunity:stage`（商机阶段流转）、`crm:opportunity:approval`（商机发起审批）；**新菜单 6 个**（1135–1140）：1135 `商机看板` C `/crm/opportunity-board` → `crm/opportunity/board`（父 1081，`crm:opportunity:list`）、1136 `任务中心` C `/crm/job` → `crm/job/index`（父 1081，`crm:customer:list`）、1137 `导入` F（1082，`crm:customer:import`）、1138 `转移` F（1082，`crm:customer:transfer`）、1139 `阶段流转` F（1092，`crm:opportunity:stage`）、1140 `发起审批` F（1092，`crm:opportunity:approval`）；role1 授权 role_permission 129–132 / role_menu 135–140。V4 的 18 个 `crm:*` 权限不变（list/create/update/delete/assign/export、contact 4、opportunity 4、followup 4）。
+- **真实库计数**：`sys_permission` **132**（crm 22）、有效菜单 **140**；role1 权限 132 / 菜单 140；crm 权限 22（role1 均有）、crm 生效菜单 25（6 个 C 页面 + 18 个 F 按钮 + 1081 客户关系目录）。
+- 权限/接口映射（全部 `@PreAuthorize` + tenant；`@DataScope` 只在 CRM 相关查询与既有 `/system/users` 列表）：
+
+| 能力 | 权限点（`@PreAuthorize`） |
+| --- | --- |
+| 客户列表 / 详情 / 转移历史 / 联系人/跟进/商机子数据 | `crm:customer:list` |
+| 客户新增 / 修改 / 删除 | `crm:customer:create` / `crm:customer:update` / `crm:customer:delete` |
+| 客户分配 / 批量分配 | `crm:customer:assign`（V4 复用） |
+| 客户转移 / 批量转移 | `crm:customer:transfer`（V10 新增） |
+| 客户导出（`POST /crm/customers/export`，任务下载另需 export） | `crm:customer:export`（V4 复用） |
+| 客户导入模板 / 上传（`GET /crm/customers/import/template`、`POST /crm/customers/import`） | `crm:customer:import`（V10 新增） |
+| 批量删除 | `crm:customer:delete` |
+| 联系人 list / create / update / delete | `crm:contact:list` / `crm:contact:create` / `crm:contact:update` / `crm:contact:delete` |
+| 商机列表 / 看板 / 详情 / 审批记录查看 | `crm:opportunity:list` |
+| 商机新增 / 修改 / 删除 | `crm:opportunity:create` / `crm:opportunity:update` / `crm:opportunity:delete` |
+| 商机阶段流转（看板拖拽 / 阶段 dialog） | `crm:opportunity:stage`（V10 新增） |
+| 商机发起合同/折扣审批（`POST /crm/opportunities/{id}/approvals`） | `crm:opportunity:approval`（V10 新增） |
+| 跟进列表 / 时间线 / 详情 | `crm:followup:list` |
+| 跟进新增 / 修改 / 删除 | `crm:followup:create` / `crm:followup:update` / `crm:followup:delete` |
+| 任务列表 / 详情 / 错误明细 | `hasAnyAuthority('crm:customer:import','crm:customer:export')` |
+| 导出任务文件下载（`GET /crm/jobs/{id}/download`） | `crm:customer:export` |
+| CRM 选项（`/crm/options/{customers,users,depts,user-dept}`） | `hasAnyAuthority(任一 CRM list 权限)` |
+
+- **`@DataScope` 边界（未扩散）**：新增 AOP 注解仅在 `module-crm`：`CrmCustomerService`（list/get/exportViews/options/create/update/delete/assign/transfer/batch*/transfers）、`CrmOpportunityService`（list/board/get/create/update/delete/moveStage）、`CrmContactService`/`CrmFollowUpService`/`CrmApprovalService` 的相关方法；`crm_opportunity` 新增 `dept_id` 以支持部门范围；联系人/跟进通过 `CrmScopeSupport.applyCustomerScope` 的 IN 子查询跟随所属客户范围；数据范围角色差异见 `docs/stage10-acceptance.md` §1 F1。没有给其他管理列表加 `@DataScope`。
+- **跨模块**：CRM 的负责人/部门校验与名称走 IAM `UserDirectoryService`；审批发起走 `WorkflowEngineService.start`，回写走 `WorkflowEvent` 监听；不跨模块查表。审计 `@AuditLog(module="crm")` 覆盖全部 CRM 写接口。
+- 完整设计/接口/导入导出/审批联动见 [docs/stage10-crm.md](./stage10-crm.md)；验收见 [docs/stage10-acceptance.md](./stage10-acceptance.md)（API E2E 75/75、UI 27/27、后端 102 tests、前端 18 files / 79 tests）。

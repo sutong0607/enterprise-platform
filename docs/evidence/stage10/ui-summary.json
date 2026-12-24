@@ -1,0 +1,266 @@
+{
+  "stage": 10,
+  "generatedAt": "2026-12-24T13:38:48.208Z",
+  "rid": "1LXANX",
+  "tag": "S10UI1LXANX",
+  "overall": "PASS",
+  "totalChecks": 27,
+  "passedChecks": 27,
+  "failures": [],
+  "checks": [
+    {
+      "name": "客户管理页面可达，ProTable 列表加载（含通用组件）",
+      "passed": true,
+      "evidence": {
+        "hasProTable": true,
+        "hasSearchForm": true
+      }
+    },
+    {
+      "name": "UI 新增客户成功并出现在列表中（DictTag 显示级别/来源）",
+      "passed": true,
+      "evidence": {
+        "rowText": "\t\nCUS-2136094148340379650\n\t\nS10UI1LXANX 客户\n\t\n重点客户\n\t\n官网\n\t\n\t\n超级管理员\n\t\n总部\n\t\n13800009999\n\t\n正常\n\t\n—\n\t\n2026-12-24 21:38:26\n\t\n详情\n"
+      }
+    },
+    {
+      "name": "API 回读 UI 创建的客户（level=A, source=WEB, email 保存）",
+      "passed": true,
+      "evidence": {
+        "id": "2136094148340379650"
+      }
+    },
+    {
+      "name": "UI 分配客户成功：负责人/部门变更并写入转移历史",
+      "passed": true,
+      "evidence": {
+        "ownerId": "2136094128035753985",
+        "deptId": "2136094127553409025",
+        "transfers": 1
+      }
+    },
+    {
+      "name": "客户详情抽屉展示基本信息、联系人与分配历史",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "客户跟进时间线（倒序）显示新增跟进并包含跟进人",
+      "passed": true,
+      "evidence": {
+        "timeline": "2026-12-24 21:38:28\n电话\n超级管理员\n\nS10UI1LXANX UI跟进：首次电话拜访"
+      }
+    },
+    {
+      "name": "导入提交后跳转到任务中心并带 jobId",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/crm/job?jobId=2136094164693970946",
+        "importJobId": "2136094164693970946"
+      }
+    },
+    {
+      "name": "任务中心当前导入任务显示进度条/处理数/成功失败计数并完成",
+      "passed": true,
+      "evidence": {
+        "text": "当前任务 2136094164693970946\n客户导入\n已完成\ns10-ui-import.xlsx\n错误明细（2）\n处理 3 / 3 · 成功 1 · 失败 2 · 更新于 2026-12-24 21:38:30"
+      }
+    },
+    {
+      "name": "导入错误明细对话框显示行号/字段/错误说明/原始行",
+      "passed": true,
+      "evidence": {
+        "text": "导入错误明细\n任务 2136094164693970946 · s10-ui-import.xlsx\n失败 2 行 / 共 3 行\nExcel 行号\n\t\n字段\n\t\n错误说明\n\t\n原始行摘要\n3\n\t\n客户名称\n\t\n客户名称不能为空\n\t\nS10UI1LXANX-UI-BAD1 | 企业\n\n\n4\n\t\n邮箱\n\t\n邮箱格式不正确\n\t\nS10UI1LXANX 导入客户二"
+      }
+    },
+    {
+      "name": "UI 导出任务完成并触发 xlsx 下载",
+      "passed": true,
+      "evidence": {
+        "suggested": "crm-customers-2136094176853258242.xlsx",
+        "size": 3916
+      }
+    },
+    {
+      "name": "导出的 xlsx 含表头与 UI 创建/导入的客户",
+      "passed": true,
+      "evidence": {
+        "rowCount": 3,
+        "names": [
+          "S10UI1LXANX 导入客户一",
+          "S10UI1LXANX 客户"
+        ]
+      }
+    },
+    {
+      "name": "UI 新建商机成功并出现在列表（默认 LEAD / 10%）",
+      "passed": true,
+      "evidence": {
+        "row": "OPP-2136094186936365058\n\t\nS10UI1LXANX 商机\n\t\nS10UI1LXANX 客户\n\t\n线索\n\t\n12,000.00\n\t\n10%\n\t\n—\n\t\n1lxanx_uiuser\n\t\n进行中\n\t\n—\n\t\n详情\n编辑\n阶段\n审批\n删除"
+      }
+    },
+    {
+      "name": "API 回读 UI 创建商机（amount 12000, owner 默认客户负责人）",
+      "passed": true,
+      "evidence": {
+        "id": "2136094186936365058",
+        "ownerId": "2136094128035753985"
+      }
+    },
+    {
+      "name": "看板 6 个阶段列、按阶段展示商机卡片与金额/数量合计",
+      "passed": true,
+      "evidence": {
+        "boardCols": 6,
+        "sample": "线索\n2\n¥100,000\nS10UI1LXANX 商机\nS10UI1LXANX 客户\n¥12,000\n10%\n1lxanx_uiuser\n—\nS10UI1LXANX 审批商机\nS10UI1LXANX 客户\n¥88,000\n10%\n1lxa"
+      }
+    },
+    {
+      "name": "看板 HTML5 拖拽卡片 LEAD→QUALIFIED 触发阶段流转（winRate 30）",
+      "passed": true,
+      "evidence": {
+        "nativeDrag": true,
+        "stage": "QUALIFIED",
+        "winRate": 30
+      }
+    },
+    {
+      "name": "继续拖拽 QUALIFIED→WON 同步 status=WON / winRate=100，并写入阶段日志",
+      "passed": true,
+      "evidence": {
+        "logs": [
+          "LEAD>QUALIFIED",
+          "QUALIFIED>WON"
+        ],
+        "nativeDrag": true
+      }
+    },
+    {
+      "name": "商机列表可按关键字筛选（含待审批商机）",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "UI 发起合同/折扣审批成功：审批 RUNNING + 绑定表单校验 + FORM_FIELD 审批人",
+      "passed": true,
+      "evidence": {
+        "instanceId": "2136094210332192770",
+        "nodes": [
+          "start:APPROVED",
+          "approve:RUNNING"
+        ]
+      }
+    },
+    {
+      "name": "API 审批通过后 CRM 审批状态回写 APPROVED",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED"
+      }
+    },
+    {
+      "name": "刷新列表后可看到审批状态“已通过”标签",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "商机详情抽屉显示阶段流转日志与审批记录",
+      "passed": true,
+      "evidence": {
+        "excerpt": "商机详情\n商机名称\tS10UI1LXANX 商机\t商机编号\tOPP-2136094186936365058\n客户\tS10UI1LXANX 客户\t负责人\t1lxanx_uiuser · S10UI1LXANX UI部门\n阶段\t\n赢单\n\t状态\t\n已赢单\n\n预计金额\t12,000.00 CNY\t赢单概率\t100%\n预计成交\t—\t下次跟进\t—\n审批状态\t—\t折扣率\t—%\n合同编号\t—\t合同金额\t—\n描述\t"
+      }
+    },
+    {
+      "name": "商机详情显示阶段日志（线索→需求确认→赢单）",
+      "passed": true,
+      "evidence": {
+        "excerpt": "商机详情\n商机名称\tS10UI1LXANX 商机\t商机编号\tOPP-2136094186936365058\n客户\tS10UI1LXANX 客户\t负责人\t1lxanx_uiuser · S10UI1LXANX UI部门\n阶段\t\n赢单\n\t状态\t\n已赢单\n\n预计金额\t12,000.00 CNY\t赢单概率\t100%\n预计成交\t—\t下次跟进\t—\n审批状态\t—\t折扣率\t—%\n合同编号\t—\t合同金额\t—\n描述\t—\n阶段流转记录（2）\n2026-12-24 21:38:37\n线索\n → \n需"
+      }
+    },
+    {
+      "name": "联系人页可加载并通过 UI 新增联系人（挂客户，DictTag 性别）",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "跟进记录页可按关键字筛选并显示 DictTag 方式/时间",
+      "passed": true,
+      "evidence": {
+        "sample": "新增跟进\n刷新\n列设置\n默认\n客户\n\t\n方式\n\t\n跟进内容\n\t\n跟进人\n\t\n跟进结果\n\t\n下次跟进\n\t\n跟进时间\n\t\n操作\nS10UI1LXANX 客户\n\t\n电话\n\t\nS10UI1LXANX UI跟进：首次电话拜访\n\t\n超级管理员\n\t\n\t\n—\n\t\n2026-12-24 21:38:28\n\t\n编辑\n删除\n共 1 条\n10"
+      }
+    },
+    {
+      "name": "任务中心页展示导入/导出任务列表（类型、状态、进度、成功/失败）",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置\n默认\n任务ID\n\t\n类型\n\t\n文件\n\t\n状态\n\t\n进度\n\t\n处理/总数\n\t\n成功\n\t\n失败\n\t\n创建人\n\t\n创建时间\n\t\n操作\n2136094176853258242\n\t\n客户导出\n\t\ncrm-customers-2136094176853258242.xlsx\n\t\n已完成\n\t\n\t\n2 / 2\n\t\n2\n\t\n0\n"
+      }
+    },
+    {
+      "name": "全程 0 个页面 JS 异常（pageerror）",
+      "passed": true,
+      "evidence": {
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "全程 0 个 5xx 响应",
+      "passed": true,
+      "evidence": {
+        "serverErrors": []
+      }
+    }
+  ],
+  "screenshots": [
+    "01-crm-customer-list.png",
+    "02-crm-customer-create-dialog.png",
+    "04-crm-customer-assign-dialog.png",
+    "03-crm-customer-detail-timeline.png",
+    "05-crm-import-dialog.png",
+    "06-crm-job-progress.png",
+    "07-crm-import-errors.png",
+    "10-crm-opportunity-create.png",
+    "09-crm-opportunity-list.png",
+    "11-crm-board-before-drag.png",
+    "12-crm-board-after-drag.png",
+    "13-crm-board-won.png",
+    "14-crm-approval-dialog.png",
+    "15-crm-approval-approved.png",
+    "16-crm-opportunity-detail.png",
+    "08-crm-contact-list.png",
+    "17-crm-followup-list.png",
+    "18-crm-job-center.png"
+  ],
+  "pageErrors": [],
+  "serverErrors": [],
+  "evidence": {
+    "boardDrag": {
+      "nativeDrag": true,
+      "cardId": "2136094186936365058",
+      "stageAfter": "WON",
+      "status": "WON",
+      "winRate": 100,
+      "logs": [
+        {
+          "from": "LEAD",
+          "to": "QUALIFIED",
+          "remark": "看板拖拽流转"
+        },
+        {
+          "from": "QUALIFIED",
+          "to": "WON",
+          "remark": "看板拖拽流转"
+        }
+      ]
+    },
+    "customerId": "2136094148340379650",
+    "uiUserId": "2136094128035753985",
+    "deptId": "2136094127553409025",
+    "formKey": "s10ui_1lxanx_form",
+    "defKey": "s10ui_1lxanx_flow",
+    "importJobId": "2136094164693970946",
+    "exportJobId": "2136094176853258242",
+    "uiOppId": "2136094186936365058",
+    "approvalOppId": "2136094178661003265"
+  }
+}

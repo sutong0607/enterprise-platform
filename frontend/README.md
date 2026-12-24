@@ -1,6 +1,6 @@
 # Enterprise Platform Frontend
 
-Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页 + Stage 8 审批流页面与 AntV X6 设计器 + Stage 9 表单渲染器/设计器/表单页面）。
+Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页 + Stage 8 审批流页面与 AntV X6 设计器 + Stage 9 表单渲染器/设计器/表单页面 + Stage 10 CRM 页面/商机看板/任务中心）。
 仓库级说明、后端与基础设施启动命令见根目录 [README](../README.md)，完整阶段进度见 [HANDOFF](../HANDOFF.md)。
 
 ## 启动
@@ -38,13 +38,13 @@ src/
 ├── stores/dict.ts     # 字典 options 缓存：GET /system/dicts/options/{dictType}
 ├── router/            # index 守卫；menuRoutes（菜单树→路由）；viewLoader（glob 懒加载）
 ├── layouts/           # DefaultLayout + 侧边栏/顶栏/标签/递归菜单
-├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（5 页）+ workflow/{task,instance,definition}（Stage 8）+ form/{definition,instance}（Stage 9）
+├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（5 页）+ workflow/{task,instance,definition}（Stage 8）+ form/{definition,instance}（Stage 9）+ crm/{customer,contact,opportunity,opportunity/board,followup,job}（Stage 10）
 │   └── system/        # user/dept/role/menu/dict/config/audit/loginlog（8 个真实管理页）
 ├── components/        # Auth + ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell/FormRenderer/FormFieldControl
 ├── directives/auth.ts # v-auth
 ├── i18n/              # zh-CN / en 轻量骨架
 ├── utils/             # table（本地分页排序）、format、confirm、notify、redirect、storage、theme、formSchema（表达式/联动/前后端同文案校验）
-└── types/             # api、auth、system（各管理 DTO 镜像）、table、workflow、form、ops
+└── types/             # api、auth、system（各管理 DTO 镜像）、table、workflow、form、ops、crm
 ```
 
 - **不硬编码菜单/权限/字典**：`/auth/me` 的 `menus`（M 目录 / C 页面 / F 按钮）与 `permissions` 是唯一来源。
@@ -68,6 +68,8 @@ src/
   `views/ops/{file,notification,template,job,notification-settings}` 5 页；audit/loginlog 页有导出按钮；Vite `/ws` 代理到后端。见 `docs/stage7-acceptance.md`。
 - Stage 6 实现了 8 个 system 页面；租户管理、权限点管理等未建 componentPath 的菜单继续回退 `RoutePlaceholder`。
 - Stage 9：`components/FormRenderer.vue`（按 schema 动态渲染；props `schema/layout/readonly/disabled`；v-model 只含可见字段；expose `validate()`；`FormRenderer.validate()` 文案与后端 `FormDataValidator` 一致，摘要 `data-testid=form-renderer-summary`；只读时选项 label/子表表格/附件签名 URL）；`components/FormFieldControl.vue`（13 类型控件：字典 SELECT 用 `DictSelect`、附件用 `FileUpload`、子表在 Renderer）；`utils/formSchema.ts`（`validateForm`/`computeFieldStates`/`evaluateFormExpression`，镜像后端规则/联动/表达式）；`views/form/definition/FormDesigner.vue`（13 类型调色板拖拽/点击、画布重排、属性面板、校验/跨字段/联动/布局配置、JSON 预览、`save`/`publish` emit）；`views/form/{definition,instance}/index.vue`；工作流发起弹窗「绑定表单」、`WorkflowInstanceDetail` 只读 FormRenderer（`hideForm`）、待办「编辑表单」块；`types/workflow.ts`/`api/workflow.ts` 增加 form 字段与 `updateTaskFormData`。
+
+- Stage 10：`types/crm.ts`、`api/crm.ts`、`views/crm/useCrmOptions.ts`；`views/crm/customer/index.vue`（高级筛选 + ProTable + 新增/编辑 + 分配/转移 + 批量分配/转移/删除 + 导入 dialog + 导出 + 详情抽屉/联系人/商机/转移历史/跟进时间线/快速跟进）；`views/crm/contact/index.vue`、`views/crm/followup/index.vue`（CRUD + 筛选）；`views/crm/opportunity/index.vue`（高级筛选、CRUD、阶段流转 dialog、审批发起 dialog、详情抽屉/阶段日志/审批记录/跟进）；`views/crm/opportunity/board.vue`（6 阶段看板 + 原生 HTML5 拖拽调 `POST /crm/opportunities/{id}/stage`，无 `crm:opportunity:stage` 权限不可拖）；`views/crm/job/index.vue`（`?jobId` 当前任务进度卡 + 任务列表 + 错误明细 dialog + 导出 xlsx 下载，PENDING/RUNNING 时 1.2s 轮询）。复用 `ProTable/SearchForm/DictSelect/DictTag/ConfirmDelete`、`v-auth`、`notifySuccess`、`saveBlob`、`formatDateTime`；字典 `crm_*` + `workflow_status` + `gender`；无新前端依赖。新增 `views/crm/__tests__/CustomerView.spec.ts`（3）、`OpportunityBoard.spec.ts`（3，含 dragstart→dragover→drop 调 stage API 与权限禁用）、`JobCenter.spec.ts`（3，含进度/错误明细/下载）；前端 **18 files / 79 tests**；真实 UI smoke 27/27（RID `1LXANX`，18 张截图）。见 [docs/stage10-acceptance.md](../docs/stage10-acceptance.md)、[docs/stage10-crm.md](../docs/stage10-crm.md)。
 
 ## 验收
 
