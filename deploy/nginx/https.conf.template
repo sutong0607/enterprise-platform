@@ -39,8 +39,8 @@ server {
   ssl_session_timeout 1d;
   ssl_session_tickets off;
 
-  # HSTS: enable only after HTTPS is confirmed working for the real domain.
-  # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  # HSTS: emitted by the TLS server block only (never on plain HTTP).
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
   add_header X-Trace-Id $trace_id always;
   add_header X-Request-Id $request_id always;
   include /etc/nginx/snippets/security-headers.conf;

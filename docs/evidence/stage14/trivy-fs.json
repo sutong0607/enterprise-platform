@@ -1,0 +1,110 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-12-24T17:29:14.145092211Z",
+  "ArtifactName": "/repo",
+  "ArtifactType": "filesystem",
+  "Metadata": {
+    "ImageConfig": {
+      "architecture": "",
+      "created": "0001-01-01T00:00:00Z",
+      "os": "",
+      "rootfs": {
+        "type": "",
+        "diff_ids": null
+      },
+      "config": {}
+    }
+  },
+  "Results": [
+    {
+      "Target": "backend/admin-api/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/common/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-audit/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-billing/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-crm/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-file/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-form/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-iam/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-kb/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-message/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-open/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-org/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-permission/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-report/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-search/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-tenant/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/module-workflow/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    },
+    {
+      "Target": "backend/pom.xml",
+      "Class": "lang-pkgs",
+      "Type": "pom"
+    }
+  ]
+}

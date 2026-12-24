@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-24T17:26:04.849Z",
+  "dist": "frontend/dist",
+  "totalBytes": 3302526,
+  "jsTotalBytes": 2956231,
+  "cssTotalBytes": 346295,
+  "jsFiles": 85,
+  "cssFiles": 65,
+  "entryJs": [
+    {
+      "name": "index-BN53wCy9.js",
+      "bytes": 694479
+    }
+  ],
+  "entryCss": [
+    {
+      "name": "index-DKD5u-gZ.css",
+      "bytes": 138589
+    }
+  ],
+  "entryJsBytes": 694479,
+  "entryCssBytes": 138589,
+  "largestJs": [
+    {
+      "name": "index-BN53wCy9.js",
+      "bytes": 694479,
+      "ext": "js"
+    },
+    {
+      "name": "ReportChart-CaWhquLi.js",
+      "bytes": 549764,
+      "ext": "js"
+    },
+    {
+      "name": "esm-C8TPWxJc.js",
+      "bytes": 442824,
+      "ext": "js"
+    },
+    {
+      "name": "WorkflowDesigner-Dk9Ts9jL.js",
+      "bytes": 423958,
+      "ext": "js"
+    },
+    {
+      "name": "css-CMr1Hy98.js",
+      "bytes": 109015,
+      "ext": "js"
+    },
+    {
+      "name": "css-CnEpLjgH.js",
+      "bytes": 73764,
+      "ext": "js"
+    },
+    {
+      "name": "FormRenderer-DSbtecv7.js",
+      "bytes": 56930,
+      "ext": "js"
+    },
+    {
+      "name": "css-Ddag8z4M.js",
+      "bytes": 29735,
+      "ext": "js"
+    },
+    {
+      "name": "css-BlIlOUEl.js",
+      "bytes": 28214,
+      "ext": "js"
+    },
+    {
+      "name": "customer-CTqfLKoK.js",
+      "bytes": 26996,
+      "ext": "js"
+    },
+    {
+      "name": "opportunity-DCeQLIXO.js",
+      "bytes": 25382,
+      "ext": "js"
+    },
+    {
+      "name": "FormDesigner-CXWoV8gs.js",
+      "bytes": 22242,
+      "ext": "js"
+    }
+  ],
+  "largestCss": [
+    {
+      "name": "index-DKD5u-gZ.css",
+      "bytes": 138589,
+      "ext": "css"
+    },
+    {
+      "name": "css-BWEC13sA.css",
+      "bytes": 36485,
+      "ext": "css"
+    },
+    {
+      "name": "css-BJOKiTHx.css",
+      "bytes": 31209,
+      "ext": "css"
+    },
+    {
+      "name": "css-CuYke3j_.css",
+      "bytes": 19361,
+      "ext": "css"
+    },
+    {
+      "name": "FormRenderer-BP8VJiIn.css",
+      "bytes": 14692,
+      "ext": "css"
+    },
+    {
+      "name": "ProTable-B4u2rD-L.css",
+      "bytes": 8907,
+      "ext": "css"
+    }
+  ],
+  "jsChunksOver500kb": 2
+}

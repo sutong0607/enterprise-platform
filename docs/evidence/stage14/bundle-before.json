@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-24T17:17:01.512Z",
+  "dist": "frontend/dist",
+  "totalBytes": 3213130,
+  "jsTotalBytes": 2781190,
+  "cssTotalBytes": 431940,
+  "jsFiles": 61,
+  "cssFiles": 49,
+  "entryJs": [
+    {
+      "name": "index-1-OrtWzW.js",
+      "bytes": 1334536
+    }
+  ],
+  "entryCss": [
+    {
+      "name": "index-DDjtP0yt.css",
+      "bytes": 385146
+    }
+  ],
+  "entryJsBytes": 1334536,
+  "entryCssBytes": 385146,
+  "largestJs": [
+    {
+      "name": "index-1-OrtWzW.js",
+      "bytes": 1334536,
+      "ext": "js"
+    },
+    {
+      "name": "ReportChart-BLzBvZtC.js",
+      "bytes": 549721,
+      "ext": "js"
+    },
+    {
+      "name": "WorkflowDesigner-BxsSu7O4.js",
+      "bytes": 423004,
+      "ext": "js"
+    },
+    {
+      "name": "customer-GW5d3Q1B.js",
+      "bytes": 26806,
+      "ext": "js"
+    },
+    {
+      "name": "opportunity-BArm5UUh.js",
+      "bytes": 25250,
+      "ext": "js"
+    },
+    {
+      "name": "FormDesigner-BXAHXuXF.js",
+      "bytes": 22116,
+      "ext": "js"
+    },
+    {
+      "name": "dataset-Cyu7rFVJ.js",
+      "bytes": 17583,
+      "ext": "js"
+    },
+    {
+      "name": "kb-Bks9Oksx.js",
+      "bytes": 17256,
+      "ext": "js"
+    },
+    {
+      "name": "design-DrK4deEz.js",
+      "bytes": 15521,
+      "ext": "js"
+    },
+    {
+      "name": "user-Ce0XQ8SV.js",
+      "bytes": 15087,
+      "ext": "js"
+    },
+    {
+      "name": "bill-CpGs1E7t.js",
+      "bytes": 14891,
+      "ext": "js"
+    },
+    {
+      "name": "FormRenderer-B0kDFykF.js",
+      "bytes": 14014,
+      "ext": "js"
+    }
+  ],
+  "largestCss": [
+    {
+      "name": "index-DDjtP0yt.css",
+      "bytes": 385146,
+      "ext": "css"
+    },
+    {
+      "name": "kb-BJhBhbPX.css",
+      "bytes": 3836,
+      "ext": "css"
+    },
+    {
+      "name": "FormDesigner-DT6Oh1H-.css",
+      "bytes": 3383,
+      "ext": "css"
+    },
+    {
+      "name": "dashboard-BTQ2nd6_.css",
+      "bytes": 2995,
+      "ext": "css"
+    },
+    {
+      "name": "design-ndnpUZLz.css",
+      "bytes": 2970,
+      "ext": "css"
+    },
+    {
+      "name": "board-LiCKx1j7.css",
+      "bytes": 2645,
+      "ext": "css"
+    }
+  ],
+  "jsChunksOver500kb": 2
+}

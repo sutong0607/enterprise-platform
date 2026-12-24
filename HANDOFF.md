@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-25（Asia/Shanghai）
-> 当前阶段：Stage 13 ✅（工程化与上线：测试 / CI/CD / 可观测 / 部署）；下一步：Stage 14 · 性能与安全加固（未开始，等用户明确指令）
+> 当前阶段：Stage 14 ✅（性能与安全加固）；**Stage 0–14 全部完成**；等用户下一条指令
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -23,7 +23,23 @@
 | Stage 11 | 报表与数据看板 | ✅ |
 | Stage 12 | 搜索/开放平台/计费 | 搜索/开放平台/知识库 ✅（12-1）· 计费 ✅（12-2） |
 | Stage 13 | 测试/CI/CD/可观测/部署 | ✅ |
-| Stage 14 | 性能与安全加固 | ⬜ |
+| Stage 14 | 性能与安全加固 | ✅ |
+
+## Stage 14 交付记录：性能与安全加固 ✅
+
+### 结论
+
+- **验收：PASS（A–D 全部完成，关键项无 FAIL）**；证据汇总 `docs/evidence/stage14/gates.json`（14 项 `allPassed=true`）；报告 [`docs/stage14-acceptance.md`](./docs/stage14-acceptance.md)、性能 [`docs/stage14-performance.md`](./docs/stage14-performance.md)、安全/数据保护 [`docs/stage14-security.md`](./docs/stage14-security.md)。
+- **约束**：V1–V13 冻结、仅新增 **`V14__perf_indexes.sql`**（3 个索引 + `sys_tenant_archive` 表 + `sys_user.mobile` 扩为 VARCHAR(255)）；未引 Spring Cloud / XXL-JOB；`@DataScope` 未扩散；BCrypt cost 未降；密钥不入库；本地真实 MySQL Flyway **V14 success=1**；新库 Testcontainers MySQL 8.4 迁移 V1..V14 通过（14 applied）。
+- **门禁（最终重跑）**：后端 `mvn -B -ntp spotless:check verify` → **138 tests / 0 failures / 0 errors / 0 skipped**（Stage 13 基线 127 + 11 新测试）；核心行覆盖 common 88.3% / iam 89.0% / workflow 90.8% / form 80.8% / crm 88.5% / billing 85.0%（permission N/A）→ `scripts/check-backend-coverage.mjs` PASS；前端 `pnpm test:coverage` → **34 files / 149 tests**（基线 33/145 + `markdown.spec` 4），核心 lines **79.87%** / statements 77.22% / branches 66.8% / functions 80.46%；`pnpm lint` / `format:check` / `build` 全 exit 0；集成 `-Pit` **6/6**（V14）；E2E **7/7**（RID `E14E2E`，新前端+新后端，14s）。
+- **A. 性能**：k6（`perf/k6/core-flow.js`，6 场景：login/auth_me/crm_customers/workflow_todo/report_query/billing_bills，真实栈 20s 并行）→ 目标读接口 P95<300ms/错误<0.5%/login<800ms 全部 PASS；before 总 P95 28.6ms/0% → after warm 41.6ms/0%；login 127.9→153.4、me 18.6→**15.0**、customers 21.3→32.2、todo 31.1→43.2、report 19.1→28.9、bills 36.2→56.5（**after 测量时宿主 load 9–20，无关系统进程占 CPU，墙钟偏高已如实记录，不据此宣称全面提速**；确定性收益见 SQL/缓存/bundle）。慢日志（`long_query_time=0.05`，`my.cnf` 重启）48 条 → TOP SQL；EXPLAIN：`billing_bill` 列表与 `wf_task todo` **filesort 消除**（V14 索引），`/auth/me` 菜单树为 TOP1（12 次 1345ms）→ 菜单缓存。缓存：权限 Caffeine L1+Redis L2、菜单 L1 20s（key 含权限 hash）、字典选项 L1 60s+Redis 300–360s jitter（负缓存）、报表 L1≤15s+Redis；写路径先 DB 后 evict；Redis 故障回源。线程/连接：虚拟线程开启（可 env 关）、Tomcat 200/8192/20s、Hikari 20/5/3s/leak 20s、Redis 2s、优雅停机 20s。前端：Element Plus 改按需自动引入（`unplugin-vue-components` devDep）+ Sentry 懒加载（DSN 空不下载）+ target es2022；**入口 JS 1303→678KB（-48.0%）、入口 CSS 376→135KB（-64.0%）**；Lighthouse desktop **Performance 100 / LCP 511ms / CLS 0 / TBT 0ms**；Playwright event timing **INP 32ms**（LCP 168ms/CLS 0）全 good。
+- **B. 缓存治理**：击穿 = `Caffeine.get(key, loader)` 单飞（8 线程并发→loader 1 次单测）；穿透 = 空结果负缓存；雪崩 = Redis TTL 300–360s 抖动 + L1 有界 + Redis 失败回源（fail-open）；一致性 = 写后 evict（dict L1+L2；权限 after-commit L1+Redis；菜单权限 hash+T20s；报表 TTL+L1≤15s）；`Stage14CacheUnitTests` 3/3。
+- **C. 安全**：`Stage14SecurityIntegrationTests` 5/5——① 响应头（nosniff/DENY/no-referrer/Permissions-Policy/CSP `default-src 'none'`）+ **HSTS 仅 HTTPS/X-Forwarded-Proto**；② `sys_user.mobile` **AES-256-GCM `enc:v1:`**（随机 IV，key `FIELD_ENCRYPTION_KEY` 空回退 JWT secret；V14 列宽）DB 密文/API 解密/审计 phone `***`（全表无原号）；③ SQLi：report dataset UNION/堆叠 →400、sortBy 堆叠 DDL 不生效、CRM keyword/搜索 `' OR 1=1 --` →0 行无泄漏；④ CSRF：Cookie-only →401、登录无 Set-Cookie；⑤ 无权限角色跨 **report/file/billing/KB/CRM/workflow 8 端点 403**、管理员 200。既有 Stage4 五数据范围/越权/跨租户测试全部保留通过。限流：`AbuseRateLimitFilter`（captcha 120/min、login 60/min、payment-callback 120/min per IP；Redis INCR 60s+内存回退；429+Retry-After+X-RateLimit-Limit+Result+traceId；dev/prod 启用、H2 默认关）→ `Stage14RateLimitIntegrationTests` 低配额第 3 次均 429；既有失败锁定/开放平台限流/回调 nonce 保持。XSS：`markdown.spec.ts` 4（script/onerror 转义、javascript:/data: 不生成链接、代码块转义）。依赖：**Trivy 0.62.1 fs（vuln,secret,HIGH/CRITICAL）→ 19 依赖文件，0 高危、0 secret**；新增 `.github/dependabot.yml`（maven/npm/actions/docker）。上传：既有扩展名+Content-Type 白名单+大小/分片/sha256+短时签名 URL（下载 60s/上传 900s）；**魔数嗅探未实现（残留）**。
+- **D. 数据保护**：新增 `POST /system/tenants/{id}/purge`（`system:tenant:delete`，`@AuditLog tenant-purge`）→ `TenantLifecycleService` 单事务：全租户行 JSON 归档到 **`sys_tenant_archive`**（V14；table_counts_json/archive_json/status/reason/created_by/created_at）→ 软删 sys_tenant → **物理 DELETE 所有 tenant_id 行**；默认租户 1 → 400、未知 → 404、缺 reason → 400；archive 表排除在清理循环；`Stage14DataProtectionTests` 2/2。日志留存：新增 `LogRetentionService`（`@Scheduled 0 30 3 * * *`；audit 180d / login 90d；5000/批；幂等；dev/prod 启用 H2 关；失败 WARN）；`logRetention…` 测试覆盖。导出脱敏既有（`SensitiveDataMasker` 用于审计/登录日志导出）。
+- **修复的真实问题**：① mobile 列 32 放不下 59 字符密文 → V14 扩 255；② H2 test-schema 缺 `system:tenant:delete` → 仅测试 seed 补 ID 998（真实库 5005 已在 V4）；③ H2 `information_schema` 大小写/`DATABASE()` → 用 `SCHEMA()`+`LOWER(...)`，归档计数 key 统一小写；④ 菜单树无缓存（TOP1 慢 SQL）→ 20s keyed-by-permission-hash 缓存；字典缓存初版非单飞 → `Caffeine.get(key,loader)`；⑤ 前端 Element Plus 按需自动引入后首次 Vite dev 依赖优化 reload 导致 UI smoke 一次失败（预热后通过；CI `retries=1`）；⑥ k6 `exec` 需 `k6/execution` import、setup 不能复用第 0 个一次性验证码（修后 baseline 0 失败）；⑦ 压测时 `mvn verify` 重打包正在使用的 jar → `ClassNotFoundException`（重启；运维注意）；⑧ after 轮宿主 load 9–20 噪声（记录，不当作提速依据）。
+- **已知残留（如实）**：`crm_contact.mobile`/`crm_customer.phone` 仍明文（审计/导出已脱敏）；`sys_user.mobile` 历史存量未回填加密（新写加密、读兼容）；无身份证字段；回调原始日志未加密；`FieldCipher` 密钥轮换未做；导出动作未单独审计；大租户归档为 DB LONGTEXT JSON；上传无魔数嗅探；无全局统一 API 限流（仅 captcha/login/callback + 开放平台）；before/after 墙钟受宿主噪声；CI/Trivy 镜像扫描/Dependabot 仍需 GitHub 远端确认；L1 跨实例失效以短 TTL 兜底。
+- **关键文件**：`docs/stage14-{acceptance,performance,security}.md`、`docs/evidence/stage14/**`（gates/coverage/perf-summary/perf-before/after/slow-sql-before/after/bundle-*/lighthouse-*/web-vitals-lab/trivy-*/security-summary/integration-summary）；`backend/admin-api/src/main/resources/db/migration/V14__perf_indexes.sql`；`common/.../crypto/FieldCipher.java`、`common/.../web/SecurityHeadersFilter.java`、`module-iam/.../service/{PermissionService,MenuService}.java`、`module-iam/.../admin/service/{DictAdminService,DictOptionCache,LogRetentionService}.java`、`module-iam/.../security/{AbuseRateLimitFilter,RateLimitCounter}.java`、`module-iam/.../tenant/{TenantLifecycleService,TenantLifecycleController,TenantPurgeResult}.java`、`module-iam/.../config/FieldCipherConfig.java`、`module-report/.../service/RedisReportCache.java`、`module-iam/src/main/resources`?（admin-api application*.yml）；前端 `vite.config.ts`、`main.ts`、`utils/monitoring.ts`、`utils/__tests__/markdown.spec.ts`；`perf/**`、`e2e/tools/measure-web-vitals.mjs`、`.github/dependabot.yml`；staging tests `Stage14{SecurityIntegrationTests,DataProtectionTests,RateLimitIntegrationTests,CacheUnitTests}.java`；`Stage13TestcontainersIT.java`（V14 断言）。
+- **验收残留（数据/环境）**：V14 已应用本地 MySQL（14/1；索引 3 个；`sys_tenant_archive` 表）；本地 DB 有 E2E `E14E2E` 数据（E14* 套餐/订阅/账单/发票/支付/客户/数据集/看板、E14* 角色/用户）；测试 `s14_*` 行已清理；Redis 新增 `cache:dict:options:*` 与 `rl:*`（短 TTL 自然过期）；`perf/results`、`perf/captchas.json`（gitignore）本地保留；`/tmp` 脚本与 lighthouse json 不提交；后端 8080、Vite 5173、preview 4173 验收结束已停；备份 dump/`/tmp` 文件未入库。
 
 ## Stage 13 交付记录：工程化与上线 ✅
 
@@ -193,13 +209,12 @@
   audit 60、notification 6、`sys_job` billing 2（status=0 disabled，验收后停）。tenant2 fixture 3 行（99101/99102/99103，跨租户 404 验证）。
   Redis `billing:cb:nonce:*` 已清；8080/5173 已停；验收脚本 `/tmp/s12b-*.cjs` 未提交；证据不含回调密钥。详见 acceptance §5。
 
-## 下一步：Stage 14 · 性能与安全加固（Max；等用户明确指令）
+## 下一步：全部阶段完成（Stage 0–14 ✅）
 
-Stage 13 全部完成（tag `stage-13-done`；Stage 0–12 的 tag 保留）。**Stage 14 未开始，等用户明确指令**；从干净 `main` 新建分支（建议 `stage-14`）。准备项（详见 `docs/STAGES.md` Stage 14）：
-1. k6/JMeter 压测（登录/列表/报表/计费/搜索热点）+ EXPLAIN 慢 SQL 与索引优化、多级缓存、虚拟线程/线程池调优、前端首屏。
-2. 安全专项：SQL 注入/XSS/CSRF/越权/敏感字段加密脱敏/CSP/限流/依赖扫描；数据保护（注销销毁/导出审计/日志留存）；基线报告；Lighthouse LCP/INP/CLS。
-3. 约束不变：不引 Spring Cloud / XXL-JOB；`@DataScope` 不扩散；**V1–V13 冻结（Stage 13 无新 DDL）；如 Stage 14 需 DDL，只可新增 V14+**；生产 `BILLING_CALLBACK_SECRET` 必须注入、计费上线需 `POST /billing/jobs/ensure`。
-4. Stage 13 留待后续/CI 确认：GitHub Actions 首推真实 run、Trivy 扫描结果、Grafana 真实渲染、K8s 可选模板真实 apply、OTel SDK/Collector（如需要，接入点 `micrometer-tracing-bridge-otel` + OTLP，MDC traceId 可映射）。
+`docs/STAGES.md` 的 Stage 0–14 全部完成并 PASS；tag：`stage-13-done`、`stage-14-done`（历史 tag 保留）。**无待办阶段，等用户下一条指令**。若继续：
+1. Stage 14 残留项（见上「已知残留」）：CRM 手机号加密/历史 mobile 回填、上传魔数嗅探、回调日志加密、`FieldCipher` 密钥轮换、导出动作审计、全局 API 限流、L1 跨实例失效广播、大租户归档对象存储化。
+2. 远端确认：GitHub Actions 首推真实 run、Trivy 镜像扫描、Dependabot 生效、Grafana 真实渲染、K8s 可选模板 apply、OTel SDK/Collector（如需要）。
+3. 新约束不变：V1–V14 冻结（新 DDL 仅 V15+）；不引 Spring Cloud / XXL-JOB；`@DataScope` 不扩散；生产必须 `BILLING_CALLBACK_SECRET`、`FIELD_ENCRYPTION_KEY`（新增），计费上线需 `POST /billing/jobs/ensure`。
 
 ## Stage 11 交付记录
 

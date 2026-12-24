@@ -1,5 +1,6 @@
 package com.enterprise.platform.iam.service;
 
+import com.enterprise.platform.common.crypto.FieldCipher;
 import com.enterprise.platform.common.exception.BusinessException;
 import com.enterprise.platform.common.exception.ErrorCode;
 import com.enterprise.platform.common.exception.UnauthenticatedException;
@@ -49,6 +50,7 @@ public class AuthService {
   private final MenuService menuService;
   private final LoginLogService loginLogService;
   private final SecurityProperties properties;
+  private final FieldCipher fieldCipher;
 
   public AuthService(
       IamAuthMapper authMapper,
@@ -58,7 +60,8 @@ public class AuthService {
       PermissionService permissionService,
       MenuService menuService,
       LoginLogService loginLogService,
-      SecurityProperties properties) {
+      SecurityProperties properties,
+      FieldCipher fieldCipher) {
     this.authMapper = authMapper;
     this.authStore = authStore;
     this.passwordEncoder = passwordEncoder;
@@ -67,6 +70,7 @@ public class AuthService {
     this.menuService = menuService;
     this.loginLogService = loginLogService;
     this.properties = properties;
+    this.fieldCipher = fieldCipher;
   }
 
   public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
@@ -224,7 +228,7 @@ public class AuthService {
         user.getNickname(),
         user.getRealName(),
         user.getDeptId(),
-        user.getMobile(),
+        fieldCipher.decrypt(user.getMobile()),
         user.getEmail(),
         user.getAvatar(),
         user.getStatus());

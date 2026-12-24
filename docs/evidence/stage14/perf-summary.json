@@ -1,0 +1,58 @@
+{
+  "stage": "stage-14",
+  "kind": "k6-perf",
+  "generatedAt": "2026-12-25T01:29:51+0800",
+  "tool": "k6 0.57.0 (grafana/k6 docker), scenarios: login/auth_me/crm_customers/workflow_todo/report_query/billing_bills, 20s each",
+  "rid": "after2",
+  "targets": {
+    "readApiP95Ms": 300,
+    "loginP95Ms": 800,
+    "errorRatePct": 0.5
+  },
+  "results": {
+    "before": {
+      "overall": {
+        "p95Ms": 28.56,
+        "p99Ms": 103.26,
+        "avgMs": 15.94,
+        "requests": 11684,
+        "errorRate": 0
+      },
+      "scenarioP95Ms": {
+        "login": 127.94,
+        "me": 18.56,
+        "customers": 21.28,
+        "workflow_todo": 31.15,
+        "report_query": 19.1,
+        "bills": 36.16
+      }
+    },
+    "after": {
+      "overall": {
+        "p95Ms": 41.57,
+        "p99Ms": 119.12,
+        "avgMs": 19.75,
+        "requests": 13016,
+        "errorRate": 0
+      },
+      "scenarioP95Ms": {
+        "login": 153.43,
+        "me": 14.96,
+        "customers": 32.16,
+        "workflow_todo": 43.21,
+        "report_query": 28.86,
+        "bills": 56.49
+      }
+    }
+  },
+  "thresholdsPassed": {
+    "before": true,
+    "after": true
+  },
+  "notes": [
+    "Both runs: 0 failed requests, all P95 targets met (read APIs <300ms, login <800ms).",
+    "Before run was warm after exercise; after run (rid after2) warm; host load during after runs was high (load avg 9-20 from unrelated ANECompilerService/Shortcuts background processes, recorded during measurement) so before/after wall-clock latency deltas are reported as measured but not used to claim sweeping latency gains.",
+    "Deterministic wins from optimization are proven separately: SQL EXPLAIN filesort elimination (slow-sql-after.json), HTTP entry bundle -48% JS / -64% CSS (bundle-after.json), cache-layer unit tests (single-flight, L2 fallback) and /auth/me menu cache (local short-TTL).",
+    "k6 ran with RATE_LIMIT_LOGIN_PER_MINUTE=2000 / CAPTCHA=5000 (load-test env only) to allow the fixed login scenario to exceed normal per-IP quotas; production/dev default quotas remain 60/120 per minute and are covered by Stage14RateLimitIntegrationTests."
+  ]
+}

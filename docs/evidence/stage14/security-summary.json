@@ -1,0 +1,60 @@
+{
+  "stage": "stage-14",
+  "kind": "security-regression",
+  "generatedAt": "2026-12-25T01:33:04+0800",
+  "classes": {
+    "Stage14SecurityIntegrationTests": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        "mobileIsEncryptedAtRestDecryptedForApiAndPhoneMaskedInAuditLog",
+        "apiIsStatelessBearerOnlySoCookiesDoNotAuthenticateAndNoCookieIsIssued",
+        "sqlInjectionAttemptsAreRejectedOrHarmless",
+        "securityHeadersArePresentAndHstsOnlyOnHttps",
+        "noPermissionRoleIsDeniedAcrossReportFileBillingKbCrmWorkflow"
+      ]
+    },
+    "Stage14CacheUnitTests": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        "reportCacheL1HitAvoidsSecondRedisGetAndKeepsProviderLabel",
+        "dictOptionCacheServesFromL1AndReloadsAfterEviction",
+        "concurrentMissesCollapseToASingleLoaderCallAndEmptyResultIsNegativelyCached"
+      ]
+    },
+    "Stage14RateLimitIntegrationTests": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        "captchaLoginAndPaymentCallbackAreRateLimitedWithUnified429"
+      ]
+    },
+    "Stage14DataProtectionTests": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        "logRetentionDeletesOnlyRowsOlderThanTheConfiguredWindow",
+        "tenantDestructionArchivesThenPhysicallyPurgesAndKeepsTheDefaultTenant"
+      ]
+    }
+  },
+  "totalTests": 11,
+  "passed": 11,
+  "attackMatrix": [
+    "SQL injection: report dataset UNION/stacked, sortBy stacked DDL payload, CRM keyword tautology, global search tautology",
+    "XSS: markdown script/img onerror/javascript: and data: links, fenced code",
+    "CSRF: cookie-only request 401, login issues no Set-Cookie, Bearer required",
+    "Horizontal/vertical authz: no-permission role denied 403 on report/file/billing/kb/crm/workflow (8 endpoints); existing Stage4 data-scope + cross-tenant suites pass",
+    "Sensitive fields: mobile encrypted at rest (enc:v1, random IV), API decrypt, audit phone masked",
+    "Security headers: nosniff/DENY/no-referrer/Permissions-Policy/CSP; HSTS only on https/forwarded-proto",
+    "Rate limit: captcha/login/payment-callback 429 + Retry-After + X-RateLimit-Limit",
+    "Tenant destruction: archive -> soft delete -> physical purge, default tenant guard, audit row",
+    "Log retention: audit 180d / login 90d batched cleanup, idempotent",
+    "Cache guards: single-flight (8 concurrent misses -> 1 loader), negative cache, L1/L2 fallback"
+  ]
+}

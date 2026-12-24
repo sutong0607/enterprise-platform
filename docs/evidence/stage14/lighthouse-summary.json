@@ -1,0 +1,17 @@
+{
+  "stage": "stage-14",
+  "kind": "lighthouse-desktop",
+  "generatedAt": "2026-12-25T01:29:51+0800",
+  "url": "http://127.0.0.1:4173/login (vite preview, production build)",
+  "preset": "desktop",
+  "performanceScore": 100,
+  "fcpMs": 493.2,
+  "lcpMs": 511.2,
+  "cls": 0,
+  "tbtMs": 0,
+  "speedIndexMs": 493.2,
+  "interactiveMs": 513.0,
+  "totalByteWeight": 253926,
+  "passed": true,
+  "note": "Lighthouse desktop has no lab INP; INP measured separately with Playwright event timing (web-vitals-lab.json)."
+}

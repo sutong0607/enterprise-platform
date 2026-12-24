@@ -1,0 +1,24 @@
+{
+  "stage": "stage-14",
+  "kind": "frontend-bundle",
+  "changes": [
+    "Element Plus switched to on-demand component auto-import (unplugin-vue-components) removing full app.use(ElementPlus) + full index.css from the entry",
+    "@sentry/vue is dynamically imported only when VITE_SENTRY_DSN is set (was statically bundled)",
+    "build.target es2022; lazy route chunks unchanged (all views via import.meta.glob + defineAsyncComponent)"
+  ],
+  "before": {
+    "entryJsBytes": 1334536,
+    "entryCssBytes": 385146,
+    "totalBytes": 3213130
+  },
+  "after": {
+    "entryJsBytes": 694479,
+    "entryCssBytes": 138589,
+    "totalBytes": 3302526
+  },
+  "delta": {
+    "entryJsReductionPct": 48.0,
+    "entryCssReductionPct": 64.0
+  },
+  "note": "Total artifact bytes rose slightly (extra lazy chunks: sentry esm chunk is not loaded unless DSN set); first-load entry bytes are the Metric that matters and dropped ~48%/64%."
+}

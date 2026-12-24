@@ -1,7 +1,8 @@
 import { createPinia } from 'pinia'
-import ElementPlus from 'element-plus'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import 'element-plus/dist/index.css'
+// Stage 14: Element Plus components are auto-imported on demand by unplugin-vue-components
+// (see vite.config.ts) instead of registering the whole library; keep only base CSS variables
+// (locale is provided by <el-config-provider> in App.vue).
+import 'element-plus/theme-chalk/base.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import { createApp } from 'vue'
 import App from './App.vue'
@@ -16,7 +17,6 @@ const app = createApp(App)
 const pinia = createPinia()
 
 app.use(pinia)
-app.use(ElementPlus, { locale: zhCn })
 app.directive('auth', vAuth)
 
 // The http layer asks this adapter for the in-memory token and delegates a 401
