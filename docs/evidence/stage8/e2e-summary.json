@@ -1,0 +1,737 @@
+{
+  "stage": 8,
+  "generatedAt": "2026-12-24T11:09:12.026Z",
+  "rid": "1GJES1",
+  "overall": "PASS",
+  "totalChecks": 52,
+  "passedChecks": 52,
+  "failures": [],
+  "requiredItems": {
+    "1": {
+      "passed": true
+    },
+    "2": {
+      "passed": true
+    },
+    "3": {
+      "passed": true
+    },
+    "4": {
+      "passed": true
+    },
+    "5": {
+      "passed": true
+    },
+    "6": {
+      "passed": true
+    },
+    "7": {
+      "passed": true
+    },
+    "8": {
+      "passed": true
+    },
+    "9": {
+      "passed": true
+    },
+    "10": {
+      "passed": true
+    }
+  },
+  "checks": [
+    {
+      "item": "setup",
+      "name": "workflow:* 14 个 V4 权限码可查询",
+      "passed": true,
+      "evidence": {
+        "count": 14
+      }
+    },
+    {
+      "item": "setup",
+      "name": "E2E 角色获得全部 workflow:* 权限",
+      "passed": true,
+      "evidence": {
+        "roleId": "2136056362212184066",
+        "permissions": 14
+      }
+    },
+    {
+      "item": "setup",
+      "name": "创建并登录 3 个审批用户（a/b/c）",
+      "passed": true,
+      "evidence": {
+        "aId": "2136056400179023873",
+        "bId": "2136056418080313346",
+        "cId": "2136056423985893378"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "创建流程定义得到 DRAFT v1",
+      "passed": true,
+      "evidence": {
+        "id": "2136056428490575873",
+        "status": "DRAFT",
+        "defVersion": 1
+      }
+    },
+    {
+      "item": "extra",
+      "name": "DRAFT 可编辑",
+      "passed": true,
+      "evidence": {
+        "defName": "S8 生命周期2"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "publish 后 ACTIVE",
+      "passed": true,
+      "evidence": {
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "发布后不可修改（400，不可变）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "仅 DRAFT 状态的定义可修改；已发布/归档定义不可变，请新建版本（defKey 相同会自动递增版本）"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "同 defKey 自动创建 v2 DRAFT",
+      "passed": true,
+      "evidence": {
+        "defVersion": 2
+      }
+    },
+    {
+      "item": "extra",
+      "name": "发布 v2 后旧 ACTIVE 变 ARCHIVED 且同 key 只有一个 ACTIVE",
+      "passed": true,
+      "evidence": {
+        "v1Status": "ARCHIVED",
+        "activeTotal": 1,
+        "activeId": "2136056438162640897"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "停用 ACTIVE 定义 → ARCHIVED",
+      "passed": true,
+      "evidence": {
+        "status": "ARCHIVED"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "停用后无 ACTIVE 定义，发起被拒（400）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "流程定义未发布或已停用：s8e2e_life_1gjes1"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "含环 DAG 被拒绝（“环”）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "流程定义含环（cycle），只允许无环 DAG；被环涉及的节点不在拓扑序内"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "缺少 START 被拒绝",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "流程定义必须且只能有一个 START 节点（当前 0 个）"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "条件网关缺少默认边被拒绝",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "CONDITION 节点必须恰好有 1 条不带 condition 的默认边（gate）"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "非法 condition 表达式被拒绝（自研 DSL 校验）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "节点 gate 的连线条件不合法：表达式语法错误，意外的符号：>"
+      }
+    },
+    {
+      "item": "1",
+      "name": "发起成功：RUNNING，当前节点 review，生成 a/b 两个会签任务",
+      "passed": true,
+      "evidence": {
+        "instanceId": "2136056563861737474",
+        "currentNode": "review"
+      }
+    },
+    {
+      "item": "1",
+      "name": "会签第一人通过：仍 RUNNING（approveCount=1/2），不前进",
+      "passed": true,
+      "evidence": {
+        "approveCount": 1,
+        "requiredCount": 2,
+        "currentNode": "review"
+      }
+    },
+    {
+      "item": "1",
+      "name": "会签第二人通过：进入条件网关并按 $amount>=1000 走 finance 分支",
+      "passed": true,
+      "evidence": {
+        "branchTarget": "finance",
+        "currentNode": "finance"
+      }
+    },
+    {
+      "item": "1",
+      "name": "财务通过 → END → 实例 APPROVED（无死锁）",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED",
+        "endedAt": "2026-12-24 19:09:06.318",
+        "nodeKeys": [
+          "start",
+          "review",
+          "gate",
+          "finance",
+          "end"
+        ],
+        "taskStatuses": [
+          "APPROVED",
+          "APPROVED",
+          "APPROVED"
+        ]
+      }
+    },
+    {
+      "item": "2",
+      "name": "驳回前：a 已通过但会签未满，实例仍 RUNNING",
+      "passed": true,
+      "evidence": {
+        "status": "RUNNING",
+        "approveCount": 1
+      }
+    },
+    {
+      "item": "2",
+      "name": "b 驳回（默认 TO_STARTER）→ 实例 REJECTED、节点 REJECTED、任务无 PENDING",
+      "passed": true,
+      "evidence": {
+        "status": "REJECTED",
+        "nodeStatus": "REJECTED",
+        "taskStatuses": [
+          "APPROVED",
+          "REJECTED"
+        ],
+        "recordActions": [
+          "APPROVE",
+          "REJECT"
+        ]
+      }
+    },
+    {
+      "item": "2",
+      "name": "驳回记录与 APPROVE 记录均保留",
+      "passed": true,
+      "evidence": {
+        "actions": [
+          "APPROVE",
+          "REJECT"
+        ]
+      }
+    },
+    {
+      "item": "3",
+      "name": "或签 a 一人通过 → 实例 APPROVED、b 任务 CANCELED、只推进一次",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED",
+        "taskStatuses": [
+          {
+            "id": "2136056570023170049",
+            "status": "APPROVED"
+          },
+          {
+            "id": "2136056570035752961",
+            "status": "CANCELED"
+          }
+        ],
+        "approveRecords": 1,
+        "endNodes": 1
+      }
+    },
+    {
+      "item": "4",
+      "name": "formData.amount=5000 → 网关命中 finance 分支并创建财务待办",
+      "passed": true,
+      "evidence": {
+        "currentNode": "finance",
+        "branchTarget": "finance"
+      }
+    },
+    {
+      "item": "4",
+      "name": "variables.amount=100 → 默认边 → END，实例直接 APPROVED，无 finance 节点",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED",
+        "branchTarget": "end",
+        "nodeKeys": [
+          "start",
+          "gate",
+          "end"
+        ]
+      }
+    },
+    {
+      "item": "5",
+      "name": "转交：a 任务 TRANSFERRED、c 生成 TRANSFER 待办、节点仍 RUNNING、记录含 TRANSFER",
+      "passed": true,
+      "evidence": {
+        "task": "TRANSFERRED",
+        "newTask": {
+          "id": "2136056572489420801",
+          "instanceId": "2136056572086767618",
+          "nodeExecId": "2136056572170653697",
+          "nodeKey": "review",
+          "nodeName": "会签审批",
+          "taskName": "会签审批",
+          "assigneeId": "2136056423985893378",
+          "assigneeName": "s8e2e_c_1gjes1",
+          "assigneeType": "TRANSFER",
+          "approveMode": "ALL",
+          "approveCount": 0,
+          "requiredCount": 2,
+          "status": "PENDING",
+          "dueAt": null,
+          "finishedAt": null,
+          "createdAt": "2026-12-24 19:09:07.551",
+          "instanceTitle": "S8 转交",
+          "instanceStatus": "RUNNING",
+          "instanceBusinessKey": "S8-TRANSFER-1GJES1",
+          "defKey": "s8e2e_transfer_1gjes1"
+        },
+        "records": [
+          "TRANSFER"
+        ]
+      }
+    },
+    {
+      "item": "5",
+      "name": "转交后的 c 审批通过：只记 1 个会签通过，节点仍 RUNNING",
+      "passed": true,
+      "evidence": {
+        "approveCount": 1
+      }
+    },
+    {
+      "item": "5",
+      "name": "b 通过后转交场景会签完成 → APPROVED",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED"
+      }
+    },
+    {
+      "item": "5",
+      "name": "后加签：a 任务视为 APPROVED，b 新增 ADD_SIGN 待办，requiredCount=2/approveCount=1，仍 RUNNING",
+      "passed": true,
+      "evidence": {
+        "node": {
+          "required": 2,
+          "approve": 1
+        },
+        "addSignTask": {
+          "id": "2136056574662070274",
+          "type": "ADD_SIGN"
+        }
+      }
+    },
+    {
+      "item": "5",
+      "name": "被加签人 b 通过后节点才完成 → APPROVED",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED"
+      }
+    },
+    {
+      "item": "5",
+      "name": "非发起人撤回被拒（403 “只有发起人”）",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "只有发起人本人可以撤回流程"
+      }
+    },
+    {
+      "item": "5",
+      "name": "发起人（admin）撤回：实例 CANCELED，待办任务全部 CANCELED，节点 CANCELED",
+      "passed": true,
+      "evidence": {
+        "status": "CANCELED",
+        "taskStatuses": [
+          "CANCELED",
+          "CANCELED"
+        ],
+        "nodeStatus": "CANCELED"
+      }
+    },
+    {
+      "item": "5",
+      "name": "实例级撤回入口同样生效（CANCELED）",
+      "passed": true,
+      "evidence": {
+        "status": "CANCELED"
+      }
+    },
+    {
+      "item": "6",
+      "name": "第一次发起成功（RUNNING）",
+      "passed": true,
+      "evidence": {
+        "id": "2136056577098960897"
+      }
+    },
+    {
+      "item": "6",
+      "name": "同 (defKey, businessKey) 第二次被拒（400，幂等拒绝）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "该业务流程键已发起过（defKey + businessKey 幂等拒绝）：S8-IDEM-1GJES1"
+      }
+    },
+    {
+      "item": "6",
+      "name": "列表仅存在 1 个该 businessKey 的实例",
+      "passed": true,
+      "evidence": {
+        "total": 1
+      }
+    },
+    {
+      "item": "7",
+      "name": "两个并发审批请求恰好 1 个 200、1 个 400（实例锁 + 条件更新）",
+      "passed": true,
+      "evidence": {
+        "statuses": [
+          200,
+          400
+        ],
+        "bodies": [
+          "成功",
+          "流程实例已结束，无法操作"
+        ]
+      }
+    },
+    {
+      "item": "7",
+      "name": "实例 APPROVED，仅 1 条 APPROVE 记录，1 个任务 APPROVED/1 个 CANCELED，无 PENDING，end 节点仅 1 个",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED",
+        "actions": [
+          "APPROVE"
+        ],
+        "taskStatuses": [
+          "APPROVED",
+          "CANCELED"
+        ],
+        "endNodes": 1
+      }
+    },
+    {
+      "item": "8",
+      "name": "V8 种子任务 workflow.timeout.scan 存在（复用 JobScheduler）",
+      "passed": true,
+      "evidence": {
+        "jobId": "3",
+        "jobName": "流程超时扫描",
+        "invokeTarget": "workflow.timeout.scan",
+        "status": 1
+      }
+    },
+    {
+      "item": "8",
+      "name": "执行 workflow.timeout.scan job：job 执行成功",
+      "passed": true,
+      "evidence": {
+        "jobLogId": "2136056587047849985",
+        "success": 1,
+        "message": "执行成功"
+      }
+    },
+    {
+      "item": "8",
+      "name": "REMIND：节点超时后发送提醒（remindedAt 非空），实例仍 RUNNING，待办仍 PENDING",
+      "passed": true,
+      "evidence": {
+        "remindedAt": "2026-12-24 19:09:10.945",
+        "nodeStatus": "RUNNING",
+        "taskStatus": "PENDING"
+      }
+    },
+    {
+      "item": "8",
+      "name": "审批人 a 收到站内信超时提醒（title 审批超时提醒）",
+      "passed": true,
+      "evidence": {
+        "count": 1,
+        "title": "审批超时提醒：S8 超时提醒",
+        "linkUrl": "/workflow/task"
+      }
+    },
+    {
+      "item": "8",
+      "name": "再次扫描不重复提醒（remindedAt 防重）",
+      "passed": true,
+      "evidence": {
+        "first": 1,
+        "second": 1
+      }
+    },
+    {
+      "item": "8",
+      "name": "AUTO_APPROVE：实例在超时后自动 APPROVED，节点 APPROVED，任务 CANCELED，记录 TIMEOUT_APPROVE",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED",
+        "nodeStatus": "APPROVED",
+        "timeoutAt": "2026-12-24 19:09:10.999",
+        "taskStatuses": [
+          "CANCELED"
+        ],
+        "recordActions": [
+          "TIMEOUT_APPROVE"
+        ]
+      }
+    },
+    {
+      "item": "extra",
+      "name": "实例列表按 defKey/status/keyword/mine 过滤",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "title": "S8 收件箱查询"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "a 的待办列表包含该任务，带实例标题/处理人/到期信息字段",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "row": {
+          "id": "2136056587798630402",
+          "instanceTitle": "S8 收件箱查询",
+          "assigneeName": "s8e2e_a_1gjes1"
+        }
+      }
+    },
+    {
+      "item": "extra",
+      "name": "GET /workflow/tasks/counts 返回 todo/done 数字",
+      "passed": true,
+      "evidence": {
+        "counts": {
+          "todo": 3,
+          "done": 6
+        }
+      }
+    },
+    {
+      "item": "extra",
+      "name": "a 通过后任务出现在已办（APPROVED）",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "status": "APPROVED"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "计数 done 增加",
+      "passed": true,
+      "evidence": {
+        "counts": {
+          "todo": 2,
+          "done": 7
+        }
+      }
+    },
+    {
+      "item": "9",
+      "name": "后端全量门禁 89 tests 通过（阶段结束时复核）",
+      "passed": true,
+      "evidence": {
+        "backendTests": 89
+      }
+    },
+    {
+      "item": "9",
+      "name": "前端单测 63 tests 通过（阶段结束时复核）",
+      "passed": true,
+      "evidence": {
+        "frontendTests": 63
+      }
+    },
+    {
+      "item": "10",
+      "name": "业务日志监听器（@TransactionalEventListener AFTER_COMMIT）收到领域事件：12 类关键事件齐全",
+      "passed": true,
+      "evidence": {
+        "types": [
+          "INSTANCE_APPROVED",
+          "INSTANCE_CANCELED",
+          "INSTANCE_REJECTED",
+          "INSTANCE_STARTED",
+          "NODE_APPROVED",
+          "NODE_ENTERED",
+          "NODE_REJECTED",
+          "NODE_TIMEOUT_AUTO_APPROVE",
+          "NODE_TIMEOUT_REMIND",
+          "TASK_ADD_SIGNED",
+          "TASK_APPROVED",
+          "TASK_CREATED",
+          "TASK_REJECTED",
+          "TASK_TRANSFERRED"
+        ],
+        "lineCount": 121,
+        "missing": []
+      }
+    }
+  ],
+  "evidence": {
+    "fullFlow": {
+      "instanceId": "2136056563861737474",
+      "defKey": "s8e2e_flow_1gjes1",
+      "flow": "start -> review(ALL a,b) -> gate($amount>=1000) -> finance(ANY c) -> end",
+      "nodeKeys": [
+        "start",
+        "review",
+        "gate",
+        "finance",
+        "end"
+      ],
+      "recordActions": [
+        "APPROVE",
+        "APPROVE",
+        "APPROVE"
+      ]
+    },
+    "countersignReject": {
+      "instanceId": "2136056567590473729",
+      "previousApproveCount": 1,
+      "afterRejectStatus": "REJECTED",
+      "tasks": [
+        {
+          "node": "review",
+          "status": "APPROVED"
+        },
+        {
+          "node": "review",
+          "status": "REJECTED"
+        }
+      ]
+    },
+    "orSign": {
+      "instanceId": "2136056569943478273",
+      "winner": "2136056400179023873",
+      "siblingStatus": "CANCELED"
+    },
+    "condition": {
+      "high": {
+        "inst": "2136056571331792898",
+        "branch": "finance",
+        "from": "formData"
+      },
+      "low": {
+        "inst": "2136056571612811265",
+        "branch": "end",
+        "from": "variables"
+      }
+    },
+    "transferAddSignWithdraw": {
+      "transferInstance": "2136056572086767618",
+      "transferNewAssignee": "2136056423985893378",
+      "addSignRequiredAfter": 2,
+      "addSignApprovedAfter": 2,
+      "withdrawInstance": "2136056575819698177",
+      "withdrawStatus": "CANCELED",
+      "nonStarterWithdrawStatus": 403
+    },
+    "idempotency": {
+      "defKey": "s8e2e_idem_1gjes1",
+      "businessKey": "S8-IDEM-1GJES1",
+      "firstStatus": 200,
+      "secondStatus": 400,
+      "secondMessage": "该业务流程键已发起过（defKey + businessKey 幂等拒绝）：S8-IDEM-1GJES1",
+      "instanceCount": 1
+    },
+    "concurrency": {
+      "instanceId": "2136056578130759681",
+      "requestStatuses": [
+        200,
+        400
+      ],
+      "approveRecords": 1,
+      "endNodeExecutions": 1
+    },
+    "timeout": {
+      "jobId": "3",
+      "remindInstance": "2136056579271610369",
+      "remindAt": "2026-12-24 19:09:10.945",
+      "reminderCount": 1,
+      "autoInstance": "2136056579502297089",
+      "autoStatus": "APPROVED",
+      "autoTimeoutAt": "2026-12-24 19:09:10.999"
+    },
+    "testGate": {
+      "backend": "mvn -B -ntp spotless:check test -> 89 tests / 0 failures / 0 errors (57 Stage7 baseline + 18 Stage8: 11 Stage8WorkflowIntegrationTests + 7 WorkflowExpressionTest)",
+      "frontend": "pnpm test -> 13 files / 63 tests (57 baseline + 6 workflow: task 3 + designer 3)",
+      "note": "The final gate is executed by the acceptance runner before this E2E; results also archived in /tmp/s8-full-backend.log and /tmp/s8-frontend-test.log."
+    },
+    "domainEvents": {
+      "types": [
+        "INSTANCE_APPROVED",
+        "INSTANCE_CANCELED",
+        "INSTANCE_REJECTED",
+        "INSTANCE_STARTED",
+        "NODE_APPROVED",
+        "NODE_ENTERED",
+        "NODE_REJECTED",
+        "NODE_TIMEOUT_AUTO_APPROVE",
+        "NODE_TIMEOUT_REMIND",
+        "TASK_ADD_SIGNED",
+        "TASK_APPROVED",
+        "TASK_CREATED",
+        "TASK_REJECTED",
+        "TASK_TRANSFERRED"
+      ],
+      "lineCount": 121,
+      "sample": [
+        "2026-12-24T19:09:11.375+08:00 INFO  [d24fef8c93d44de8bc21ba5217b51fc8] [http-nio-8080-exec-6] c.e.p.w.event.WorkflowEventLogger - [WORKFLOW_EVENT] type=NODE_APPROVED tenant=1 instance=2136056587739910146 task=null node=e",
+        "2026-12-24T19:09:11.375+08:00 INFO  [d24fef8c93d44de8bc21ba5217b51fc8] [http-nio-8080-exec-6] c.e.p.w.event.WorkflowEventLogger - [WORKFLOW_EVENT] type=INSTANCE_APPROVED tenant=1 instance=2136056587739910146 task=null no"
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Enterprise Platform Frontend
 
-Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页）。
+Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页 + Stage 8 审批流页面与 AntV X6 设计器）。
 仓库级说明、后端与基础设施启动命令见根目录 [README](../README.md)，完整阶段进度见 [HANDOFF](../HANDOFF.md)。
 
 ## 启动
@@ -38,7 +38,7 @@ src/
 ├── stores/dict.ts     # 字典 options 缓存：GET /system/dicts/options/{dictType}
 ├── router/            # index 守卫；menuRoutes（菜单树→路由）；viewLoader（glob 懒加载）
 ├── layouts/           # DefaultLayout + 侧边栏/顶栏/标签/递归菜单
-├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（file/notification/template/job/notification-settings）
+├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（5 页）+ workflow/{task,instance,definition}（Stage 8）
 │   └── system/        # user/dept/role/menu/dict/config/audit/loginlog（8 个真实管理页）
 ├── components/        # Auth + ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell
 ├── directives/auth.ts # v-auth
@@ -70,6 +70,7 @@ src/
 
 ## 验收
 
+- Stage 8：[docs/stage8-acceptance.md](../docs/stage8-acceptance.md)、`docs/stage8-workflow.md`、`docs/evidence/stage8/`（API E2E 52/52 + UI smoke 13/13 + 9 张截图）；`views/workflow/{task,instance,definition}` + `WorkflowInstanceDetail` + AntV X6 `WorkflowDesigner`（拖拽节点、端口连线、属性面板、JSON 编辑、保存/发布）；前端 13 files / 63 tests。
 - Stage 7：[docs/stage7-acceptance.md](../docs/stage7-acceptance.md)、`docs/evidence/stage7/`（API/WS E2E 58/58 + UI smoke 13/13 + 8 张截图）。
 - Stage 6：[docs/stage6-acceptance.md](../docs/stage6-acceptance.md)、`docs/evidence/stage6/`（62/62 浏览器检查 JSON + 12 张截图）。
 - Stage 5：[docs/stage5-acceptance.md](../docs/stage5-acceptance.md)、`docs/evidence/stage5/`（23/23）。
