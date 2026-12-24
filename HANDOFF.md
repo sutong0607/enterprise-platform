@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-25（Asia/Shanghai）
-> 当前阶段：Stage 12-1 · 搜索 / 开放平台 / 知识库 ✅；下一步：Stage 12-2 · 计费
+> 当前阶段：Stage 12 ✅（12-1 搜索/开放平台/知识库 + 12-2 计费）；下一步：Stage 13 · 测试/CI/CD/可观测/部署
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -21,7 +21,7 @@
 | Stage 9 | 表单引擎 | ✅ |
 | Stage 10 | CRM 业务模块 | ✅ |
 | Stage 11 | 报表与数据看板 | ✅ |
-| Stage 12 | 搜索/开放平台/计费 | 搜索/开放平台/知识库 ✅（12-1）· 计费 ⬜ |
+| Stage 12 | 搜索/开放平台/计费 | 搜索/开放平台/知识库 ✅（12-1）· 计费 ✅（12-2） |
 | Stage 13 | 测试/CI/CD/可观测/部署 | ⬜ |
 | Stage 14 | 性能与安全加固 | ⬜ |
 
@@ -104,16 +104,80 @@
 - 前端：`components/GlobalSearch.vue`、`components/__tests__/GlobalSearch.spec.ts`、`AppHeader.vue`；`views/open/{app,webhook}/index.vue`、`views/open/__tests__/OpenAppView.spec.ts`；`views/kb/index.vue`、`views/kb/__tests__/KbView.spec.ts`、`utils/kbTree.ts`、`utils/markdown.ts`；`types/{search,open,kb}.ts`、`api/{search,open,kb}.ts`。
 - 证据：`docs/evidence/stage12a/`（`e2e-summary.json|md` 68 checks、`ui-summary.json|md` 21 checks、`ui-01…14*.png`、`gates.json`）；文档 `docs/stage12a-acceptance.md`、`docs/stage12a-search-open-kb.md`。
 
-## 下一步：Stage 12-2 · 计费（Max；等用户明确指令）
+## Stage 12-2 交付记录：计费（module-billing）✅
 
-Stage 12-1 已完成；计费未开始，等用户下一条指令再从干净 `main` 新建分支（建议 `stage-12b`）。准备项：
-1. **模块/迁移**：新增独立 `module-billing`（`admin-api` 依赖）；仅写 **V13+**（V1–V12 冻结）；套餐/订阅/用量/账单/发票/支付回调幂等表（decimal(18,4) 金额、datetime(3)、tenant/audit/deleted/version、无物理外键、单表索引 ≤6）。
-2. **权限/菜单**：补 `billing:*`（套餐 CRUD、订阅、用量记录/汇总、账单、发票、支付回调/重放、管理）并授 SUPER_ADMIN；同步 `docs/permission-matrix.md`、菜单页面、`v-auth`；不扩 `@DataScope`，沿用显式 tenant/本人范围；写操作 `@AuditLog(module="billing")`。
-3. **金额/审计**：金额全程 `BigDecimal`/DECIMAL，禁止 JS 浮点参与金额计算；计费用量与金额快照不可变；入账/退款/调账留审计与幂等键；对账/舍入规则先文档化。
-4. **幂等回调**：支付回调验签 + 唯一 `provider_txn_id`/`idempotency_key` 表/唯一索引；重复回调只记一次；伪造/过期签名拒绝（HMAC timestamp/nonce 或供应商验签）；原始回调与处理结果留日志（可重放查询/重试，不重复记账）。
-5. **复用**：`sys_job`/`JobScheduler`（订阅/账单到期/用量汇总）、`NotificationService`+WS（到期/账单提醒）、FileStorage 签名 URL（发票 PDF/账单下载）、ProTable + 前端已有组件；不引 Spring Cloud/XXL-JOB。
-6. **验收 Fixture**：计费套餐/订阅/用量/账单/发票/支付回调 mock 通道；真实 API E2E（金额精确、重复回调一次、伪造拒绝、越权不可见、审计）；新增后端/前端测试并保持 118 tests / 24 files / 94 tests 基线全绿；验收报告与 evidence 命名建议 `docs/stage12b-*` / `docs/evidence/stage12b/`。
-7. **操作**：分支 → 实施 → 成功后 `commit "feat(stage12b): billing ..."` → merge `main --no-ff` → tag `stage-12b-done`；更新 HANDOFF/STATE/permission-matrix/README/frontend README。
+### 结论
+
+- 功能：新增独立 **`module-billing`**（`admin-api` 装配，独立 Maven 模块，预留拆微服务边界；无新第三方依赖）——
+  **套餐** CRUD（配额项/包含配额/超额单价/周期 MONTH·YEAR/币种/超配额策略 REJECT·OVERAGE/`plan_version`，改价版本 +1、订阅保留旧快照）；
+  **订阅** 状态机 PENDING→ACTIVE→CANCELLED/EXPIRED（开通/激活/续费/变更套餐/取消/到期 tick；租户唯一 `active_flag`）；
+  **用量** API/EVENT 上报（dedupeKey 幂等、按周期汇总、REJECT 拒绝 / OVERAGE 计费、配额 `@Version` 乐观锁）；
+  **账单**（配套餐基础费 + Σ超额×单价；金额 DECIMAL(18,4)/BigDecimal HALF_UP 4 位；账期唯一；周期任务复用 `JobScheduler`）；
+  **发票** APPLIED→ISSUED/REJECTED/CANCELLED（Mock PDF 入 FileStorage + `FileUrlSigner` 短时效签名 URL 下载）；
+  **支付**（idempotencyKey 唯一创建；公开回调 HMAC-SHA256 + timestamp ±300s + nonce Redis 防重放 + `paymentNo:callbackId` 唯一幂等 +
+  原始回调日志/duplicate_count → 回写账单/订阅 + `billing_event` 流水 + `@AuditLog`；全额退款）；
+  **资金流水/事件** `billing_event` 只追加、bizKey 唯一；跨租户 404；**@DataScope 未扩散**。
+- **验收：PASS（E1–E6 全部通过）；FAIL 最小修复清单：无。** 真实 API E2E **58/58**（RID `1R8EMU`，`docs/evidence/stage12b/e2e-summary.json|md`：
+  setup 6 + E1 10 + E2 9 + E3 19 + E4 6 + E5 5 + E6 3）；Playwright UI smoke **22/22**（RID `1R8NDL`，16 PNG，0 pageerror / 0 5xx，
+  `ui-summary.json|md`）；`gates.json`。真实缺陷 2 个修复：① V13 与 V4 占位权限 `billing:bill:list`(5114)/旧菜单 1121 冲突 →
+  V13 改为复用/改名 5114 与 1121（20 个新权限 + 10 个新菜单），失败迁移现场清理后 V13 一次成功；② `BillingBillService.validatePeriod`
+  对齐校验不严（start+1day 被放行）→ 精确 `startAt.plusMonths(months).equals(periodStart)` + 毫秒截断；另将用量数量 >4 位小数的
+  IllegalArgumentException 包装为 PARAM_ERROR（加固）。详见 [docs/stage12b-acceptance.md](./docs/stage12b-acceptance.md)。
+- 门禁（最终代码重跑）：后端 `mvn -B -ntp spotless:check test` → **124 tests / 0 failures / 0 errors / 0 skipped**（基线 118 +
+  `Stage12BillingIntegrationTests` 5 + `Stage12BillingSchedulerTests` 1）；前端 `pnpm test` → **28 files / 109 tests**（基线 24/94 +
+  `BillingPlanView.spec` 4 + `BillingSubscriptionView.spec` 4 + `BillingBillView.spec` 4 + `BillingPaymentView.spec` 3 = +4 files/+15 tests）；
+  `pnpm lint`、`pnpm format:check`、`pnpm build` 全 exit 0（同时修复 README.md 末尾空行格式）。
+
+### Flyway V13（真实 MySQL version=13 success=1；V1–V12 未改）
+
+`backend/admin-api/src/main/resources/db/migration/V13__billing.sql`：**11 张表** `billing_plan`、`billing_plan_quota`、
+`billing_subscription`、`billing_subscription_quota`、`billing_usage`、`billing_bill`、`billing_bill_item`、`billing_invoice`、
+`billing_payment`、`billing_payment_callback_log`、`billing_event`；全部 tenant/审计/逻辑删/乐观锁、金额 DECIMAL(18,4)、时间 DATETIME(3)、
+无物理外键、单表索引 ≤4。唯一索引：`billing_plan(tenant,plan_code)`、`billing_subscription(tenant,subscription_no)`、
+**`billing_subscription(tenant,active_flag)`（租户有效订阅唯一）**、**`billing_usage(tenant,dedupe_key)`**、
+`billing_bill(tenant,bill_no)`、**`billing_bill(tenant,subscription_id,period_start,period_end)`（账期唯一）**、
+`billing_invoice(tenant,invoice_no)`、`billing_payment(tenant,payment_no)`、**`billing_payment(tenant,idempotency_key)`**、
+`billing_payment(tenant,channel,provider_txn_id)`、**`billing_payment_callback_log(idempotency_key)`（paymentNo:callbackId）**、
+**`billing_event(tenant,biz_key)`**。
+- **权限**：`billing:*` **21** 个（`billing:bill:list` 复用 V4 的 5114；新增 20 个 5159–5167、5169–5179），全部授 SUPER_ADMIN role1
+  （role_permission 159–179，168 空；5114 由既有 114 授权）。真实 `sys_permission` **178**（role1 178）。
+- **菜单**：复用/改名 1121 →「账单与发票」（parent 1162、`/billing/bill`）；新增 10 行：1162 计费中心 M、1163 套餐管理 C、1164 订阅管理 C、
+  1166 支付与流水 C、按钮 1167 生成账单/1168 开具发票/1169 创建支付单/1170 订阅操作/1171 用量上报/1172 支付退款；
+  role1 role_menu 155–165（158 空；1121 由既有 121）。真实有效菜单 **164**（role1 164）。
+- `backend/admin-api/src/test/resources/test-schema.sql`：追加 11 张 billing 表 + 21 个 `billing:*` 权限（ID 300–320，role1 授权）。
+- 配置 `platform.billing.*`（`application.yml`）：`callback-secret`（`BILLING_CALLBACK_SECRET`，默认仅本地）、`timestamp-tolerance-seconds` 300、
+  `nonce-ttl-seconds` 600、`invoice-url-seconds`/`bill-url-seconds` 300、`bill-due-days` 7、`invoice-bucket`/`bill-bucket` 空=复用文件桶；
+  `SecurityConfig` 放行 `/billing/public/**`（公开回调/签名下载）；`module-billing` 依赖 common/module-message/module-file。
+
+### 关键文件（Stage 12-2）
+
+- 迁移：`backend/admin-api/src/main/resources/db/migration/V13__billing.sql`；H2 `backend/admin-api/src/test/resources/test-schema.sql`。
+- 后端：`backend/module-billing/.../billing/{config/BillingProperties,BillingModuleConfig, entity/*（BaseBillingEntity+11）, mapper/*,
+  dto/BillingDtos, service/{BillingPlanService,BillingSubscriptionService,BillingUsageService,BillingBillService,BillingInvoiceService,
+  BillingPaymentService,BillingCallbackService,BillingEventService,BillingJobService}, job/{BillingSubscriptionJobHandler,BillingBillJobHandler},
+  controller/{BillingPlanController,BillingSubscriptionController,BillingUsageController,BillingBillController,BillingInvoiceController,
+  BillingPaymentController,BillingEventController,BillingJobController,BillingPublicController}, support/{BillingMoney,BillingCrypto,
+  BillingReplayStore,BillingPdfSupport}}`；改 `backend/pom.xml`、`backend/admin-api/pom.xml`、`application.yml`、`SecurityConfig`。
+- 前端：`frontend/src/api/billing.ts`、`types/billing.ts`、`utils/money.ts`、`views/billing/{plan,subscription,bill,payment}/index.vue`、
+  `views/billing/__tests__/Billing{Plan,Subscription,Bill,Payment}View.spec.ts`；无新依赖。
+- 证据：`docs/evidence/stage12b/{e2e-summary.json,md, ui-summary.json,md, ui-01…16*.png, gates.json}`；文档
+  [docs/stage12b-acceptance.md](./docs/stage12b-acceptance.md)、[docs/stage12b-billing.md](./docs/stage12b-billing.md)、
+  [docs/permission-matrix.md](./docs/permission-matrix.md) §15。
+- 验收残留（数据）：真实 MySQL 权限 178（billing 21）/有效菜单 164（role1 均同）；billing_plan 8（6 E2E + 1 UI + tenant2 fixture 99101）、
+  quota 7、subscription 7、usage 7、bill 5、bill_item 6、invoice 4、payment 2（tenant1 REFUNDED + tenant2 fixture）、callback_log 5、event 46、
+  audit 60、notification 6、`sys_job` billing 2（status=0 disabled，验收后停）。tenant2 fixture 3 行（99101/99102/99103，跨租户 404 验证）。
+  Redis `billing:cb:nonce:*` 已清；8080/5173 已停；验收脚本 `/tmp/s12b-*.cjs` 未提交；证据不含回调密钥。详见 acceptance §5。
+
+## 下一步：Stage 13 · 测试/CI/CD/可观测/部署（High；等用户明确指令）
+
+Stage 12 全部完成（12-1 + 12-2 ✅，tag `stage-12-done` 代表 Stage 12 全部完成）。**Stage 13 未开始，等用户下一条指令**；从干净 `main` 新建分支（建议 `stage-13`）。准备项：
+1. **覆盖率 ≥70%**：后端 JaCoCo（行/分支覆盖，排除 DTO/entity 合理口径）/前端 vitest coverage；输出覆盖率报告与缺口清单，保持 124 tests / 28 files / 109 tests 全绿。
+2. **Testcontainers 集成测试**：MySQL 8.4 + Redis 7（+ MinIO 可选）真实容器集成；可复用现有 H2/真实 MySQL E2E 结论，不要删既有测试。
+3. **Playwright E2E 主流程**：登录→CRM/审批/报表→搜索/开放平台/知识库→**计费（套餐→订阅→用量→账单→发票→支付回调→退款）** 全链路；可复用 `/tmp/s12b-e2e-acceptance.cjs`、`/tmp/s12b-ui-smoke.cjs` 思路（脚本入 `e2e/` 并纳入 CI）。计费回调签名 fixtures 需生成 HMAC（密钥走 CI secret，不入库）。
+4. **CI**：lint → 单测 → 集成（Testcontainers）→ 镜像构建 → 安全扫描（依赖/镜像/secret）；**CD**：compose 生产模板（可选 K8s），不引 Spring Cloud/XXL-JOB。
+5. **可观测**：Actuator + Micrometer + Prometheus + OTel/结构化日志 + Grafana 看板 + 告警（错误率/延迟/调度失败/账单生成/支付回调失败/配额拒绝）；Sentry/Web Vitals 前端监控可选。
+6. **Nginx**：HTTPS、gzip、静态缓存、SPA 回退、`/api` 反代、安全头；上线清单（Flyway 备份/回滚、灰度、健康检查、密钥注入）。
+7. **Stage 12-2 遗留注意**：`POST /billing/jobs/ensure` 需管理员在真实环境调用一次（默认 cron `0 */5 * * * *` / `0 5 0 * * *`，本次验收用临时 `*/5 * * * * *` + poll 1s 只用于验证）；生产必须注入 `BILLING_CALLBACK_SECRET`（默认值仅本地）；V1–V13 冻结，Stage 13 新 DDL 从 **V14+** 开始；`@DataScope` 仍只用于既有 CRM/用户列表，不扩散。
 
 ## Stage 11 交付记录
 

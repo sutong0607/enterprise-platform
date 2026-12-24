@@ -127,6 +127,16 @@ platform:
     poll-interval-ms: ${JOB_POLL_INTERVAL_MS:30000}
     max-message-length: 2000
 
+  billing:
+    callback-secret: ${BILLING_CALLBACK_SECRET:billing-local-callback-secret-0123456789abcdef}
+    timestamp-tolerance-seconds: ${BILLING_CALLBACK_TOLERANCE_SECONDS:300}
+    nonce-ttl-seconds: ${BILLING_CALLBACK_NONCE_TTL_SECONDS:600}
+    invoice-url-seconds: ${BILLING_INVOICE_URL_SECONDS:300}
+    bill-url-seconds: ${BILLING_BILL_URL_SECONDS:300}
+    bill-due-days: ${BILLING_BILL_DUE_DAYS:7}
+    invoice-bucket: ${BILLING_INVOICE_BUCKET:}
+    bill-bucket: ${BILLING_BILL_BUCKET:}
+
 logging:
   pattern:
     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-}] [%thread] %logger{36} - %msg%n"
