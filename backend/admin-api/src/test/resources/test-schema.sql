@@ -12,6 +12,8 @@ DROP TABLE IF EXISTS sys_dept;
 DROP TABLE IF EXISTS sys_tenant;
 DROP TABLE IF EXISTS sys_audit_log;
 DROP TABLE IF EXISTS sys_config;
+DROP TABLE IF EXISTS sys_dict_data;
+DROP TABLE IF EXISTS sys_dict_type;
 
 CREATE TABLE sys_config (
   id BIGINT NOT NULL,
@@ -29,6 +31,45 @@ CREATE TABLE sys_config (
   version INT NOT NULL DEFAULT 0,
   CONSTRAINT pk_sys_config PRIMARY KEY (id),
   CONSTRAINT uk_config_key UNIQUE (tenant_id, config_key)
+);
+
+CREATE TABLE sys_dict_type (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  dict_name VARCHAR(128) NOT NULL,
+  dict_type VARCHAR(100) NOT NULL,
+  status TINYINT NOT NULL DEFAULT 1,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_dict_type PRIMARY KEY (id),
+  CONSTRAINT uk_dict_type UNIQUE (tenant_id, dict_type)
+);
+
+CREATE TABLE sys_dict_data (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  dict_type VARCHAR(100) NOT NULL,
+  dict_label VARCHAR(128) NOT NULL,
+  dict_value VARCHAR(128) NOT NULL,
+  css_class VARCHAR(64),
+  list_class VARCHAR(64),
+  is_default TINYINT NOT NULL DEFAULT 0,
+  sort_no INT NOT NULL DEFAULT 0,
+  status TINYINT NOT NULL DEFAULT 1,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_dict_data PRIMARY KEY (id),
+  CONSTRAINT uk_dict_data UNIQUE (tenant_id, dict_type, dict_value)
 );
 
 CREATE TABLE sys_audit_log (
@@ -309,17 +350,67 @@ INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, mod
 (17, 1, 'system:dept:create', '部门新增', 'system', 'dept', 'create', 1, 0),
 (18, 1, 'system:dept:update', '部门修改', 'system', 'dept', 'update', 1, 0),
 (19, 1, 'system:dept:delete', '部门删除', 'system', 'dept', 'delete', 1, 0),
-(20, 1, 'system:permission:list', '权限点列表', 'system', 'permission', 'list', 1, 0);
+(20, 1, 'system:permission:list', '权限点列表', 'system', 'permission', 'list', 1, 0),
+(21, 1, 'system:dict:list', '字典类型查看', 'system', 'dict', 'list', 1, 0),
+(22, 1, 'system:dict:create', '字典类型新增', 'system', 'dict', 'create', 1, 0),
+(23, 1, 'system:dict:update', '字典类型修改', 'system', 'dict', 'update', 1, 0),
+(24, 1, 'system:dict:delete', '字典类型删除', 'system', 'dict', 'delete', 1, 0),
+(25, 1, 'system:dictdata:list', '字典数据查看', 'system', 'dictdata', 'list', 1, 0),
+(26, 1, 'system:dictdata:create', '字典数据新增', 'system', 'dictdata', 'create', 1, 0),
+(27, 1, 'system:dictdata:update', '字典数据修改', 'system', 'dictdata', 'update', 1, 0),
+(28, 1, 'system:dictdata:delete', '字典数据删除', 'system', 'dictdata', 'delete', 1, 0),
+(29, 1, 'system:config:list', '参数配置查看', 'system', 'config', 'list', 1, 0),
+(30, 1, 'system:config:create', '参数配置新增', 'system', 'config', 'create', 1, 0),
+(31, 1, 'system:config:update', '参数配置修改', 'system', 'config', 'update', 1, 0),
+(32, 1, 'system:config:delete', '参数配置删除', 'system', 'config', 'delete', 1, 0),
+(33, 1, 'system:audit:list', '审计日志查看', 'system', 'audit', 'list', 1, 0),
+(34, 1, 'system:loginlog:list', '登录日志查看', 'system', 'loginlog', 'list', 1, 0);
 INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
 (1, 1, 1, 1, 0), (2, 1, 1, 2, 0), (3, 1, 1, 3, 0), (4, 1, 1, 4, 0), (5, 1, 1, 5, 0),
 (6, 1, 1, 6, 0), (7, 1, 1, 7, 0), (8, 1, 1, 8, 0), (9, 1, 1, 9, 0), (10, 1, 1, 10, 0),
 (11, 1, 1, 11, 0), (12, 1, 1, 12, 0), (13, 1, 1, 13, 0), (14, 1, 1, 14, 0), (15, 1, 1, 15, 0),
 (16, 1, 1, 16, 0), (17, 1, 1, 17, 0), (18, 1, 1, 18, 0), (19, 1, 1, 19, 0), (20, 1, 1, 20, 0);
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(21, 1, 1, 21, 0), (22, 1, 1, 22, 0), (23, 1, 1, 23, 0), (24, 1, 1, 24, 0), (25, 1, 1, 25, 0),
+(26, 1, 1, 26, 0), (27, 1, 1, 27, 0), (28, 1, 1, 28, 0), (29, 1, 1, 29, 0), (30, 1, 1, 30, 0),
+(31, 1, 1, 31, 0), (32, 1, 1, 32, 0), (33, 1, 1, 33, 0), (34, 1, 1, 34, 0);
 INSERT INTO sys_menu (id, tenant_id, parent_id, menu_name, menu_type, route_path, component_path, icon, permission_code, sort_no, visible, status, deleted) VALUES
 (100, 1, 0, '工作台', 'C', '/dashboard', 'dashboard/index', 'Odometer', 'dashboard:overview:view', 10, 1, 1, 0),
 (200, 1, 0, '系统管理', 'M', '/system', NULL, 'Setting', NULL, 20, 1, 1, 0),
 (201, 1, 200, '用户管理', 'C', '/system/user', 'system/user/index', 'User', 'system:user:list', 10, 1, 1, 0),
 (202, 1, 201, '新增用户', 'F', NULL, NULL, NULL, 'system:user:create', 10, 0, 1, 0),
-(203, 1, 200, '角色管理', 'C', '/system/role', 'system/role/index', 'UserFilled', 'system:role:list', 20, 1, 1, 0);
+(203, 1, 200, '角色管理', 'C', '/system/role', 'system/role/index', 'UserFilled', 'system:role:list', 20, 1, 1, 0),
+(204, 1, 200, '字典管理', 'C', '/system/dict', 'system/dict/index', 'Collection', 'system:dict:list', 30, 1, 1, 0),
+(205, 1, 200, '参数配置', 'C', '/system/config', 'system/config/index', 'Tools', 'system:config:list', 40, 1, 1, 0),
+(206, 1, 200, '审计日志', 'C', '/system/audit', 'system/audit/index', 'Document', 'system:audit:list', 50, 1, 1, 0),
+(207, 1, 200, '登录日志', 'C', '/system/loginlog', 'system/loginlog/index', 'List', 'system:loginlog:list', 60, 1, 1, 0);
 INSERT INTO sys_role_menu (id, tenant_id, role_id, menu_id, deleted) VALUES
-(1, 1, 1, 100, 0), (2, 1, 1, 200, 0), (3, 1, 1, 201, 0), (4, 1, 1, 202, 0), (5, 1, 1, 203, 0);
+(1, 1, 1, 100, 0), (2, 1, 1, 200, 0), (3, 1, 1, 201, 0), (4, 1, 1, 202, 0), (5, 1, 1, 203, 0),
+(6, 1, 1, 204, 0), (7, 1, 1, 205, 0), (8, 1, 1, 206, 0), (9, 1, 1, 207, 0);
+
+-- Stage 6 dictionary seed for DictSelect/DictTag integration tests.
+INSERT INTO sys_dict_type (id, tenant_id, dict_name, dict_type, status, deleted) VALUES
+(1, 1, '用户状态', 'user_status', 1, 0),
+(2, 1, '菜单类型', 'menu_type', 1, 0),
+(3, 1, '数据权限范围', 'data_scope', 1, 0),
+(4, 1, '性别', 'gender', 1, 0),
+(5, 1, '操作结果', 'log_result', 1, 0),
+(6, 1, '是否', 'yes_no', 1, 0);
+INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, css_class, is_default, sort_no, status, deleted) VALUES
+(1, 1, 'user_status', '启用', '1', 'success', 1, 10, 1, 0),
+(2, 1, 'user_status', '停用', '0', 'danger', 0, 20, 1, 0),
+(3, 1, 'menu_type', '目录', 'M', 'info', 1, 10, 1, 0),
+(4, 1, 'menu_type', '菜单', 'C', 'primary', 0, 20, 1, 0),
+(5, 1, 'menu_type', '按钮', 'F', 'warning', 0, 30, 1, 0),
+(6, 1, 'data_scope', '全部', '1', 'primary', 1, 10, 1, 0),
+(7, 1, 'data_scope', '本部门', '2', 'success', 0, 20, 1, 0),
+(8, 1, 'data_scope', '本部门及下级', '3', 'info', 0, 30, 1, 0),
+(9, 1, 'data_scope', '仅本人', '4', 'warning', 0, 40, 1, 0),
+(10, 1, 'data_scope', '自定义', '5', 'danger', 0, 50, 1, 0),
+(11, 1, 'gender', '未知', '0', 'info', 1, 10, 1, 0),
+(12, 1, 'gender', '男', '1', 'primary', 0, 20, 1, 0),
+(13, 1, 'gender', '女', '2', 'danger', 0, 30, 1, 0),
+(14, 1, 'log_result', '成功', '1', 'success', 1, 10, 1, 0),
+(15, 1, 'log_result', '失败', '0', 'danger', 0, 20, 1, 0),
+(16, 1, 'yes_no', '是', '1', 'primary', 1, 10, 1, 0),
+(17, 1, 'yes_no', '否', '0', 'info', 0, 20, 1, 0);

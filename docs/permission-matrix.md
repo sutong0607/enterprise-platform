@@ -1,6 +1,6 @@
 # 权限矩阵 · Stage 4（RBAC / 组织 / 菜单 / 数据范围）
 
-> 基准日期：2026-12-23（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
+> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
 > `sys_permission`、`sys_menu` / `sys_role_menu`、`sys_role` / `sys_user_role` / `sys_role_permission`。
 > 本文档是设计基线，不替代数据库。
 >
@@ -29,30 +29,35 @@
 
 | 角色 / 类别 | 来源 | data_scope | 权限点 | 菜单 |
 | --- | --- | --- | --- | --- |
-| `SUPER_ADMIN` | V4 种子内置 | `1` ALL | 118 / 118 全部权限（含全部 39 个 `system:*`） | 全部 125 个菜单节点 |
+| `SUPER_ADMIN` | V4 种子 + Stage 6 V6 追加 | `1` ALL | 122 / 122 全部权限（含全部 43 个 `system:*`） | 全部 128 个菜单节点 |
 | 新建角色（不传 dataScope，不配授权） | `POST /system/roles` 默认 | `4` SELF | 0（需显式调用授权接口） | 0（需显式分配菜单） |
 | Stage 4 数据范围验收角色（`S4RT-*_SCOPE_{ALL,DEPT,CHILD,SELF,CUSTOM}`） | 验收 API 创建，仅 demo 登录用 | 1 / 2 / 3 / 4 / 5 | 0（demo 接口仅要求 authenticated）；用于证明结果集差异 | 无需菜单 |
 | Stage 4 授权缓存验收角色（`S4RT-*_GRANT`） | 验收 API 创建 | `4` SELF | 初始 0；grant 后 `system:user:list`，revoke 后回到 0 | 无 |
+| Stage 6 用户列表数据范围验收角色（`S6E2E_*_SCOPE_{DEPT,CHILD,SELF,CUSTOM}`） | 验收 API 创建，仅数据范围验证用 | 2 / 3 / 4 / 5 | 基础：`dashboard:overview:view`、`system:user:list`、`system:dictdata:list`（SELF 另 + `system:user:create`） | 1001 工作台 / 1002 系统管理 / 1007 用户管理 |
 
-> 表中 `S4RT-*` 是本地验收留下的演示角色（`platform.test.enabled=false` 时不提供 demo 接口）。角色模板不是种子；
+> 表中 `S4RT-*`、`S6E2E_*` 是本地验收留下的演示角色（`platform.test.enabled=false` 时不提供 demo 接口）。角色模板不是种子；
 > 是否保留、改名或清理由本地环境决定。
 
-## 2. 建议角色模板（非种子，供 Stage 5/6 配置参考）
+## 2. 建议角色模板（非种子，供后续阶段参考）
 
-> **边界提醒**：Stage 4 的 `@DataScope` 已接入 `DataScopeDemoService` 的 `crm_customer` demo 列表/按 id 查询/修改；
-> **尚未自动应用到 `/system/users`、`/system/depts` 等管理列表**。管理接口目前由 `@PreAuthorize` + 显式
-> `tenant_id` 归属校验保护，不等价于按部门/本人过滤。若后续要让部门主管只看本部门用户，需要在对应查询服务
-> 加上 `@DataScope` 并用 `DataScopeCriteria` 注入 Wrapper（或扩展 MyBatis-Plus 拦截方案）。下表是权限建议，
-> 不应误读为管理列表已按 dataScope 返回。
+> **边界提醒（Stage 6 更新）**：`@DataScope` 目前只接入两处：
+> ① `DataScopeDemoService` 的 `crm_customer` demo 列表/按 id 查询/修改；
+> ② `/system/users` 的 **`list()` 列表**（`UserAdminService.list` 使用 `@DataScope` + `DataScopeCriteria`，
+> 以 `sys_user.dept_id` 做 DEPT / DEPT_AND_CHILDREN / CUSTOM 过滤；ALL 不追加；SELF 沿用既有 `created_by = 当前用户`
+> 语义）。`/system/depts`、`/system/roles`、`/system/menus`、字典/参数/日志等管理列表仍是 `@PreAuthorize` + 显式
+> `tenant_id` 归属校验，**不做 dataScope 过滤**；不要误读为其他列表也按部门过滤。
+>
+> 打开含 `DictSelect` / `DictTag` 的页面需要 `system:dictdata:list`（V6 新增）以调用
+> `GET /system/dicts/options/{dictType}`；否则字典下拉为空且该接口返回 403。
 
 | 角色模板 | data_scope | 建议权限点 | 说明 |
 | --- | --- | --- | --- |
-| 租户管理员 | 1 ALL | 全部 39 个 `system:*` + `dashboard:overview:view` | 本租户管理全权；不要给租户外权限 |
-| 部门主管 | 3 DEPT_AND_CHILDREN | `dashboard:overview:view`、`system:user:list/create/update/reset`、`system:dept:list`、`system:role:list`、`system:menu:list` | 不授用户删除、角色授权、菜单/权限维护；**管理列表数据范围尚未接入，需评估后再用** |
+| 租户管理员 | 1 ALL | 全部 43 个 `system:*` + `dashboard:overview:view` | 本租户管理全权；不要给租户外权限 |
+| 部门主管 | 3 DEPT_AND_CHILDREN | `dashboard:overview:view`、`system:user:list/create/update/reset`、`system:dictdata:list`、`system:dept:list`、`system:role:list`、`system:menu:list` | 不授用户删除、角色授权、菜单/权限维护；**只有 `/system/users` 列表按 dataScope 过滤，其他管理列表仍不做数据范围过滤**；`system:dictdata:list` 用于页面字典下拉/标签 |
 | 普通员工 | 4 SELF | `dashboard:overview:view` + 后续业务模块只读码 | 不授任何 `system:*` 管理码；新角色默认最小 |
 | 新建角色（默认） | 4 SELF | 无 | 创建后必须显式分配菜单/权限码；无角色数据则只能看本人自己的 `@DataScope` 数据 |
 
-## 3. Stage 4 管理权限点矩阵
+## 3. Stage 4 / 6 管理权限点矩阵
 
 每个被保护接口的 `@PreAuthorize` 均要求下表中**完全一致**的 authority 字符串；菜单可见性还需要同时有
 `sys_role_menu` 行以及该菜单的 `permission_code`（菜单 F 节点响应同时含 `permissionCode` 与 `perms` 别名）。
@@ -78,6 +83,13 @@
 | 部门修改/移动 path | `system:dept:update` | ✅ | — | — | — |
 | 部门删除 | `system:dept:delete` | ✅ | — | — | — |
 | 权限点列表/按模块查询 | `system:permission:list` | ✅ | — | — | — |
+| 字典类型查看/新增/修改/删除 | `system:dict:list`、`system:dict:create`、`system:dict:update`、`system:dict:delete` | ✅ | — | — | — |
+| 字典数据查看 | `system:dictdata:list` | ✅ | ✅ | — | — |
+| 字典数据新增/修改/删除 | `system:dictdata:create`、`system:dictdata:update`、`system:dictdata:delete` | ✅ | — | — | — |
+| 参数配置查看/新增/修改/删除 | `system:config:list`、`system:config:create`、`system:config:update`、`system:config:delete` | ✅ | — | — | — |
+| 审计日志查询 | `system:audit:list` | ✅ | — | — | — |
+| 登录日志查询 | `system:loginlog:list` | ✅ | — | — | — |
+| 审计/登录日志导出（Stage 7 预留） | `system:audit:export`、`system:loginlog:export` | ✅ | — | — | — |
 
 接口与权限点对应：
 
@@ -102,6 +114,21 @@
 | `PUT /system/menus/{id}` | `system:menu:update` |
 | `DELETE /system/menus/{id}` | `system:menu:delete` |
 | `GET /system/permissions?module=...` | `system:permission:list` |
+| `GET /system/dicts/types`, `GET /system/dicts/types/{id}` | `system:dict:list` |
+| `POST /system/dicts/types` | `system:dict:create` |
+| `PUT /system/dicts/types/{id}` | `system:dict:update` |
+| `DELETE /system/dicts/types/{id}` | `system:dict:delete` |
+| `GET /system/dicts/data`, `GET /system/dicts/data/{id}` | `system:dictdata:list` |
+| `GET /system/dicts/options/{dictType}`（启用项，DictSelect） | `system:dictdata:list` |
+| `POST /system/dicts/data` | `system:dictdata:create` |
+| `PUT /system/dicts/data/{id}` | `system:dictdata:update` |
+| `DELETE /system/dicts/data/{id}` | `system:dictdata:delete` |
+| `GET /system/configs`, `GET /system/configs/{id}` | `system:config:list` |
+| `POST /system/configs` | `system:config:create` |
+| `PUT /system/configs/{id}` | `system:config:update` |
+| `DELETE /system/configs/{id}` | `system:config:delete` |
+| `GET /system/audit-logs`（分页/筛选/排序，只读） | `system:audit:list` |
+| `GET /system/login-logs`（分页/筛选/排序，只读） | `system:loginlog:list` |
 | `GET|POST /test/data-scope/customers`, `GET|PUT /test/data-scope/customers/{id}` | 仅 `isAuthenticated()`（`platform.test.enabled=true` 才注册；用于验证 dataScope，不是正式业务接口） |
 
 ## 4. 动态菜单与按钮权限
@@ -112,7 +139,7 @@
   `F` 按钮节点沿用 `permissionCode`（旧契约）并新增 `perms` 别名；`/system/menus` 额外返回 `redirect,status`。
 - 角色分配菜单使用 `PUT /system/roles/{id}/menus` 或 `/assign` 的 `menuIds`；菜单与权限**分别**分配，若只给菜单
   不给 `sys_role_permission` 中对应权限码，带该权限码的菜单/按钮不会出现在 `/auth/me`（已有集成测试覆盖）。
-- `SUPER_ADMIN` 的 125 个菜单/118 个权限均来自 V4 种子；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
+- `SUPER_ADMIN` 的 128 个菜单/122 个权限来自 V4 种子 + V6 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
   权限成立。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
 
 ## 5. 缓存失效与租户校验
@@ -130,10 +157,10 @@
 - `sys_user` 已有 `UNIQUE (tenant_id, username)`（Stage 1 的 `uk_user_tenant_username`）；本阶段未新增重复约束，
   并在登录查询/测试中按 `(tenant_id, username)` 使用它。
 
-## 6. 完整权限点清单（118 个，按 module）
+## 6. 完整权限点清单（122 个，按 module）
 
 > `SUPER_ADMIN` 拥有下表全部；其他角色只应通过 `/system/roles/{id}/permissions` 显式授予。权限码格式始终
-> `module:resource:action`。没有在本阶段新增权限码。
+> `module:resource:action`。Stage 4 基线 118 个；Stage 6 由 Flyway `V6__admin_pages_rbac.sql` 新增 4 个 `system:dictdata:*`，共 122 个，并授予 `SUPER_ADMIN`。
 
 | module | 数量 | 权限码 |
 | --- | --- | --- |
@@ -146,7 +173,7 @@
 | ops | 17 | `ops:file:delete`, `ops:file:download`, `ops:file:list`, `ops:file:upload`, `ops:job:create`, `ops:job:delete`, `ops:job:execute`, `ops:job:list`, `ops:job:log`, `ops:job:update`, `ops:notification:list`, `ops:notification:read`, `ops:notification:send`, `ops:template:create`, `ops:template:delete`, `ops:template:list`, `ops:template:update` |
 | report | 14 | `report:dashboard:create`, `report:dashboard:delete`, `report:dashboard:list`, `report:dashboard:share`, `report:dashboard:update`, `report:dataset:create`, `report:dataset:delete`, `report:dataset:execute`, `report:dataset:list`, `report:dataset:update`, `report:subscription:create`, `report:subscription:delete`, `report:subscription:list`, `report:subscription:update` |
 | search | 1 | `search:global:query` |
-| system | 39 | `system:audit:export`, `system:audit:list`, `system:config:create`, `system:config:delete`, `system:config:list`, `system:config:update`, `system:dept:create`, `system:dept:delete`, `system:dept:list`, `system:dept:update`, `system:dict:create`, `system:dict:delete`, `system:dict:list`, `system:dict:update`, `system:loginlog:export`, `system:loginlog:list`, `system:menu:create`, `system:menu:delete`, `system:menu:list`, `system:menu:update`, `system:permission:create`, `system:permission:delete`, `system:permission:list`, `system:permission:update`, `system:role:assign`, `system:role:create`, `system:role:delete`, `system:role:list`, `system:role:update`, `system:tenant:create`, `system:tenant:delete`, `system:tenant:list`, `system:tenant:update`, `system:user:create`, `system:user:delete`, `system:user:export`, `system:user:list`, `system:user:reset`, `system:user:update` |
+| system | 43 | `system:audit:export`, `system:audit:list`, `system:config:create`, `system:config:delete`, `system:config:list`, `system:config:update`, `system:dept:create`, `system:dept:delete`, `system:dept:list`, `system:dept:update`, `system:dict:create`, `system:dict:delete`, `system:dict:list`, `system:dict:update`, `system:dictdata:create`, `system:dictdata:delete`, `system:dictdata:list`, `system:dictdata:update`, `system:loginlog:export`, `system:loginlog:list`, `system:menu:create`, `system:menu:delete`, `system:menu:list`, `system:menu:update`, `system:permission:create`, `system:permission:delete`, `system:permission:list`, `system:permission:update`, `system:role:assign`, `system:role:create`, `system:role:delete`, `system:role:list`, `system:role:update`, `system:tenant:create`, `system:tenant:delete`, `system:tenant:list`, `system:tenant:update`, `system:user:create`, `system:user:delete`, `system:user:export`, `system:user:list`, `system:user:reset`, `system:user:update` |
 | workflow | 14 | `workflow:definition:create`, `workflow:definition:delete`, `workflow:definition:list`, `workflow:definition:publish`, `workflow:definition:update`, `workflow:instance:cancel`, `workflow:instance:list`, `workflow:instance:start`, `workflow:task:addsign`, `workflow:task:approve`, `workflow:task:list`, `workflow:task:reject`, `workflow:task:transfer`, `workflow:task:withdraw` |
 
 ## 7. 验收对照
@@ -163,3 +190,19 @@
 | 8 | 权限矩阵文档 | 本文件 |
 
 **总体：PASS。最小修复清单：无。**
+
+
+## 8. Stage 6 追加：管理页面与字典/参数/日志接口
+
+- **Flyway V6**（`V6__admin_pages_rbac.sql`）新增 4 个权限点 `system:dictdata:list/create/update/delete`、3 个 F 菜单（1126 字典项新增 / 1127 修改 / 1128 删除，父菜单 1030 字典管理），并向 `SUPER_ADMIN`（role_id=1）授权；同时新增辅助字典 `log_result`（成功/失败）与 `yes_no`（是/否）种子。V1–V5 未改。
+- 新接口（全部 `Result` 包装，`@PreAuthorize` + 显式 tenant 归属）：
+  - 字典类型：`GET/POST /system/dicts/types`，`GET/PUT/DELETE /system/dicts/types/{id}`（现有 `system:dict:*`）
+  - 字典数据：`GET/POST /system/dicts/data`，`GET/PUT/DELETE /system/dicts/data/{id}`、`GET /system/dicts/options/{dictType}`（`system:dictdata:*`；options 仅返回启用项并按 sortNo）
+  - 参数配置：`GET/POST /system/configs`，`GET/PUT/DELETE /system/configs/{id}`（`system:config:*`）
+  - 审计日志：`GET /system/audit-logs`（`system:audit:list`，只读，分页 + module/username/userId/success/startTime/endTime；导出留 Stage 7）
+  - 登录日志：`GET /system/login-logs`（`system:loginlog:list`，只读，分页 + username/userId/success/loginType/startTime/endTime；导出留 Stage 7）
+  - 列表响应为后端 `PageResult{list,total,page,size}`；`page/size/sortBy/sortOrder` 排序字段有白名单；时间格式 `yyyy-MM-dd HH:mm:ss`。
+- **用户列表数据范围（Stage 6 接入）**：`UserAdminService.list()` 加 `@DataScope` 并 `DataScopeCriteria.apply(wrapper)`；`/system/users` 的 **list 是唯一**接入 `@DataScope` 的管理列表，其余列表与 `/system/users/{id}`、写接口仍只有 `@PreAuthorize` + `tenant_id` 归属校验。真实 MySQL 验收（同批用户）：`ALL=21 / DEPT=4 / DEPT_AND_CHILDREN=5 / SELF=1 / CUSTOM=2`。其他管理列表未加 `@DataScope`。
+- 前端：8 个 `system/*` 页面（user/dept/role/menu/dict/config/audit/loginlog）已替换 `RoutePlaceholder`；通用组件 `components/{SearchForm,ProTable,EditDialog,DictSelect,DictTag,PermissionTreeSelect,ConfirmDelete,UploadPlaceholder}.vue` 与 `stores/dict.ts`；字典下拉/标签全部来自 `GET /system/dicts/options/{dictType}`，不在页面硬编码枚举。
+- 验收：见 [docs/stage6-acceptance.md](./stage6-acceptance.md) 与 `docs/evidence/stage6/`；八项（管理页 CRUD、分页/每页数/列头排序、批量二次确认、字典接口、角色菜单重登、空态/断网重试、无权限按钮隐藏、用户列表数据范围）全部 PASS。
+- 测试：后端 **57 tests**（52 基线 + `Stage6AdminApiIntegrationTests` 5 条：字典 CRUD、参数 CRUD/分页排序筛选、审计/登录日志过滤与租户隔离、用户列表五类范围、无权限 403）；前端 **8 files / 48 tests**（40 基线 + ProTable 6 + DictSelect 2）。

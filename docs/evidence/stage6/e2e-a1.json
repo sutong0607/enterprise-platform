@@ -1,0 +1,130 @@
+{
+  "script": "A1 user page",
+  "rid": "13TNP9",
+  "checks": [
+    {
+      "id": "page",
+      "name": "用户管理页面可用（真实后端列表）",
+      "passed": true,
+      "evidence": {
+        "rows": 10
+      }
+    },
+    {
+      "id": "4",
+      "name": "DictSelect 下拉来自字典接口（网络请求 + 接口值渲染，无硬编码枚举）",
+      "passed": true,
+      "evidence": {
+        "statusLabels": [
+          "启用",
+          "停用"
+        ],
+        "dictRequests": [
+          "GET /api/system/dicts/options/user_status"
+        ]
+      }
+    },
+    {
+      "id": "1-user-create",
+      "name": "用户新增成功并刷新列表（含后端提示）",
+      "passed": true,
+      "evidence": {
+        "toast": "用户已创建",
+        "row": "\t|s6ui13tnp9|\t|UI 测试用户|\t|未分配|\t|未分配|\t|启用|\t|13900001111|\t|编辑|重置密码|禁用|删除"
+      }
+    },
+    {
+      "id": "1-user-api",
+      "name": "API 回读：用户字段与提交一致",
+      "passed": true,
+      "evidence": {
+        "id": "2135966623958237186",
+        "nickname": "UI 测试用户",
+        "deptId": "0",
+        "roleIds": []
+      }
+    },
+    {
+      "id": "1-user-edit",
+      "name": "用户编辑成功（昵称已更新）",
+      "passed": true,
+      "evidence": {
+        "toast": "用户已更新",
+        "row": "\t|s6ui13tnp9|\t|UI 测试用户改|\t|未分配|\t|未分配|\t|启用|\t|13900001111|\t|编辑|重置密码|禁用|删除"
+      }
+    },
+    {
+      "id": "1-user-reset",
+      "name": "重置密码成功且可用新密码登录",
+      "passed": true,
+      "evidence": {
+        "toast": "密码已重置",
+        "loginWithNewPassword": true
+      }
+    },
+    {
+      "id": "1-user-disable",
+      "name": "禁用用户成功（确认弹窗 + 状态回显停用）",
+      "passed": true,
+      "evidence": {
+        "confirm": {
+          "title": "禁用用户",
+          "message": "确定禁用用户「s6ui13tnp9」吗？禁用后该用户将无法登录。"
+        },
+        "row": "\t|s6ui13tnp9|\t|UI 测试用户改|\t|未分配|\t|未分配|\t|停用|\t|13900001111|\t|编辑|重置密码|启用|删除"
+      }
+    },
+    {
+      "id": "1-user-enable",
+      "name": "启用用户成功（状态回显启用）",
+      "passed": true,
+      "evidence": {
+        "confirm": {
+          "title": "启用用户",
+          "message": "确定启用用户「s6ui13tnp9」吗？"
+        },
+        "row": "\t|s6ui13tnp9|\t|UI 测试用户改|\t|未分配|\t|未分配|\t|启用|\t|13900001111|\t|编辑|重置密码|禁用|删除"
+      }
+    },
+    {
+      "id": "1-user-delete",
+      "name": "用户删除成功（二次确认 + 列表与 API 均不可见）",
+      "passed": true,
+      "evidence": {
+        "confirm": {
+          "title": "确认删除",
+          "message": "确定删除用户「s6ui13tnp9」吗？删除后不可恢复。"
+        },
+        "uiRows": 0
+      }
+    },
+    {
+      "id": "3",
+      "name": "勾选多行批量删除：二次确认后生效（2 删 1 留）",
+      "passed": true,
+      "evidence": {
+        "button": "批量删除（2）",
+        "confirm": {
+          "title": "确认删除",
+          "message": "确定删除选中的 2 个用户吗？删除后不可恢复。"
+        },
+        "toast": "已删除 2 个用户",
+        "goneAB": true,
+        "remainsC": true
+      }
+    },
+    {
+      "id": "console",
+      "name": "用户页流程无未预期控制台/页面错误",
+      "passed": true,
+      "evidence": {
+        "consoleErrors": []
+      }
+    }
+  ],
+  "evidence": {
+    "userId": "2135966623958237186",
+    "consoleErrors": []
+  },
+  "finishedAt": "2026-12-24T05:11:51.019Z"
+}
