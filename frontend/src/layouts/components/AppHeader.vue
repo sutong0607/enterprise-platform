@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDown, Expand, Fold, Moon, Sunny, SwitchButton } from '@element-plus/icons-vue'
 import { t, useI18n } from '../../i18n'
@@ -7,12 +7,23 @@ import { resetDynamicRoutes } from '../../router'
 import { DEFAULT_PRIMARY_COLOR, THEME_COLOR_PRESETS, useAppStore } from '../../stores/app'
 import { useAuthStore } from '../../stores/auth'
 import { useTabsStore } from '../../stores/tabs'
+import { useNotificationStore } from '../../stores/notifications'
+import NotificationBell from '../../components/NotificationBell.vue'
 
 const route = useRoute()
 const router = useRouter()
 const app = useAppStore()
 const auth = useAuthStore()
 const tabs = useTabsStore()
+const notifications = useNotificationStore()
+
+onMounted(() => {
+  notifications.start()
+})
+
+onBeforeUnmount(() => {
+  notifications.stop()
+})
 const { locale, setLocale } = useI18n()
 
 const displayName = computed(
@@ -37,6 +48,7 @@ function onLocaleCommand(command: string | number | object): void {
 async function onUserCommand(command: string | number | object): Promise<void> {
   if (command !== 'logout') return
   await auth.logout()
+  notifications.reset()
   resetDynamicRoutes()
   tabs.reset()
   await router.replace({ path: '/login' })
@@ -68,6 +80,8 @@ async function onUserCommand(command: string | number | object): Promise<void> {
     </div>
 
     <div class="header-right">
+      <NotificationBell />
+
       <el-dropdown @command="onLocaleCommand">
         <button
           type="button"

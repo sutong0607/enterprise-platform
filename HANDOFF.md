@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-24（Asia/Shanghai）
-> 当前阶段：Stage 6 · 后台管理页面与通用组件 ✅；下一步：Stage 7 · 审计/文件/消息
+> 当前阶段：Stage 7 · 审计/文件/消息 ✅；下一步：Stage 8 · 审批流引擎
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -16,7 +16,7 @@
 | Stage 4 | RBAC/组织/菜单/数据权限 | ✅ |
 | Stage 5 | 前端骨架与权限接入 | ✅ |
 | Stage 6 | 后台管理页面与通用组件 | ✅ |
-| Stage 7 | 审计/文件/消息 | ⬜ |
+| Stage 7 | 审计/文件/消息 | ✅ |
 | Stage 8 | 审批流引擎 | ⬜ |
 | Stage 9 | 表单引擎 | ⬜ |
 | Stage 10 | CRM 业务模块 | ⬜ |
@@ -34,31 +34,136 @@
 - Stage 5 前端接入：Vue 3.5 + Pinia + Vue Router 4 + Element Plus 2.14；新增依赖 `@element-plus/icons-vue`（菜单图标）与 devDeps `vitest` / `@vue/test-utils` / `jsdom` / `axios-mock-adapter`。TanStack Query / VueUse / ECharts 仍留后续阶段。
 - Stage 6 后端新增 `module-iam` 的 `iam.admin.*`（entity/mapper/dto/service/controller，字典/参数/审计/登录日志）与 `V6__admin_pages_rbac.sql`；前端新增 8 个真实 `views/system/*` 页面与 8 个通用组件；未引入新依赖（Vitest 等沿用 Stage 5）。
 
-## 下一步：Stage 7 · 审计 / 文件 / 消息
+## 下一步：Stage 8 · 审批流引擎
 
-Stage 7 目标（STAGES）：审计查询+导出；文件（MinIO 预签名/分片/断点续传/秒传 sha256/图片处理/下载签名/回收站）；
-消息（模板/站内信已读/邮件短信通道抽象/WebSocket Redis Pub/Sub）；定时任务轻量调度；前端上传组件/消息铃铛/通知设置。
-验收：100MB+ 分片上传+续传+秒传；非法类型大小拒绝；签名短时效；站内信实时已读；WS 鉴权；定时任务可触发可重试；审计导出脱敏。准备项：
+Stage 8 目标（STAGES）：流程定义 JSON（节点/审批人规则/条件网关/结束）+ 版本；执行引擎（发起→任务→审批/驳回/转交/加签/撤回→条件流转→结束）；
+审批人规则（指定人/角色/部门负责人/上级/表单字段）；会签与或签；超时提醒自动流转；businessKey 幂等；领域事件；定义 CRUD/发布/发起/待办已办/审批动作/实例查询；
+前端待办/详情/流程设计器。验收：全流程无死锁；会签全过才前进；或签一人过；条件分支正确；转交加签撤回正确；幂等；并发乐观锁；超时触发；测试全绿；事件可达。准备项：
 
-1. 从干净 `main` 新建 `stage-7`；先读 HANDOFF、`docs/STAGES.md` Stage 7、本文件 Stage 6 记录。
-2. **Stage 6 留下的接口状态**：`GET /system/audit-logs`、`GET /system/login-logs` 已可只读分页筛选（`system:audit:list` / `system:loginlog:list`）；
-   导出**未实现**（`system:audit:export`、`system:loginlog:export` 权限/F 节点 V4 已有但无端点）；`@AuditLog` 已用于 Stage 6 的字典/参数写操作，
-   `AuditLogAspect` 已有请求参数脱敏（Stage 2 测试覆盖）；导出复用同一脱敏规则并显式校验导出权限。
-3. 文件：`module-file` 仍是空壳；V1 已有 `sys_file` 表，`sys_config`/`sys_dict_type` 已有 `file_storage_type` 字典，V4 有 `ops:file:*` 权限；
-   Compose 的 MinIO 兼容服务（Silo）本地在跑、`MINIO_*` 在 `.env`；前端 `components/UploadPlaceholder.vue` 在用户表单中占位，Stage 7 替换为真实上传。
-   需要设计预签名上传/分片合并/秒传（sha256）/下载签名/回收站；新增表/列只放 Flyway `V7+`。
-4. 消息/任务：`module-message` 继续空壳，V1 已有 `sys_notification`、`sys_notification_template`、`sys_job`、`sys_job_log`；
-   实现模板、站内信已读、邮件/短信通道抽象、WebSocket（鉴权要复用 JWT 校验，不能绕过）/Redis Pub/Sub、轻量调度与重试；前端铃铛/通知设置。
-5. 不变量：Access 仅 Pinia 内存；Refresh 仅 sessionStorage `ep.auth.refreshToken`；登录请求体 `uuid/code`；`tenantCode` 缺省 `default`。
-   前端菜单/路由/按钮/字典仍来自 `/auth/me` 与 `GET /system/dicts/options/{dictType}`，不硬编码菜单/权限/字典。
-   `DictSelect`/`DictTag` 所在页面需要 `system:dictdata:list`（V6 权限）。
-6. **`@DataScope` 边界**：当前只在 `crm_customer` demo 和 `/system/users` 的 **`list()`** 生效（列表按 `dept_id`；SELF 沿用 `created_by`）。
-   `/system/depts`、`/system/roles`、`/system/menus`、字典/参数/日志等列表保持 `@PreAuthorize` + tenant 归属，不加 dataScope；不要顺手扩散。
-7. 列表现状：`/system/users`、`/system/roles`、`/system/menus`、`/system/depts` 仍返回 List（无后端分页；用户/角色页客户端筛选分页）；
-   只有 `/system/configs`、`/system/dicts/types`、`/system/dicts/data`、`/system/audit-logs`、`/system/login-logs` 使用 `PageResult{list,total,page,size}`。
-   软删除的唯一键不会释放（如 dict_type、config_key、username），重建同名前要评估。
-8. 测试基线：后端 **57 tests**（含 Stage6 5 条）；前端 **8 files / 48 tests**；`pnpm lint` / `format:check` / `build`；CI frontend 已包含 `pnpm test`；Stage 7 不要减少基线。
-   V1–V6 均不可改；新 DDL 只写 Flyway `V7__*.sql`。PASS 后更新 HANDOFF/权限矩阵，commit → `--no-ff` main → tag `stage-7-done`。
+1. 从干净 `main` 新建 `stage-8`；先读 HANDOFF、`docs/STAGES.md` Stage 8（强度 Max）、`docs/STATE.md` 与 Stage 7 交付记录。
+2. **V2 已存在 `wf_*` 表**（流程定义/版本/实例/任务/历史等，见 `backend/admin-api/src/main/resources/db/migration/V2__init_workflow.sql`）；
+   `module-workflow` 仍是空壳；`V4` 已有 `workflow:*` 种子权限码（14 个）与部分菜单，先盘点字段和菜单 componentPath。**V1–V7 不可改，新 DDL 只写 `V8+`**；不手改库。
+3. 模块边界：`module-workflow` 要通过 service 接口调用 IAM（可复用 Stage 7 的 `UserDirectoryService` 模式 / 新增只读服务接口），不跨模块查表；
+   权限用 `@PreAuthorize` + 显式 tenant，`@DataScope` **不要扩散**（当前只在 crm demo 与 `/system/users` 的 `list()`）。
+4. 复用 Stage 7：`@AuditLog`（敏感值已有掩码）、轻量调度 `JobHandler`/`JobScheduler`（可做超时提醒/自动流转，单实例轻量、无分布式锁）、
+   站内信 + WebSocket + Redis Pub/Sub（审批待办提醒）、文件签名 URL（附件）、`PageResult`/Long→String/统一错误规范。
+5. 前端沿用动态路由 `componentPath` + `v-auth` + 通用组件；设计器/待办/详情页放入 `frontend/src/views/workflow/*`；不得硬编码菜单/权限/字典；如需字典走 `/system/dicts/options/{dictType}`。
+6. 测试基线：后端 **71 tests**、前端 **11 files / 57 tests**；`pnpm lint` / `format:check` / `build`；新测试不得减少基线；加强并发/幂等/会签/或签/条件分支覆盖。
+7. PASS 后：更新 HANDOFF/权限矩阵/`docs/STATE.md`/README，写 `docs/stage8-acceptance.md` 与 `docs/evidence/stage8/`；
+   `git add -A` → commit → 合并 `main --no-ff` → tag `stage-8-done`；不引 Spring Cloud、不引 XXL-JOB（XXL-JOB 全项目禁用，轻量调度已用自研）。
+
+## Stage 7 交付记录
+
+### 结论
+
+- 功能：审计/登录日志**同步流式 XLSX 导出**（复用 `system:audit:export` / `system:loginlog:export`、复用 `SensitiveDataMasker`）；
+  文件中心（MinIO 预签名直传 + 确认、分片初始化/上传/查询/合并/中断、sha256 秒传、缩略图、HMAC 短时签名下载、回收站逻辑删/恢复/彻底删、类型/大小/分片校验）；
+  消息中心（站内信列表/未读数/已读/全部已读、通知模板 CRUD、Notifier 通道抽象 + Email/SMS Mock、订阅偏好、WebSocket JWT 握手 + Redis Pub/Sub 多实例广播、轻量调度 sys_job/sys_job_log 手动触发/失败重试/自动重试）；
+  前端真实 `FileUpload`（分片/进度/秒传/断点续传）替换 `UploadPlaceholder`、顶栏 `NotificationBell` 浮层、通知设置页 + 文件/通知/模板/任务 4 个 ops 管理页；审计/登录日志页加导出按钮。
+- **验收：PASS（E 七项全部通过）；FAIL 最小修复清单：无。** 真实 MySQL + Redis + MinIO/Silo 验收：API/WebSocket E2E **58/58**；Playwright UI smoke **13/13**（8 张截图，0 JS 异常）。
+  报告：[`docs/stage7-acceptance.md`](./docs/stage7-acceptance.md)；原始结果与截图：`docs/evidence/stage7/`（`e2e-summary.json`、`ui-summary.json`、`audit-export-15K7RR.xlsx`、`login-export-15K7RR.xlsx`、01–08 PNG）。
+- 门禁：后端 `mvn -B -ntp spotless:check test` → **71 tests / 0 failures / 0 errors**（57 基线 + 新增 14）；前端 `pnpm test` → **11 files / 57 tests**（48 基线 + 9：FileUpload 4 / NotificationBell 2 / NotificationSettings 3），`pnpm lint` / `format:check` / `build` 通过。
+
+### Flyway V7 与权限点（真实 MySQL 已应用，V1–V6 未改）
+
+`backend/admin-api/src/main/resources/db/migration/V7__audit_file_message_job.sql`：
+- 新表 `sys_file_upload`（上传会话：upload_id/mode/file_id/storage_upload_id/bucket/object_key/original_name/file_size/content_type/extension/chunk_size/total_chunks/sha256/status/expires_at/审计列；uk(tenant_id, upload_id)）、
+  `sys_notification_preference`（tenant_id/user_id/notification_type/channel/enabled；uk(tenant,user,type,channel)）。
+- ALTER：`sys_notification` + `link_url`；`sys_job` + `retry_count`/`retry_interval_seconds`；`sys_job_log` + `attempt`/`retry_of`/`trigger_type`。
+- 新权限 3 个（5123–5125）：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`；总权限 122→**125**（ops 17→20）。
+  复用 V4 已有 `ops:file:*`、`ops:notification:*`、`ops:template:*`、`ops:job:*` 与 `system:audit:export`/`system:loginlog:export`（未新增重复码）。
+- 新菜单 3 个（1129–1131）：1129 C「通知设置」`/ops/notification-settings` → `ops/notification-settings/index`（父 1042 运营中心、`ops:notification:settings`）；
+  1130 F「恢复」/1131 F「彻底删除」（父 1043 文件管理）；授 SUPER_ADMIN（role_permission 123–125、role_menu 129–131）。
+- 种子：字典 `notification_type`（13；SYSTEM/TODO/ANNOUNCEMENT 数据 38–40）；模板 `SITE_NOTICE`（1）/`EMAIL_NOTICE`（2）；任务 `系统心跳`（1，system.heartbeat，启用，cron 03:00）/`失败重试演练`（2，system.flaky，status=0 手动，cron 04:00）。
+- 真实库计数：`sys_permission` 125（system 43、ops 20）；`sys_menu` deleted=0 **131**（= role1 role_menu 131；表内总行 140 含 Stage4–6 8 个+ 验收遗留软删菜单）；role1 权限 125；
+  `sys_dict_type` 14 行（13 active）、`sys_dict_data` 42 行（40 active）；Flyway version=7 success=1（日志 `now at version v7`）。
+- `docs/permission-matrix.md` 已同步 125 权限点 / 131 有效菜单 / ops 20 及 Stage 7 接口权限与 WS/文件设计摘要；H2 `test-schema.sql` 同步 7 张表 + V7 列 + 新权限/role1 授权（仅测试，不改生产 V1–V7）。
+
+### A. 审计导出（定案：同步流式 XLSX）
+
+- `GET /system/audit-logs/export`（`system:audit:export`）与 `GET /system/login-logs/export`（`system:loginlog:export`）：
+  参数与列表同筛选（审计 module/username/userId/success/startTime/endTime；登录 username/userId/success/loginType/startTime/endTime；`sortBy/sortOrder` 白名单），不分页；单次最多 50,000 行。
+- **返回**：HTTP 200 二进制 XLSX（`Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`；`Content-Disposition: attachment; filename="audit-logs-YYYYMMDD-HHmmss.xlsx"`；`Cache-Control: no-store`），**不包 Result**；
+  失败（401/403/400）仍统一 `Result` JSON。选择说明：同步流式，不用异步任务/下载链接；POI `SXSSFWorkbook` 写响应流，无中间文件；最大 50k 行有界，更大需缩窄筛选。
+- 脱敏：导出时 `requestParams`/`errorMsg`（审计）与 `message`（登录日志）再走 `SensitiveDataMasker.mask`；真实 E2E 中库里 `remark:"联系人手机 ***"`、导出 XLSX 内 `hasMasked=true`、`hasRawMobile=false`（无 13812345678）。导出动作也 `@AuditLog(module=system, action=audit-export|loginlog-export)`。
+- 代码：`iam/admin/service/LogExcelExporter.java`；`AuditLogQueryService`/`LoginLogQueryService` 拆出 `buildWrapper` 并新增 `exportList`；控制器 `@GetMapping("/export")`。
+
+### B. 文件中心（module-file）
+
+- 存储抽象 `file.storage.FileStorage` → `MinioFileStorage`（MinIO SDK 9.0.4 `MinioAsyncClient`；默认 `platform.file.storage=minio`；启动 `ensureBucket()` 见日志 `Created object-storage bucket enterprise-files`）、
+  `MemoryFileStorage`（仅 test profile，同一状态机）。配置读 `MINIO_ENDPOINT`（默认 http://127.0.0.1:9000）/`MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`/`MINIO_BUCKET`/`MINIO_REGION`（`platform.file.minio.*`）。
+- 接口：`POST /files/uploads/multipart`（初始化 / sha 秒传）、`POST /files/uploads/direct`（MinIO 预签名 PUT，900s）、`GET /files/uploads/{uploadId}`（断点进度）、
+  `PUT /files/uploads/{uploadId}/parts/{partNumber}`（octet-stream 分片，可重传）、`POST .../complete`（合并/确认直传，校验片大小/sha）、`POST .../abort`；
+  `GET /files`、`/files/trash`、`/files/stats`、`/files/{id}`、`/files/{id}/download`、`/files/{id}/thumbnail`；`DELETE /files/{id}`、`POST /files/{id}/restore`、`DELETE /files/{id}/purge`；
+  `GET /files/signed-download`（permitAll + HMAC 自校验，无 Bearer）。
+- 权限：upload/init/part/complete `ops:file:upload`；list/trash/stats/get `ops:file:list`；download/thumbnail `ops:file:download`；delete `ops:file:delete`；restore/purge 为 V7 新 `ops:file:restore`/`ops:file:purge`。
+  `@AuditLog`：file-delete/restore/purge/upload-init/upload-complete/presign。
+- 校验：扩展名白名单 + Content-Type 白名单（含 octet-stream，须有合法扩展名）；单文件默认 1 GiB；分片 5–32 MiB、默认 5 MiB、≤10,000 片；每片实际字节必须等于期望大小、partNumber 不越界；空/无扩展名/非法内容类型 400；会话 24h 过期。
+- 秒传：init 带合法 sha256 → `findDuplicate`（tenant, sha256, SUCCESS, deleted=0, 对象仍存在）→ `instant=true` 返回原 file 记录不建会话；complete 并发再查一次，若相同 sha 的旧文件存在 → 删新对象，返回旧文件（`duplicate=true`，新行改 DUPLICATE）。
+- 下载签名：`FileUrlSigner` HMAC-SHA256（`platform.security.jwt.secret`）签 `v1|tenantId|fileId|variant|w|h|expires(epoch秒)`；返回 `/api/files/signed-download?...&signature=...`；
+  校验 `expires`（过期 403 “下载链接已过期，请重新获取”）+ HMAC（无效 403 “下载链接无效”）；`FileQueryService.openSigned` 用签名 tenant 设置 `TenantContext` 后按 id 查（租户插件 + 归属）；缩略图 `variant=thumb`。
+  TTL `platform.file.download-url-seconds` 默认 60s；验收用 `FILE_DOWNLOAD_URL_SECONDS=5` 实测过期 403（有效期内 200、篡改签名 403）。
+- 缩略图：Thumbnailator 生成 PNG（≤1024，请求 16~1024，保持比例），缓存对象 `thumbs/{fileId}/{w}x{h}.png`，仅 jpg/jpeg/png/gif/bmp；不存在则生成；返回签名 URL。
+- 回收站：DELETE→`deleted=1`（对象保留）→ `/files/trash` 可见；restore 需对象仍存在→`deleted=0`；purge 仅 deleted=1 行：删对象 + 显式 SQL 物理删 `sys_file`（活跃文件 purge→404）。MyBatis-Plus 默认逻辑删过滤 deleted 行，故回收站用显式 mapper SQL（`selectDeletedPage`/`findDeletedById`/`restoreById`/`purgeHard`，全部显式 tenant）。
+- 验收实测：直传 PUT→complete SUCCESS；105 MiB（21×5 MiB）分片后前 8 片中断→progress 返回 [1..8]→按缺口续传→complete SUCCESS→同 sha init `instant=true` 同 fileId→下载流式 sha256 一致；非法/超大/坏 MIME/坏 chunk 400；缩略图 64×64（136B PNG）；软删→恢复→purge 404。
+- 关键文件：`module-file/.../file/{config,entity,mapper,dto,service,storage,controller}`（`FileStorage`、`MinioFileStorage`、`MemoryFileStorage`、`FileUploadService`、`FileQueryService`、`FileUrlSigner`、`FileProperties`、`FileController`、`FileUploadController`、`FileSignedDownloadController`）。
+
+### C. 消息中心（module-message）
+
+- 站内信 personal（仅登录，self-scope）：`GET /notifications`（page/size/isRead/notificationType，channel=SITE、receiver=当前用户）、`GET /notifications/unread-count`、`POST /notifications/{id}/read`（幂等）、`POST /notifications/read-all`。
+- 管理：`GET /notifications/admin/list`（`ops:notification:list`，receiverId/isRead/type/channel 过滤）、`POST /notifications/admin/{id}/read`（`ops:notification:read`）、`POST /notifications/send`（`ops:notification:send`，`@AuditLog`）。
+  发送字段 `{receiverId, notificationType?, title?, content?, channels?, templateCode?, templateParams?, linkUrl?}`；接收人经 `iam.rbac.service.UserDirectoryService.existsActiveUser` 校验（跨模块服务接口，非查表）；
+  linkUrl 只允许站内绝对路径；标题≤255、内容≤10000；返回 `{notificationIds, deliveredChannels, skippedChannels}`；偏好关闭的通道进 skipped、不落库不发送；SITE 落库 + WS 推送，EMAIL/SMS 走 `Notifier`。
+- 模板：`/ops/notification-templates` 全 CRUD（`ops:template:list/create/update/delete`）；分页 keyword/channel/status；`templateCode` 唯一（含软删 `countAnyByCode` 检查）、`{{var}}` 渲染；V7 种子 SITE_NOTICE/EMAIL_NOTICE。
+- 通道抽象：`notification.Notifier` 接口；`EmailNotifier`/`SmsNotifier` @Component（Mock，仅 `[MOCK EMAIL]`/`[MOCK SMS]` 日志）；按 channel 注册分发；SITE 由服务落库。
+- 订阅偏好：V7 `sys_notification_preference`；`GET/PUT /notifications/preferences`（仅认证、仅本人）；默认 3 类型×3 通道=9 全开；PUT 数组 upsert；发送时 `NotificationPreferenceService.isEnabled` 逐通道判断。
+- WebSocket：`/ws/notifications?token=<AccessToken>`（也接受握手头 Authorization）；`NotificationWebSocketConfig` `@EnableWebSocket`、handler + `JwtHandshakeInterceptor`；
+  握手复用 `JwtService.parseAccessToken` + `AuthStore.isAccessTokenBlacklisted`，缺失/非法/过期/黑名单→HTTP 401 拒绝 upgrade；`SecurityConfig` 仅 permitAll `/ws/**` 与 `/files/signed-download`（WS 认证由 interceptor 完成）。
+  首帧 `{"type":"connected","userId","unreadCount","heartbeatSeconds":25}`；pong；断开清理；广播：`MessagePushPublisher`（默认 `RedisPushPublisher` `StringRedisTemplate.convertAndSend("platform:ws:notification", json)`，`RedisMessageListenerContainer` 订阅→`PushDispatcher`→本地 `NotificationSessionRegistry`；多实例各订各投本地 session）；
+  `@Profile("test")` 用 `LocalPushPublisher`。消息 type=notification（data: id/title/content/notificationType/linkUrl/createdAt 字符串；unreadCount）、unread、connected、pong。
+  前端 `stores/notifications.ts`：start() 拉 unread/recent + 连 WS；收到信封更新；断线指数退避重连（5s 起，max 30s，重连取当前内存 AccessToken）；25s 心跳 ping；stop/reset 清资源。`components/NotificationBell.vue`：el-badge 未读（>99→99+，0 隐藏）、popover 最近 10 条、全部已读、设置、查看全部、点条目已读+linkUrl跳转/兜底 /ops/notification；AppHeader 挂载 start、退出 reset。
+  真实验收：目标用户 WS 连接→send→收到 notification unreadCount=1→read→收到 unread 0；无 token/非法 token curl 握手 401、WS 客户端未 open；偏好关闭 SITE 时 skipped。后端集成用 `RANDOM_PORT` 真 WebSocket 覆盖。
+- 轻量调度：`JobScheduler` 单守护线程 ScheduledExecutorService 每 `platform.message.poll-interval-ms`(默认 30s) 扫 sys_job（status=1）：缺 next_run_at 只计算不立刻执行；到期先推进 next_run 再执行；跨租户扫描 `@InterceptorIgnore` + 每次显式 `TenantContext.Snapshot`；`platform.message.scheduler-enabled` / `JOB_SCHEDULER_ENABLED` 可配，test 关闭。
+  handler 白名单 `JobHandlerRegistry`（`system.heartbeat` 成功；`system.flaky` attempt1 失败/attempt≥2 成功），不反射任意 bean。
+  接口：`GET /ops/jobs`、`GET /ops/jobs/{id}`、`POST /ops/jobs`、`PUT /ops/jobs/{id}`、`DELETE /ops/jobs/{id}`、`POST /ops/jobs/{id}/execute`、`GET /ops/jobs/logs`（jobId/success 过滤分页）、`POST /ops/jobs/logs/{logId}/retry`（仅 success=0，`attempt=原+1`、`retry_of`、`trigger_type=RETRY`）；权限 `ops:job:list/create/update/delete/execute/log`。
+  自动重试：job.retry_count 0~5（`retry_interval_seconds` 0~3600）失败后本次触发内重试到 retry_count+1；每次尝试独立 `sys_job_log`（success/message≤2000/duration/start_at/end_at/attempt/trigger_type）；每次更新 job.last_run_at；create/update 校验注册 handler + Spring Cron 6 段。
+  V7 种子任务 id=1 系统心跳（启用，03:00）、id=2 失败重试演练（status=0 手动，system.flaky，retry_count=0）；真实 E2E：触发 id=2→log fail attempt1→日志列表查到→retry log→success attempt2→两条记录（evidence.job）。
+- 前端 ops 页：`views/ops/file/index.vue`（标签 文件/回收站、统计、上传弹窗 FileUpload、下载/缩略图/删除/恢复/彻底删、v-auth）、`views/ops/notification/index.vue`（admin 列表筛选 + 发送弹窗 + 标记已读）、
+  `views/ops/template/index.vue`（CRUD + 筛选）、`views/ops/job/index.vue`（CRUD + 手动执行确认 + 日志弹窗 + 失败日志重试 + 分页）、`views/ops/notification-settings/index.vue`（3×3 开关 + 保存 + 错误重试、字典标签）。
+  另有 `api/files.ts`、`api/message.ts`、`types/ops.ts`、`utils/download.ts`（saveBlob/timestampForFile）、`api/system.ts` 加 exportAuditLogs/exportLoginLogs、audit/loginlog 页加导出按钮；`UploadPlaceholder.vue` 删除，user 表单头像接真实 FileUpload（form.avatar 传文件 id）。
+- WS 备注：长连接握手时鉴权，登出后的旧连接不会主动踢（新连接/重连会被 401 拒）；单实例调度无分布式锁（多实例 Cron 可能重复，Stage13/14 再加固）；Email/SMS 为 Mock。
+
+### 测试与验收证据
+
+- 后端新增 **14**：`Stage7FileAndExportIntegrationTests` 8（分片/续传/秒传/缺片 400/坏类型大小 MIME 坏 chunk；直传预签名+确认+sha 不符；签名下载有效/篡改/过期；PNG 缩略图+尺寸/非图 400；回收站软删恢复 purge；审计/登录导出脱敏 XLSX；仅 list 权限可查但 export 403）；
+  `Stage7MessageJobWebSocketIntegrationTests` 6（WS 推送/未读/已读/全部已读；无/坏/黑名单 token 握手拒；模板渲染+偏好 9 组合+跳过+恢复；受限用户 inbox 可读但 send/jobs/templates 403；手动失败→日志→重试成功→成功日志不可重试；自动重试 retryCount=1 + 心跳 + 未知 handler/坏 Cron 400）。
+  → **71 tests（57 基线 + 14）/0 failures/0 errors**（`mvn -B -ntp spotless:check test`）。
+- 前端新增 **9**（→ **11 files / 57 tests**，48 基线）：`FileUpload.spec.ts` 4（秒传、多分片+进度+complete、按 progress 跳过已上传分片续传、非法类型/超大本地拒）、`NotificationBell.spec.ts` 2（API 未读徽标+WS 信封更新+0 隐藏；全部已读清徽标）、`NotificationSettings.spec.ts` 3（字典 3×2 矩阵、切换开关保存全量矩阵、失败重试）；`pnpm lint`/`format:check`/`build` 通过。
+- 真实 E2E（`/tmp/s7-e2e-acceptance.cjs` 临时脚本；RID `15K7RR`）：`docs/evidence/stage7/e2e-summary.json` **58/58 PASS**（含 7 项 required + 前置/extra）；UI Playwright `/tmp/s7-ui-smoke.cjs`：`ui-summary.json` **13/13 PASS**，截图 `01-bell-popover.png` … `08-notification-settings.png`（铃铛浮层/通知页/文件页/上传后/模板/任务/任务日志/通知设置）。
+- E 七项对应：① 105 MiB 21 片（8 片后断点→progress [1..8]→续传余 13 片→complete SUCCESS→同 sha instant 同 fileId→下载 sha 一致）② exe/3GiB/坏 MIME/坏 chunk 400 ③ 下载 TTL5s→200；篡改 sig 403；过期 403 ④ 新用户 WebSocket 收到 notification（unread 1）→read→unread push 0→接口 0 ⑤ 无 token/坏 token 握手 401、WS 未 open ⑥ job id2 execute→fail attempt1→logs 查到→retry→success attempt2→两条 ⑦ config-create 审计脱敏（库里/导出 `***`、无原手机号）→导出 XLSX 200 attachment 可解析 34 行含本次。**总体 PASS；FAIL 最小修复清单：无。**
+- 验收中发现并修复的真实问题：`PushMessage.createdAt` 用 `LocalDateTime` 经 Jackson 3 序列化为空格格式，Redis 监听 `JsonMapper.readValue` 反序列化失败被 `PushDispatcher` 丢弃 → 改为已格式化 `String`（`NotificationService.TIME_FORMAT`）后推送到 WS 成功；前端 `MultipartInitResponse.chunkSize` 实际是 Long→String，类型改 `LongValue` 并 `Number(...)` 归一；其余为验收脚本断言修正（epoch 秒过期边界、PNG 秒传分支、xlsx helper）。
+- 文档：`docs/stage7-acceptance.md`、`docs/permission-matrix.md`、`docs/STATE.md`、`README.md`、`frontend/README.md` 已更新。
+
+### 关键文件（Stage 7）
+
+- 迁移：`backend/admin-api/src/main/resources/db/migration/V7__audit_file_message_job.sql`
+- 审计导出：`module-iam/.../iam/admin/service/LogExcelExporter.java`、`AuditLogQueryService.java`、`LoginLogQueryService.java`、`admin/controller/AuditLogAdminController.java`、`LoginLogAdminController.java`
+- 文件：`module-file/src/main/java/com/enterprise/platform/file/**`（config/entity/mapper/dto/service/storage/controller，`FileStorage/MinioFileStorage/MemoryFileStorage/FileUploadService/FileQueryService/FileUrlSigner`）
+- 消息：`module-message/src/main/java/com/enterprise/platform/message/**`（config/entity/mapper/dto/service/notification/ws/job/controller，`NotificationService/NotificationPreferenceService/NotificationTemplateService/JobService/JobScheduler/Notifier/EmailNotifier/SmsNotifier/NotificationWebSocketHandler/JwtHandshakeInterceptor/RedisPushPublisher/RedisPushConfig`）
+- IAM 跨模块服务：`module-iam/.../iam/rbac/service/UserDirectoryService.java`；`SecurityConfig` 仅新增 permitAll `/files/signed-download`、`/ws/**`。
+- 测试：`backend/admin-api/src/test/java/.../Stage7FileAndExportIntegrationTests.java`、`Stage7MessageJobWebSocketIntegrationTests.java`；`test-schema.sql`、`application-test.yml`
+- 前端：`frontend/src/components/{FileUpload,NotificationBell}.vue`、`components/__tests__/{FileUpload,NotificationBell}.spec.ts`、`stores/notifications.ts`；
+  `views/ops/{file,notification,template,job,notification-settings}/index.vue`（+`notification-settings/__tests__`）；`api/{files,message}.ts`、`types/ops.ts`、`utils/download.ts`；`AppHeader.vue`、`api/system.ts`、audit/loginlog 页、user 页、`vite.config.ts`（/ws 代理）。
+- 证据：`docs/evidence/stage7/`（`e2e-summary.json`、`ui-summary.json`、`audit-export-15K7RR.xlsx`、`login-export-15K7RR.xlsx`、8 张 PNG）；`docs/stage7-acceptance.md`。
+
+### 本地验收残留（仅 data / 未手改 schema；后端 8080 与 Vite 5173 已停）
+
+- Flyway v7；`sys_permission` 125 / 有效菜单 131 / role1 权限 125、菜单 131。
+- 文件：`sys_file` 5 行 = 有效 4（`s7-ui-small.txt`、`s7e2e-big-15k7rr.txt` 105 MiB、`s7e2e-direct-15k7rr.txt`、`s7e2e-photo-15inry.png`）+ 1 ABORTED（`s7e2e-big-15he20.txt`，失败轮次初始化，已 abort）；`sys_file_upload` 16 行（15 COMPLETED + 1 ABORTED）。
+  验收后已用 API DELETE+purge 清理 8 个失败轮次文件（含 3 个早期 105 MiB 大对象）与旧 UI 上传副本；对象存储只保留上述有效对象（Silo `enterprise-files` bucket）。
+- 用户：`s7e2e_*` 验收用户 5 个（`s7e2e_15k7rr` 为最终第 4 项接收用户；其余为早期失败轮次）；`sys_notification` 8、`sys_notification_preference` 4、模板 2 种子、任务 2 种子、`sys_job_log` 8（E2E 触发失败/重试等）、`sys_config` `s7e2e_*` 4 条（脱敏导出验证）。
+- 审计/登录日志新增若干验收行（module=system 的 config-create、file-delete/purge、file-upload init/complete、template/job 操作等）；登录日志新增 admin + s7e2e 用户记录；Redis `auth:*` 验收后清理。
+- 早期失败轮次产生的文件/证据已清理，最终 `e2e-summary.json` / `ui-summary.json` 对应上述残留；未手工改库（只 Flyway V7 + API 写数据）。
 
 ## Stage 6 交付记录
 

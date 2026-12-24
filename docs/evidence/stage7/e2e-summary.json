@@ -1,0 +1,793 @@
+{
+  "stage": 7,
+  "generatedAt": "2026-12-24T06:00:27.616Z",
+  "rid": "15K7RR",
+  "overall": "PASS",
+  "totalChecks": 58,
+  "passedChecks": 58,
+  "failures": [],
+  "requiredItems": {
+    "1": {
+      "title": "上传 100MB+ 文件：分片成功 + 断点续传 + 秒传(sha256)生效",
+      "passed": true
+    },
+    "2": {
+      "title": "非法类型/超大文件 → 后端拒绝",
+      "passed": true
+    },
+    "3": {
+      "title": "下载签名 URL 短时效、过期失效",
+      "passed": true
+    },
+    "4": {
+      "title": "发站内信给某用户 → 实时收到、可标已读（未读数变化）",
+      "passed": true
+    },
+    "5": {
+      "title": "无 token 连 WebSocket → 被拒",
+      "passed": true
+    },
+    "6": {
+      "title": "手动触发定时任务 + 查 sys_job_log → 有记录、失败可重试",
+      "passed": true
+    },
+    "7": {
+      "title": "导出审计日志 → 可下载且敏感字段已脱敏",
+      "passed": true
+    }
+  },
+  "checks": [
+    {
+      "item": "setup",
+      "name": "admin 登录成功并拿到 Access Token",
+      "passed": true,
+      "evidence": {
+        "userId": "1",
+        "tokenLength": 4215
+      }
+    },
+    {
+      "item": "extra",
+      "name": "POST /files/uploads/direct 返回 MinIO PUT 预签名地址",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "uploadId": "c5f653a319da49a3a90ca2fdbba3647c",
+        "uploadUrlHost": "127.0.0.1:9000",
+        "expiresInSeconds": 900
+      }
+    },
+    {
+      "item": "extra",
+      "name": "浏览器式 PUT 直传 MinIO 返回 200",
+      "passed": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "item": "extra",
+      "name": "直传确认后落 sys_file 且状态 SUCCESS",
+      "passed": true,
+      "evidence": {
+        "fileId": "2135978850694127617",
+        "uploadStatus": "SUCCESS",
+        "sha256": "14e1d56a89c54fc816113b709cf4479501a308fed3f9110909c1d3dd3da13a9f"
+      }
+    },
+    {
+      "item": "3",
+      "name": "前置：直传文件已落库",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "3",
+      "name": "GET /files/{id}/download 返回短时效签名 URL（TTL=5s）",
+      "passed": true,
+      "evidence": {
+        "expiresInSeconds": 5,
+        "expiresAt": "2026-12-24 14:00:22.000"
+      }
+    },
+    {
+      "item": "3",
+      "name": "签名 URL 有效期内可下载且内容一致",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "bytes": 38,
+        "contentType": "text/plain"
+      }
+    },
+    {
+      "item": "3",
+      "name": "篡改 signature 返回 403 且拒绝下载",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "code": 403,
+        "message": "下载链接无效"
+      }
+    },
+    {
+      "item": "3",
+      "name": "等待 TTL 过期后同一 URL 返回 403（过期失效）",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "code": 403,
+        "message": "下载链接已过期，请重新获取",
+        "waitedMs": 5852,
+        "expiresEpoch": 1798092022
+      }
+    },
+    {
+      "item": "1",
+      "name": "初始化分片上传：100MB+ 文件、totalChunks=21、instant=false",
+      "passed": true,
+      "evidence": {
+        "fileSize": 110100480,
+        "chunkSize": 5242880,
+        "totalChunks": 21,
+        "uploadId": "1aa475f34b924a5a8b2ec7c142ff3831"
+      }
+    },
+    {
+      "item": "1",
+      "name": "上传前 8 片后模拟中断：进度接口可查询已上传分片（1..8）",
+      "passed": true,
+      "evidence": {
+        "status": "UPLOADING",
+        "uploadedParts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "totalChunks": 21
+      }
+    },
+    {
+      "item": "1",
+      "name": "断点续传：根据进度计算待上传分片并续传剩余 13 片",
+      "passed": true,
+      "evidence": {
+        "missing": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ]
+      }
+    },
+    {
+      "item": "1",
+      "name": "续传后已上传分片为全部 21 片",
+      "passed": true,
+      "evidence": {
+        "uploadedPartCount": 21
+      }
+    },
+    {
+      "item": "1",
+      "name": "合并分片成功：sys_file.uploadStatus=SUCCESS，大小/sha256 正确",
+      "passed": true,
+      "evidence": {
+        "fileId": "2135978876065472513",
+        "fileSize": "110100480",
+        "sha256": "0b390f5d8996e2a25c7180edd28efd34ff2d3805618ca5c22e85c664cd5ee44d",
+        "duplicate": false
+      }
+    },
+    {
+      "item": "1",
+      "name": "相同 sha256 再次初始化 → 秒传 instant=true 并返回同一 fileId",
+      "passed": true,
+      "evidence": {
+        "instant": true,
+        "returnedFileId": "2135978876065472513",
+        "uploadId": null
+      }
+    },
+    {
+      "item": "1",
+      "name": "下载合并后的对象并流式 sha256：与上传前 sha256 一致",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "downloadedBytes": 110100480,
+        "sha256Matches": true
+      }
+    },
+    {
+      "item": "2",
+      "name": "非法扩展名 .exe 被拒绝（400）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "不支持的文件类型：.exe"
+      }
+    },
+    {
+      "item": "2",
+      "name": "超过单文件大小上限（3GB > 1GB）被拒绝（400）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "文件大小超过上限：最大 1024 MB"
+      }
+    },
+    {
+      "item": "2",
+      "name": "不在白名单的 Content-Type 被拒绝（400）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "不支持的文件类型（Content-Type）：application/x-msdownload"
+      }
+    },
+    {
+      "item": "2",
+      "name": "分片大小低于 5MB 下限被拒绝（400）",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "分片大小必须在 5MB~32MB 之间"
+      }
+    },
+    {
+      "item": "4",
+      "name": "创建验收接收用户",
+      "passed": true,
+      "evidence": {
+        "userId": "2135978888740659202",
+        "username": "s7e2e_15k7rr"
+      }
+    },
+    {
+      "item": "4",
+      "name": "接收用户可登录并取得 Access Token",
+      "passed": true,
+      "evidence": {
+        "userId": "2135978888740659202"
+      }
+    },
+    {
+      "item": "4",
+      "name": "带 JWT 连接 WebSocket 成功并收到 connected（unreadCount=0）",
+      "passed": true,
+      "evidence": {
+        "connected": true,
+        "unreadCount": 0,
+        "heartbeatSeconds": 25
+      }
+    },
+    {
+      "item": "4",
+      "name": "发送前未读数=0",
+      "passed": true,
+      "evidence": {
+        "unread": 0
+      }
+    },
+    {
+      "item": "4",
+      "name": "管理员 POST /notifications/send 给目标用户发站内信成功",
+      "passed": true,
+      "evidence": {
+        "notificationIds": [
+          "2135978890267385857"
+        ],
+        "delivered": [
+          "SITE"
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "item": "4",
+      "name": "目标用户 WebSocket 实时收到 notification 推送（经 Redis Pub/Sub 广播）",
+      "passed": true,
+      "evidence": {
+        "type": "notification",
+        "title": "S7 E2E 实时消息 15K7RR",
+        "unreadCount": 1,
+        "linkUrl": "/ops/notification"
+      }
+    },
+    {
+      "item": "4",
+      "name": "发送后未读数=1（未读接口）",
+      "passed": true,
+      "evidence": {
+        "unread": 1
+      }
+    },
+    {
+      "item": "4",
+      "name": "目标用户站内信列表可查到未读消息",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "notificationId": "2135978890267385857",
+        "title": "S7 E2E 实时消息 15K7RR"
+      }
+    },
+    {
+      "item": "4",
+      "name": "POST /notifications/{id}/read 标记已读成功",
+      "passed": true,
+      "evidence": {
+        "notificationId": "2135978890267385857",
+        "isRead": 1,
+        "readAt": "2026-12-24 14:00:26.689"
+      }
+    },
+    {
+      "item": "4",
+      "name": "标记已读后 WebSocket 收到 unread 推送（unreadCount=0）",
+      "passed": true,
+      "evidence": {
+        "event": {
+          "tenantId": 1,
+          "userId": 2135978888740659200,
+          "type": "unread",
+          "data": null,
+          "unreadCount": 0
+        }
+      }
+    },
+    {
+      "item": "4",
+      "name": "标记已读后未读数=0",
+      "passed": true,
+      "evidence": {
+        "unread": 0
+      }
+    },
+    {
+      "item": "4",
+      "name": "已读列表包含该消息（isRead=1）",
+      "passed": true,
+      "evidence": {
+        "readListIds": [
+          "2135978890267385857"
+        ]
+      }
+    },
+    {
+      "item": "extra",
+      "name": "订阅偏好默认 9 个组合全部开启",
+      "passed": true,
+      "evidence": {
+        "pairs": 9
+      }
+    },
+    {
+      "item": "extra",
+      "name": "关闭 SYSTEM×SITE 订阅后发送被跳过（skippedChannels 包含 SITE）",
+      "passed": true,
+      "evidence": {
+        "skipped": [
+          "SITE"
+        ],
+        "ids": []
+      }
+    },
+    {
+      "item": "extra",
+      "name": "被偏好跳过的消息不增加未读数",
+      "passed": true,
+      "evidence": {
+        "unread": 0
+      }
+    },
+    {
+      "item": "5",
+      "name": "无 token 的 WebSocket 握手被 HTTP 401 拒绝",
+      "passed": true,
+      "evidence": {
+        "httpStatus": "401"
+      }
+    },
+    {
+      "item": "5",
+      "name": "非法 token 的 WebSocket 握手被 HTTP 401 拒绝",
+      "passed": true,
+      "evidence": {
+        "httpStatus": "401"
+      }
+    },
+    {
+      "item": "5",
+      "name": "使用 WebSocket 客户端无 token 连接无法建立（opened=false）",
+      "passed": true,
+      "evidence": {
+        "opened": false,
+        "closeInfo": {
+          "code": 1006,
+          "reason": ""
+        }
+      }
+    },
+    {
+      "item": "6",
+      "name": "V7 种子任务「失败重试演练」存在（system.flaky）",
+      "passed": true,
+      "evidence": {
+        "jobId": "2",
+        "jobName": "失败重试演练",
+        "invokeTarget": "system.flaky"
+      }
+    },
+    {
+      "item": "6",
+      "name": "手动触发失败任务：返回 success=0、attempt=1、triggerType=MANUAL",
+      "passed": true,
+      "evidence": {
+        "jobLogId": "2135978890879754242",
+        "success": 0,
+        "attempt": 1,
+        "triggerType": "MANUAL",
+        "message": "模拟失败：首次执行失败，可手动重试"
+      }
+    },
+    {
+      "item": "6",
+      "name": "GET /ops/jobs/logs 可从 sys_job_log 查到失败记录",
+      "passed": true,
+      "evidence": {
+        "total": 7,
+        "logId": "2135978890879754242",
+        "success": 0
+      }
+    },
+    {
+      "item": "6",
+      "name": "失败日志可重试：retry 返回 success=1、attempt=2、triggerType=RETRY、retryOf=原日志",
+      "passed": true,
+      "evidence": {
+        "retryLogId": "2135978890959446018",
+        "success": 1,
+        "attempt": 2,
+        "triggerType": "RETRY",
+        "retryOf": "2135978890879754242",
+        "message": "执行成功"
+      }
+    },
+    {
+      "item": "6",
+      "name": "重试后 sys_job_log 有两次尝试记录（失败 → 成功）",
+      "passed": true,
+      "evidence": {
+        "total": 8,
+        "attempts": [
+          {
+            "id": "2135978890959446018",
+            "attempt": 2,
+            "success": 1,
+            "triggerType": "RETRY"
+          },
+          {
+            "id": "2135978890879754242",
+            "attempt": 1,
+            "success": 0,
+            "triggerType": "MANUAL"
+          },
+          {
+            "id": "2135978762739572738",
+            "attempt": 2,
+            "success": 1,
+            "triggerType": "RETRY"
+          },
+          {
+            "id": "2135978762664075265",
+            "attempt": 1,
+            "success": 0,
+            "triggerType": "MANUAL"
+          },
+          {
+            "id": "2135978677087690753",
+            "attempt": 2,
+            "success": 1,
+            "triggerType": "RETRY"
+          },
+          {
+            "id": "2135978676991221761",
+            "attempt": 1,
+            "success": 0,
+            "triggerType": "MANUAL"
+          }
+        ]
+      }
+    },
+    {
+      "item": "7",
+      "name": "创建参数配置以产生真实审计日志（remark 含手机号）",
+      "passed": true,
+      "evidence": {
+        "configId": "2135978891039137794",
+        "configKey": "s7e2e_15k7rr"
+      }
+    },
+    {
+      "item": "7",
+      "name": "审计日志已落库且 requestParams 含本次配置键",
+      "passed": true,
+      "evidence": {
+        "auditId": "2135978891047526402",
+        "action": "config-create"
+      }
+    },
+    {
+      "item": "7",
+      "name": "库内审计 requestParams 已将手机号脱敏为 ***（无原文手机号）",
+      "passed": true,
+      "evidence": {
+        "sample": "{\"args\":[{\"configKey\":\"s7e2e_15k7rr\",\"configName\":\"S7 E2E 脱敏导出\",\"configValue\":\"demo\",\"isSystem\":0,\"remark\":\"联系人手机 ***\"}]}"
+      }
+    },
+    {
+      "item": "7",
+      "name": "GET /system/audit-logs/export 返回 200 且为 XLSX 附件",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "contentDisposition": "attachment; filename=\"audit-logs-20261224-140026.xlsx\"; filename*=UTF-8''audit-logs-20261224-140026.xlsx",
+        "bytes": 8284
+      }
+    },
+    {
+      "item": "7",
+      "name": "导出的 XLSX 可解析，包含表头与本次审计记录",
+      "passed": true,
+      "evidence": {
+        "sheet": "audit-logs",
+        "rowCount": 34,
+        "header": [
+          "ID",
+          "TraceId",
+          "用户ID",
+          "用户名",
+          "模块",
+          "资源",
+          "动作",
+          "请求方法",
+          "请求URI",
+          "请求参数（脱敏）",
+          "结果",
+          "错误信息（脱敏）",
+          "IP",
+          "User-Agent",
+          "耗时(ms)",
+          "时间"
+        ]
+      }
+    },
+    {
+      "item": "7",
+      "name": "导出文件中敏感手机号已脱敏为 ***，且不含原文手机号",
+      "passed": true,
+      "evidence": {
+        "hasMasked": true,
+        "hasRawMobile": false,
+        "textLength": 10893
+      }
+    },
+    {
+      "item": "extra",
+      "name": "GET /system/login-logs/export 返回 XLSX 附件（同步流式导出）",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "bytes": 6486
+      }
+    },
+    {
+      "item": "extra",
+      "name": "登录日志导出文件可解析且包含 admin 登录记录",
+      "passed": true,
+      "evidence": {
+        "sheet": "login-logs",
+        "rowCount": 50,
+        "header": [
+          "ID",
+          "用户ID",
+          "用户名",
+          "登录类型",
+          "结果",
+          "IP",
+          "User-Agent",
+          "消息（脱敏）",
+          "时间"
+        ]
+      }
+    },
+    {
+      "item": "extra",
+      "name": "PNG 图片已落库（秒传或直传）",
+      "passed": true,
+      "evidence": {
+        "fileId": "2135978597819539457",
+        "mode": "instant"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "GET /files/{id}/thumbnail 返回签名 URL",
+      "passed": true,
+      "evidence": {
+        "width": 64,
+        "height": 64
+      }
+    },
+    {
+      "item": "extra",
+      "name": "缩略图 URL 可下载 image/png 且内容为有效 PNG",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 136
+      }
+    },
+    {
+      "item": "extra",
+      "name": "删除文件 → 逻辑删除并可于回收站查询",
+      "passed": true,
+      "evidence": {
+        "deletedFileId": "2135978893895458817",
+        "trashTotal": 1
+      }
+    },
+    {
+      "item": "extra",
+      "name": "回收站可恢复文件",
+      "passed": true,
+      "evidence": {
+        "fileId": "2135978893895458817"
+      }
+    },
+    {
+      "item": "extra",
+      "name": "恢复后回收站不再包含该文件",
+      "passed": true,
+      "evidence": {
+        "trashTotal": 0
+      }
+    },
+    {
+      "item": "extra",
+      "name": "彻底删除后记录不可访问（404）且对象被删除",
+      "passed": true,
+      "evidence": {
+        "purgeStatus": 200,
+        "getAfterPurge": 404
+      }
+    }
+  ],
+  "evidence": {
+    "directUpload": {
+      "fileId": "2135978850694127617",
+      "originalName": "s7e2e-direct-15k7rr.txt",
+      "size": 38,
+      "sha256": "14e1d56a89c54fc816113b709cf4479501a308fed3f9110909c1d3dd3da13a9f"
+    },
+    "signedDownload": {
+      "urlSample": "/api/files/signed-download?tenantId=1&fileId=2135978850694127617&expires=1798092022&signature=8993e6651fa94e40ac4550c9d80b0428b15e04de3e3e85…",
+      "ttlSeconds": 5,
+      "validStatus": 200,
+      "tamperStatus": 403,
+      "expiredStatus": 403
+    },
+    "bigUpload": {
+      "fileId": "2135978876065472513",
+      "uploadId": "1aa475f34b924a5a8b2ec7c142ff3831",
+      "size": 110100480,
+      "chunkSize": 5242880,
+      "totalChunks": 21,
+      "interruptedAfterParts": 8,
+      "uploadedAfterResume": 21,
+      "instantSecondCall": true,
+      "sha256Match": true
+    },
+    "validation": {
+      "exe": "不支持的文件类型：.exe",
+      "oversize": "文件大小超过上限：最大 1024 MB",
+      "badMime": "不支持的文件类型（Content-Type）：application/x-msdownload",
+      "badChunk": "分片大小必须在 5MB~32MB 之间"
+    },
+    "notification": {
+      "receiverId": "2135978888740659202",
+      "username": "s7e2e_15k7rr",
+      "title": "S7 E2E 实时消息 15K7RR",
+      "pushedVia": "websocket",
+      "unreadBefore": 0,
+      "unreadAfterSend": 1,
+      "unreadAfterRead": 0,
+      "readNotificationId": "2135978890267385857",
+      "template": "notification(unreadCount) + unread push",
+      "preferencesSkipVerified": true
+    },
+    "wsAuth": {
+      "noTokenHttpStatus": "401",
+      "invalidTokenHttpStatus": "401",
+      "noTokenOpened": false
+    },
+    "job": {
+      "seedJobId": "2",
+      "failedLogId": "2135978890879754242",
+      "recoveredLogId": "2135978890959446018",
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": 0
+        },
+        {
+          "attempt": 2,
+          "success": 1
+        }
+      ],
+      "logsApiTotal": 8
+    },
+    "auditExport": {
+      "file": "docs/evidence/stage7/audit-export-15K7RR.xlsx",
+      "sheet": "audit-logs",
+      "rowCount": 34,
+      "header": [
+        "ID",
+        "TraceId",
+        "用户ID",
+        "用户名",
+        "模块",
+        "资源",
+        "动作",
+        "请求方法",
+        "请求URI",
+        "请求参数（脱敏）",
+        "结果",
+        "错误信息（脱敏）",
+        "IP",
+        "User-Agent",
+        "耗时(ms)",
+        "时间"
+      ],
+      "hasMasked": true,
+      "hasRawMobile": false,
+      "sampleRow": "{\"args\":[{\"configKey\":\"s7e2e_15k7rr\",\"configName\":\"S7 E2E 脱敏导出\",\"configValue\":\"demo\",\"isSystem\":0,\"remark\":\"联系人手机 ***\"}]}"
+    },
+    "loginExport": {
+      "file": "docs/evidence/stage7/login-export-15K7RR.xlsx",
+      "sheet": "login-logs",
+      "rowCount": 50
+    },
+    "thumbnail": {
+      "fileId": "2135978597819539457",
+      "width": 64,
+      "height": 64,
+      "bytes": 136
+    },
+    "recycle": {
+      "fileId": "2135978893895458817",
+      "softDelete": "ok",
+      "trashListed": true,
+      "restore": "ok",
+      "purge": "ok"
+    }
+  }
+}

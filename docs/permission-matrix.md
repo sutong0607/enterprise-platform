@@ -1,6 +1,6 @@
 # 权限矩阵 · Stage 4（RBAC / 组织 / 菜单 / 数据范围）
 
-> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
+> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24；Stage 7 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
 > `sys_permission`、`sys_menu` / `sys_role_menu`、`sys_role` / `sys_user_role` / `sys_role_permission`。
 > 本文档是设计基线，不替代数据库。
 >
@@ -29,7 +29,7 @@
 
 | 角色 / 类别 | 来源 | data_scope | 权限点 | 菜单 |
 | --- | --- | --- | --- | --- |
-| `SUPER_ADMIN` | V4 种子 + Stage 6 V6 追加 | `1` ALL | 122 / 122 全部权限（含全部 43 个 `system:*`） | 全部 128 个菜单节点 |
+| `SUPER_ADMIN` | V4 种子 + V6 追加 + V7 追加 | `1` ALL | 125 / 125 全部权限（含全部 43 个 `system:*`、20 个 `ops:*`） | 全部 131 个有效菜单节点 |
 | 新建角色（不传 dataScope，不配授权） | `POST /system/roles` 默认 | `4` SELF | 0（需显式调用授权接口） | 0（需显式分配菜单） |
 | Stage 4 数据范围验收角色（`S4RT-*_SCOPE_{ALL,DEPT,CHILD,SELF,CUSTOM}`） | 验收 API 创建，仅 demo 登录用 | 1 / 2 / 3 / 4 / 5 | 0（demo 接口仅要求 authenticated）；用于证明结果集差异 | 无需菜单 |
 | Stage 4 授权缓存验收角色（`S4RT-*_GRANT`） | 验收 API 创建 | `4` SELF | 初始 0；grant 后 `system:user:list`，revoke 后回到 0 | 无 |
@@ -89,7 +89,13 @@
 | 参数配置查看/新增/修改/删除 | `system:config:list`、`system:config:create`、`system:config:update`、`system:config:delete` | ✅ | — | — | — |
 | 审计日志查询 | `system:audit:list` | ✅ | — | — | — |
 | 登录日志查询 | `system:loginlog:list` | ✅ | — | — | — |
-| 审计/登录日志导出（Stage 7 预留） | `system:audit:export`、`system:loginlog:export` | ✅ | — | — | — |
+| 审计/登录日志导出（Stage 7 已实现，同步流式 XLSX） | `system:audit:export`、`system:loginlog:export` | ✅ | — | — | — |
+| 文件管理查看/上传/下载/删除（Stage 7） | `ops:file:list`、`ops:file:upload`、`ops:file:download`、`ops:file:delete` | ✅ | — | — | — |
+| 文件回收站恢复/彻底删除（Stage 7 V7 新） | `ops:file:restore`、`ops:file:purge` | ✅ | — | — | — |
+| 消息通知查看/发送/标记已读（Stage 7） | `ops:notification:list`、`ops:notification:send`、`ops:notification:read` | ✅ | — | — | — |
+| 通知设置页（Stage 7 V7 新） | `ops:notification:settings` | ✅ | — | — | — |
+| 通知模板查看/新增/修改/删除（Stage 7） | `ops:template:list`、`ops:template:create`、`ops:template:update`、`ops:template:delete` | ✅ | — | — | — |
+| 定时任务查看/新增/修改/删除/执行/日志（Stage 7） | `ops:job:list`、`ops:job:create`、`ops:job:update`、`ops:job:delete`、`ops:job:execute`、`ops:job:log` | ✅ | — | — | — |
 
 接口与权限点对应：
 
@@ -139,8 +145,8 @@
   `F` 按钮节点沿用 `permissionCode`（旧契约）并新增 `perms` 别名；`/system/menus` 额外返回 `redirect,status`。
 - 角色分配菜单使用 `PUT /system/roles/{id}/menus` 或 `/assign` 的 `menuIds`；菜单与权限**分别**分配，若只给菜单
   不给 `sys_role_permission` 中对应权限码，带该权限码的菜单/按钮不会出现在 `/auth/me`（已有集成测试覆盖）。
-- `SUPER_ADMIN` 的 128 个菜单/122 个权限来自 V4 种子 + V6 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
-  权限成立。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
+- `SUPER_ADMIN` 的 **131 个有效菜单 / 125 个权限**来自 V4 种子 + V6/V7 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单；V7 新增 3 个 `ops` 权限与 3 个菜单：1129 通知设置 C、1130/1131 文件恢复/彻底删 F）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
+  权限成立（`sys_menu` deleted=0 计 131；表内总行 140，另 9 个是 Stage 4–6 验收的软删菜单）。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
 
 ## 5. 缓存失效与租户校验
 
@@ -157,10 +163,10 @@
 - `sys_user` 已有 `UNIQUE (tenant_id, username)`（Stage 1 的 `uk_user_tenant_username`）；本阶段未新增重复约束，
   并在登录查询/测试中按 `(tenant_id, username)` 使用它。
 
-## 6. 完整权限点清单（122 个，按 module）
+## 6. 完整权限点清单（125 个，按 module）
 
 > `SUPER_ADMIN` 拥有下表全部；其他角色只应通过 `/system/roles/{id}/permissions` 显式授予。权限码格式始终
-> `module:resource:action`。Stage 4 基线 118 个；Stage 6 由 Flyway `V6__admin_pages_rbac.sql` 新增 4 个 `system:dictdata:*`，共 122 个，并授予 `SUPER_ADMIN`。
+> `module:resource:action`。Stage 4 基线 118 个；Stage 6 V6 新增 4 个 `system:dictdata:*`（122）；**Stage 7 V7 新增 3 个：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`（125）**，均授予 `SUPER_ADMIN`。
 
 | module | 数量 | 权限码 |
 | --- | --- | --- |
@@ -170,7 +176,7 @@
 | form | 5 | `form:definition:create`, `form:definition:delete`, `form:definition:list`, `form:definition:publish`, `form:definition:update` |
 | knowledge | 4 | `knowledge:document:create`, `knowledge:document:delete`, `knowledge:document:list`, `knowledge:document:update` |
 | openplatform | 4 | `openplatform:app:create`, `openplatform:app:delete`, `openplatform:app:list`, `openplatform:app:update` |
-| ops | 17 | `ops:file:delete`, `ops:file:download`, `ops:file:list`, `ops:file:upload`, `ops:job:create`, `ops:job:delete`, `ops:job:execute`, `ops:job:list`, `ops:job:log`, `ops:job:update`, `ops:notification:list`, `ops:notification:read`, `ops:notification:send`, `ops:template:create`, `ops:template:delete`, `ops:template:list`, `ops:template:update` |
+| ops | 20 | `ops:file:delete`, `ops:file:download`, `ops:file:list`, `ops:file:purge`, `ops:file:restore`, `ops:file:upload`, `ops:job:create`, `ops:job:delete`, `ops:job:execute`, `ops:job:list`, `ops:job:log`, `ops:job:update`, `ops:notification:list`, `ops:notification:read`, `ops:notification:send`, `ops:notification:settings`, `ops:template:create`, `ops:template:delete`, `ops:template:list`, `ops:template:update` |
 | report | 14 | `report:dashboard:create`, `report:dashboard:delete`, `report:dashboard:list`, `report:dashboard:share`, `report:dashboard:update`, `report:dataset:create`, `report:dataset:delete`, `report:dataset:execute`, `report:dataset:list`, `report:dataset:update`, `report:subscription:create`, `report:subscription:delete`, `report:subscription:list`, `report:subscription:update` |
 | search | 1 | `search:global:query` |
 | system | 43 | `system:audit:export`, `system:audit:list`, `system:config:create`, `system:config:delete`, `system:config:list`, `system:config:update`, `system:dept:create`, `system:dept:delete`, `system:dept:list`, `system:dept:update`, `system:dict:create`, `system:dict:delete`, `system:dict:list`, `system:dict:update`, `system:dictdata:create`, `system:dictdata:delete`, `system:dictdata:list`, `system:dictdata:update`, `system:loginlog:export`, `system:loginlog:list`, `system:menu:create`, `system:menu:delete`, `system:menu:list`, `system:menu:update`, `system:permission:create`, `system:permission:delete`, `system:permission:list`, `system:permission:update`, `system:role:assign`, `system:role:create`, `system:role:delete`, `system:role:list`, `system:role:update`, `system:tenant:create`, `system:tenant:delete`, `system:tenant:list`, `system:tenant:update`, `system:user:create`, `system:user:delete`, `system:user:export`, `system:user:list`, `system:user:reset`, `system:user:update` |
@@ -199,10 +205,25 @@
   - 字典类型：`GET/POST /system/dicts/types`，`GET/PUT/DELETE /system/dicts/types/{id}`（现有 `system:dict:*`）
   - 字典数据：`GET/POST /system/dicts/data`，`GET/PUT/DELETE /system/dicts/data/{id}`、`GET /system/dicts/options/{dictType}`（`system:dictdata:*`；options 仅返回启用项并按 sortNo）
   - 参数配置：`GET/POST /system/configs`，`GET/PUT/DELETE /system/configs/{id}`（`system:config:*`）
-  - 审计日志：`GET /system/audit-logs`（`system:audit:list`，只读，分页 + module/username/userId/success/startTime/endTime；导出留 Stage 7）
-  - 登录日志：`GET /system/login-logs`（`system:loginlog:list`，只读，分页 + username/userId/success/loginType/startTime/endTime；导出留 Stage 7）
+  - 审计日志：`GET /system/audit-logs`（`system:audit:list`，只读，分页 + module/username/userId/success/startTime/endTime；导出端点为 Stage 7 的 `GET /system/audit-logs/export`，见 §9）
+  - 登录日志：`GET /system/login-logs`（`system:loginlog:list`，只读，分页 + username/userId/success/loginType/startTime/endTime；导出端点为 Stage 7 的 `GET /system/login-logs/export`，见 §9）
   - 列表响应为后端 `PageResult{list,total,page,size}`；`page/size/sortBy/sortOrder` 排序字段有白名单；时间格式 `yyyy-MM-dd HH:mm:ss`。
 - **用户列表数据范围（Stage 6 接入）**：`UserAdminService.list()` 加 `@DataScope` 并 `DataScopeCriteria.apply(wrapper)`；`/system/users` 的 **list 是唯一**接入 `@DataScope` 的管理列表，其余列表与 `/system/users/{id}`、写接口仍只有 `@PreAuthorize` + `tenant_id` 归属校验。真实 MySQL 验收（同批用户）：`ALL=21 / DEPT=4 / DEPT_AND_CHILDREN=5 / SELF=1 / CUSTOM=2`。其他管理列表未加 `@DataScope`。
 - 前端：8 个 `system/*` 页面（user/dept/role/menu/dict/config/audit/loginlog）已替换 `RoutePlaceholder`；通用组件 `components/{SearchForm,ProTable,EditDialog,DictSelect,DictTag,PermissionTreeSelect,ConfirmDelete,UploadPlaceholder}.vue` 与 `stores/dict.ts`；字典下拉/标签全部来自 `GET /system/dicts/options/{dictType}`，不在页面硬编码枚举。
 - 验收：见 [docs/stage6-acceptance.md](./stage6-acceptance.md) 与 `docs/evidence/stage6/`；八项（管理页 CRUD、分页/每页数/列头排序、批量二次确认、字典接口、角色菜单重登、空态/断网重试、无权限按钮隐藏、用户列表数据范围）全部 PASS。
 - 测试：后端 **57 tests**（52 基线 + `Stage6AdminApiIntegrationTests` 5 条：字典 CRUD、参数 CRUD/分页排序筛选、审计/登录日志过滤与租户隔离、用户列表五类范围、无权限 403）；前端 **8 files / 48 tests**（40 基线 + ProTable 6 + DictSelect 2）。
+
+
+## 9. Stage 7 追加：审计导出 / 文件 / 消息 / 调度
+
+- **Flyway V7**（`V7__audit_file_message_job.sql`，真实 MySQL version=7 success=1；V1–V6 未改）：新表 `sys_file_upload`、`sys_notification_preference`；ALTER `sys_notification.link_url`、`sys_job.retry_count/retry_interval_seconds`、`sys_job_log.attempt/retry_of/trigger_type`；新权限 3 个（5123–5125，见 §6 ops 20）、新菜单 3 个（1129–1131，授 SUPER_ADMIN role_menu 129–131 / role_permission 123–125）；字典 `notification_type`（`SYSTEM`/`TODO`/`ANNOUNCEMENT`）；模板与任务种子各 2。
+- 有效菜单 `deleted=0` 131（role1 `sys_role_menu` 131）；总权限 125（role1 `sys_role_permission` 125）；`system` 43、`ops` 20、其他不变。数据范围 `@DataScope` 未扩散（仍是 crm demo + `/system/users` 的 list）。
+- **审计导出（同步流式）**：`GET /system/audit-logs/export` → `system:audit:export`；`GET /system/login-logs/export` → `system:loginlog:export`；筛选参数与对应 list 相同 + 排序白名单；单次 ≤50,000 行。HTTP 200 返回 XLSX 字节（Content-Type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`，`Content-Disposition: attachment; filename="audit-logs|login-logs-<时间>.xlsx"`，`Cache-Control: no-store`），**不包 Result**；401/403/400 仍是 Result JSON。`requestParams`/`errorMsg`/`message` 复用 `SensitiveDataMasker.mask`；导出本身 `@AuditLog`。不采用异步任务/下载链接。
+- **文件接口权限**：`POST /files/uploads/multipart|direct`、`GET /files/uploads/{id}`、`PUT /files/uploads/{id}/parts/{n}`、`POST /files/uploads/{id}/complete|abort` → `ops:file:upload`；`GET /files`、`/files/trash`、`/files/stats`、`/files/{id}`、`/files/{id}/download`、`/files/{id}/thumbnail` → list/download 各自；`DELETE /files/{id}` → `ops:file:delete`；`POST /files/{id}/restore` → `ops:file:restore`（V7）；`DELETE /files/{id}/purge` → `ops:file:purge`（V7）。
+  `GET /files/signed-download` 为 **permitAll + HMAC 签名校验**（`FileUrlSigner`，HMAC-SHA256，签名覆盖 tenantId/fileId/variant/width/height/expires；过期或无效 → 403；`/api` 前缀供前端同源代理）。`GET /files/{id}/download` 返回此短时效 URL（默认 60s）。
+- **消息接口权限**：个人 `GET /notifications`、`GET /notifications/unread-count`、`POST /notifications/{id}/read`、`POST /notifications/read-all`、`GET/PUT /notifications/preferences` → **仅登录（self-scope）**；
+  `POST /notifications/send` → `ops:notification:send`；`GET /notifications/admin/list` → `ops:notification:list`；`POST /notifications/admin/{id}/read` → `ops:notification:read`；模板 CRUD → `ops:template:list/create/update/delete`；任务 → `ops:job:list/create/update/delete/execute/log`。
+  页面：`/ops/file`（component `ops/file/index`）、`/ops/notification`（`ops/notification/index`）、`/ops/template`（`ops/template/index`）、`/ops/job`（`ops/job/index`）、`/ops/notification-settings`（V7 菜单 1129，`ops/notification-settings/index`，需 `ops:notification:settings`）。
+- **WebSocket 鉴权**：`/ws/notifications?token=<AccessToken>`（或 Authorization 头）；`JwtHandshakeInterceptor` 复用 `JwtService.parseAccessToken` + `AuthStore.isAccessTokenBlacklisted`；无/非法/过期/黑名单 → HTTP 401，不 upgrade；`SecurityConfig` 仅 permitAll `/ws/**`（认证由 interceptor 完成）。推送默认经 Redis Pub/Sub 频道 `platform:ws:notification`（多实例广播），`@Profile("test")` 用本地 publisher；事件 type = connected/notification/unread/pong。详情见 `docs/stage7-acceptance.md`。
+- 轻量调度：`JobScheduler`（单实例无分布式锁；`platform.message.scheduler-enabled` 可关闭），`JobHandlerRegistry` 白名单 `system.heartbeat` / `system.flaky`；`retry_count` 自动重试 + `POST /ops/jobs/logs/{logId}/retry` 手动重试仅失败日志；`trigger_type` MANUAL/SCHEDULE/RETRY、`attempt`、`retry_of`。
+- 验收：`docs/stage7-acceptance.md` + `docs/evidence/stage7/`（E 七项全 PASS，58/58 API/WS + 13/13 UI）；后端 71 tests（57+14）、前端 57（48+9）。`@DataScope` 边界未变：文件/通知/模板/任务列表只用 `@PreAuthorize` + tenant 归属。

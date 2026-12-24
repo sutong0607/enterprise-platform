@@ -24,6 +24,14 @@
       <artifactId>module-iam</artifactId>
     </dependency>
     <dependency>
+      <groupId>com.enterprise.platform</groupId>
+      <artifactId>module-file</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.enterprise.platform</groupId>
+      <artifactId>module-message</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>

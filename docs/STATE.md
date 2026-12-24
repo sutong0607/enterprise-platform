@@ -5,59 +5,64 @@
 
 ## 当前目标
 
-**Stage 6（后台管理页面与通用组件）已完成并通过验收**；下一步 Stage 7（审计 / 文件 / 消息），等待用户明确指令后从 `main` 开 `stage-7`。
+**Stage 7（审计 / 文件 / 消息）已完成并通过验收**；下一步 Stage 8（审批流引擎），等用户明确指令后再从干净 `main` 开 `stage-8`。
 
-## Stage 6 已完成
+## Stage 7 已完成（tag 前状态）
 
-- 后端新增 `module-iam/.../iam/admin/{entity,mapper,dto,service,controller}`：字典类型 + 字典数据（含 `GET /system/dicts/options/{dictType}`）、
-  参数配置、审计日志只读查询、登录日志只读查询；全部 `@PreAuthorize` + 显式 tenant 归属；字典/配置写操作带 `@AuditLog(module=system)`。
-- Flyway `V6__admin_pages_rbac.sql` 已真实应用（version=6 success=1）：新增 4 个权限 `system:dictdata:list/create/update/delete`、
-  3 个 F 菜单（1126/1127/1128，父 1030 字典管理）并授 SUPER_ADMIN；新增 `log_result`/`yes_no` 字典种子。
-  当前 **122 权限点 / 128 菜单 / SUPER_ADMIN 122+128**；V1–V5 未改；`docs/permission-matrix.md` 已同步。
-- `/system/users` 的 `list()` 接入 `@DataScope`（`DataScopeCriteria.apply(wrapper)`；DEPT/CHILD/CUSTOM 按 `sys_user.dept_id`，SELF 沿用 `created_by`，ALL 无条件）；
-  真实 MySQL 五范围结果 **ALL 21 / DEPT 4 / DEPT_AND_CHILDREN 5 / SELF 1 / CUSTOM 2**；其他管理列表未加 @DataScope。
-- 前端通用组件（`frontend/src/components`）：`ProTable`（分页/列头排序/列设置/密度/多选/骨架/错误重试/空态）、`SearchForm`、`EditDialog`、`DictSelect`、`DictTag`、
-  `PermissionTreeSelect`（menu/permission/dept）、`ConfirmDelete`、`UploadPlaceholder`；`stores/dict.ts` 字典 options 缓存；`types/system.ts`、`api/system.ts`、`utils/{table,format,confirm}.ts`。
-- 8 个真实页面 `frontend/src/views/system/*/index.vue`（user/dept/role/menu/dict/config/audit/loginlog），由 `/auth/me` componentPath 自动映射；
-  用户页含部门（含子树）/角色/状态筛选、部门/角色绑定、重置密码、启禁用、勾选批量删除；角色分配弹窗为菜单/权限点/自定义部门三树；其余页面 CRUD/筛选/分页按任务。
-  字典下拉与标签全部走 `/system/dicts/options/{dictType}`，不硬编码枚举；无权限按钮用 `v-auth`。
-- 测试：后端 **57 tests**（52 基线 + `Stage6AdminApiIntegrationTests` 5：字典 CRUD、参数 CRUD/分页排序筛选、审计/登录日志过滤租户隔离、用户列表五范围、无权限 403）；
-  前端 **8 files / 48 tests**（40 基线 + ProTable 6 + DictSelect 2）；`pnpm lint` / `format:check` / `build` 通过；`mvn -B -ntp spotless:check test` 通过。
-- 真实 E2E：Playwright 五脚本共 **62/62** checks（A1 11/A2 16/A3 22/B 8/C 5）+ 初始化 12 项范围 API 断言；见 `docs/stage6-acceptance.md`、
-  `docs/evidence/stage6/`（JSON + 12 张截图）。8 项验收全 PASS，最小修复清单无。
-- 阶段内修复：`PermissionTreeSelect` 权限点分组 `disabled:true` 会经 Element Plus 传播禁用所有子节点 → 去掉 disabled、隐藏组 checkbox、emit 时过滤 `module:*`；
-  菜单模式自动补祖先目录；ProTable 单测 mock 参数类型；`data-testid` 位置等。
-- 残留（仅 data）：核心 `S6E2E_P0V8GQI_*` 角色 5、用户 9、部门 3，`s6page_p0v8gqi_00..11` 参数 12（审计 system 24、s6 登录日志约 26）；失败/调试残留与未用 batch 已清理；
-  V1–V6 未手改 schema；`auth:*` Redis 清空；8080/5173 已停。成员角色最终授权为 工作台+参数管理（页面标题「参数配置」）/config:list，不再含 user:list。
+- **A 审计导出**：`GET /system/audit-logs/export`（`system:audit:export`）与 `GET /system/login-logs/export`（`system:loginlog:export`）。
+  **定案：同步流式 XLSX**（POI `SXSSFWorkbook` 直接写响应流，单次 ≤50,000 行；HTTP 200 + `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` + `Content-Disposition: attachment; filename="audit-logs-<时间>.xlsx"`，不包 Result；失败仍标准 Result JSON）。
+  筛选参数/排序白名单与列表一致；`requestParams`/`errorMsg`/`message` 导出时再过 `SensitiveDataMasker.mask`；导出动作也 `@AuditLog`。
+  实现：`iam/admin/service/LogExcelExporter` + 两个 QueryService 的 `exportList`（共用筛选 wrapper）+ 控制器 `@GetMapping("/export")`。
+- **B 文件中心**：新 `FileStorage` 抽象 → `MinioFileStorage`（MinIO SDK 9.0.4；`MINIO_*` 配置，启动 `ensureBucket()` 创建 `enterprise-files`）/ `MemoryFileStorage`（仅 test）。
+  接口：`POST /files/uploads/multipart`、`POST /files/uploads/direct`、`GET /files/uploads/{id}`、`PUT .../parts/{n}`（octet-stream）、`POST .../complete`、`POST .../abort`、`GET /files`、`/files/trash`、`/files/stats`、`/files/{id}`、`/files/{id}/download`、`/files/{id}/thumbnail`、`DELETE /files/{id}`、`POST /files/{id}/restore`、`DELETE /files/{id}/purge`、`GET /files/signed-download`。
+  预签名直传→确认落 `sys_file`；分片 init/upload/listParts/complete/abort；sha256 秒传（init instant + complete 并发去重）；Thumbnailator 缩略图；**HMAC 自签下载 URL**（默认 60s，过期/篡改 403；`/api/files/signed-download?...`）；回收站软删/恢复/purge；扩展名+Content-Type 白名单、1GiB、5–32MiB 分片、≤10000 片、每片字节精确校验。
+  权限复用 `ops:file:list/upload/download/delete`，V7 新增 `ops:file:restore`、`ops:file:purge`。
+- **C 消息中心**：个人站内信 `GET /notifications` / `unread-count` / `{id}/read` / `read-all`（仅认证，self-scope）；管理 `GET /notifications/admin/list`、`POST /notifications/admin/{id}/read`、`POST /notifications/send`（ops 权限）；
+  模板 `/ops/notification-templates` 全 CRUD（`{{var}}` 渲染、软删唯一检查）；`Notifier` 接口 + `EmailNotifier`/`SmsNotifier` Mock（日志），SITE 落库；订阅偏好 `GET/PUT /notifications/preferences`（3 类型 × 3 通道，默认全开，V7 `sys_notification_preference`）。
+  **WebSocket** `/ws/notifications?token=<AccessToken>`：握手复用 `JwtService.parseAccessToken` + `AuthStore` 黑名单，无/坏/过期 → HTTP 401；`@EnableWebSocket` + handler；`SecurityConfig` 只 permitAll `/ws/**`（拦截器鉴权）。
+  Redis Pub/Sub 频道 `platform:ws:notification`：`RedisPushPublisher` + `RedisMessageListenerContainer` → `PushDispatcher` → 本地 session 注册表（多实例各订各投）；test profile 用 LocalPushPublisher。信封 type=connected/notification/unread/pong；createdAt 用格式化 String；心跳 25s、重连指数退避（5s→30s）。
+  前端 `stores/notifications.ts` + `NotificationBell.vue`（未读徽标>99→99+、popover 最近 10 条、全部已读、跳转 linkUrl、设置/查看全部）；`AppHeader` 挂载 start/退出 reset。
+  **轻量调度**：`JobScheduler` 单守护线程 30s 轮询 sys_job（status=1；缺 next_run 只算不执行；到期先推进再执行；跨租户显式上下文）；handler 白名单 `system.heartbeat`/`system.flaky`；
+  `POST /ops/jobs/{id}/execute` 手动触发、`POST /ops/jobs/logs/{logId}/retry` 仅失败可重试（attempt+1、retryOf、RETRY）；`retry_count` 0~5 自动重试、`retry_interval_seconds`；`attempt/retry_of/trigger_type` V7 增列；`GET /ops/jobs/logs` 查询 sys_job_log；V7 种子任务 id1 系统心跳、id2 失败重试演练。
+- **前端**：`FileUpload.vue`（multipart 分片并发顺序/进度/秒传/断点续传 resumable 会话 localStorage + 进度查询、继续上传）替换 `UploadPlaceholder.vue`（已删；用户表单头像接 `form.avatar`=fileId）；
+  新增 `views/ops/{file,notification,template,job,notification-settings}/index.vue` 5 页；`api/files.ts`、`api/message.ts`、`types/ops.ts`、`utils/download.ts`；audit/loginlog 页加导出按钮；Vite `/ws` 代理。
+- **Flyway V7**（仅新增，V1–V6 未改；真实 MySQL version=7 success=1）：`sys_file_upload`、`sys_notification_preference`；ALTER `sys_notification.link_url`、`sys_job.retry_count/retry_interval_seconds`、`sys_job_log.attempt/retry_of/trigger_type`；新权限 3（5123–5125）；
+  新菜单 3（1129 通知设置 C、1130/1131 文件恢复/彻底删 F，父 1042/1043）；授 SUPER_ADMIN；字典 `notification_type`（13）+3 数据；模板 2；任务 2。
+  真实库：权限 **125**（system 43、ops 20），**有效菜单 131**（deleted=0；表内 140 含早期 9 个软删），role1 权限 125、菜单 131。
+- **测试**：后端 **71**（57 基线 + `Stage7FileAndExportIntegrationTests` 8 + `Stage7MessageJobWebSocketIntegrationTests` 6）；
+  前端 **11 files / 57 tests**（48 基线 + FileUpload 4 + NotificationBell 2 + NotificationSettings 3）；`mvn -B -ntp spotless:check test`、`pnpm lint`、`format:check`、`build` 全绿。
+- **真实验收**：`docs/evidence/stage7/e2e-summary.json` **58/58 PASS**（7 项 required 全过：105MiB 21 片断点续传/秒传/下载 sha；非法类型/超限 400；签名 TTL5s 过期 403；WS 实时推送→已读→unread 0；无 token 401；job 触发失败→日志→重试成功；审计导出脱敏 XLSX 34 行无原手机号）；
+  `ui-summary.json` **13/13 PASS**（8 张截图；铃铛、5 个 ops 页、FileUpload 真实 UI 上传成功、日志弹窗、设置 9 开关、0 JS 异常）。**总体 PASS，FAIL 最小修复清单：无**；报告 `docs/stage7-acceptance.md`。
+- 验收中修复：`PushMessage.createdAt` LocalDateTime → 格式化 String（Redis JSON 反序列化）；`FileUpload` 的 `chunkSize` Number 归一；验收脚本边界修正（epoch 秒、秒传分支、xlsx helper）。
 
 ## 未完成 / 已知边界
 
-- Stage 7 未开始：审计导出（权限 `system:audit:export`、`system:loginlog:export` V4 已有但无端点）、文件（`module-file` 空壳；V1 已有 `sys_file`）、
-  消息（`module-message` 空壳；`sys_notification`/`sys_notification_template`）、调度（`sys_job`/`sys_job_log`）、前端上传替换 `UploadPlaceholder`、消息铃铛/通知设置。
-- `/system/users`、`/system/roles`、`/system/menus`、`/system/depts` 仍为 List（无后端分页；用户/角色页客户端筛选分页）；只有 configs/dicts types+data/audit/login logs 返回
-  `PageResult{list,total,page,size}`。
-- `@DataScope` 仍只接入 `crm_customer` demo 与 `/system/users` **list()**；其余管理列表只有 @PreAuthorize + tenant，不要顺手扩散。
-- 含 `DictSelect`/`DictTag` 的页面/角色需要 `system:dictdata:list`（V6 权限）才能取字典 options；否则接口 403、下拉为空。
-- 软删除表唯一键不释放（dict_type / config_key / username 等）；重建同名资源前须知。
-- 仍保留：Access 仅 Pinia 内存、Refresh 仅 sessionStorage、登录请求体 `uuid/code`；`DictSelect` 不硬编码；`PageResult` 用 `list/total/page/size`，Long ID 保持字符串。
-- 其他阶段边界/踩坑见 HANDOFF Stage 4/5/6 记录与 `docs/permission-matrix.md`。
+- 审计导出为同步流式、50k 行上限（大导出需缩窄筛选；异步导出留后续）；
+- 文件：直传的 MIME/扩展名是初始化声明值，不嗅探字节；缩略图仅常见位图（webp 不行）；purge 是删对象+删 DB 行（尽力而为）；会话 24h；单文件 1GiB/分片 5–32MiB 可配；
+- 消息：Email/SMS 仅 Mock 日志；订阅偏好只在发送时按通道过滤；WS 只握手时鉴权（登出后旧连接不主动踢，重连会被拒）；调度器单实例轻量无分布式锁（多实例 Cron 可能重复，Stage13/14 加固）；
+- `@DataScope` 仍只在 crm demo 与 `/system/users` **list()**；新增文件/通知/模板/任务列表均仅 `@PreAuthorize` + tenant，不要扩散；
+- V1–V6 未改；未手改库（只 Flyway V7 + API 写数据）；软删唯一键不释放的既有约定不变；`PageResult` 用 `list/total/page/size`，Long→String 不变；Access 仅 Pinia 内存、Refresh 仅 sessionStorage 不变；
+- 残留 data（见 HANDOFF/验收报告 H）：`s7e2e_*` 用户 5、`sys_notification` 8、偏好 4、`sys_job_log` 8、`sys_config` s7e2e 4、有效文件 4 + 1 ABORTED（`s7e2e-big-15k7rr.txt` 105MiB 等）；早期失败轮次文件已 purge 清理；8080/5173 已停；Redis `auth:*` 已清。
+- Stage 8 未开始（审批流引擎，强度 Max）；不得跳阶段；新 DDL 只写 `V8+`。
 
-## 下一步：Stage 7（准备项）
+## 下一步：Stage 8（准备项）
 
-1. 从干净 `main` 建 `stage-7`；读 HANDOFF、STAGES Stage 7、本文件。
-2. 审计导出：`/system/audit-logs`、`/system/login-logs` 查询已可用；导出端点与 `system:audit:export`/`system:loginlog:export` 尚未用；复用 `AuditLogAspect` 的脱敏规则，导出必须鉴权 + tenant。
-3. 文件：`module-file` 空壳，V1 有 `sys_file`、`ops:file:*` 权限、`file_storage_type` 字典；MinIO 兼容服务（Silo）本地运行、`.env` 的 `MINIO_*`；前端 `components/UploadPlaceholder.vue` 待替换为真实上传（预签名/分片续传/秒传 sha256/下载签名/回收站/图片处理）。
-4. 消息/任务：`module-message` 空壳，V1 已有 `sys_notification`、`sys_notification_template`、`sys_job`、`sys_job_log`；WS 鉴权复用 JWT 校验，不能绕过认证；前端消息铃铛/通知设置。
-5. 新 DDL 只放 Flyway `V7+`，V1–V6 不可改；不要给其他管理列表加 @DataScope；不硬编码菜单/权限/字典。
-6. 保持基线：后端 57 tests、前端 48 tests/8 files、lint/format/build；CI `.github/workflows/frontend.yml` 已含 `pnpm test`。PASS 后更新 HANDOFF/权限矩阵，commit → `--no-ff` main → tag `stage-7-done`。
+1. 从干净 `main` 新建 `stage-8`；读 HANDOFF、`docs/STAGES.md` Stage 8、本文件。
+2. 盘点 V2 `wf_*` 表与 V4 `workflow:*` 权限/菜单；`module-workflow` 目前空壳；V1–V7 不可改，新 DDL 只写 `V8+`。
+3. 范围：流程定义 JSON/版本、执行引擎（发起→任务→审批/驳回/转交/加签/撤回→条件网关→结束）、审批人规则（指定人/角色/部门负责人/上级/表单字段）、会签/或签、超时提醒/自动流转、businessKey 幂等、领域事件、定义 CRUD/发布/待办已办/实例查询、前端待办/详情/流程设计器。
+4. 验收：无死锁；会签全过才前进/或签一人过；条件分支/转交/加签/撤回正确；幂等；并发乐观锁；超时触发；测试全绿；事件可达。
+5. 保持后端 71 / 前端 57 基线；模块边界（workflow 通过 service 接口用 IAM，如 Stage7 的 `UserDirectoryService` 模式）；复用 @AuditLog、JobHandler/JobScheduler（超时提醒）、通知+WS（待办提醒）、文件下载签名（附件）；不引 Spring Cloud/XXL-JOB；`@DataScope` 不扩散。
+6. PASS 后：`docs/stage8-acceptance.md` + `docs/evidence/stage8/` → HANDOFF 标 ✅ → 权限矩阵 → commit → `--no-ff` main → tag `stage-8-done`。
 
-## 踩过的坑（Stage 6 新增）
+## 踩过的坑（Stage 7 新增）
 
-- Element Plus `el-tree` 的节点 `disabled` 会向下传播：权限点按 module 分组不能用 disabled 组节点（否则所有权限 checkbox 都不可点）；组 id 用 `module:*` 合成并在 emit 前过滤，展示层隐藏组 checkbox。
-- `el-input` 的 `data-testid` 落在内部 `<input>` 上；`el-select` 的落在根元素；E2E 选择器分别用 `[data-testid=…]` / 先点击根再选 `.el-select-dropdown:visible .el-select-dropdown__item`。
-- Element Plus 弹窗二次确认：`ConfirmDelete`/`confirmAction` 用 `ElMessageBox.confirm`；确认后重新拉列表的 GET 要在点确认前 `waitForResponse` 挂好。
-- `@DataScope` 在自调用/非代理调用不生效（需通过 Spring bean 代理的 `UserAdminService.list()`）；测试/真实验收用真实登录 + `/system/users`。
-- 前端新建部门/菜单时后端根 path 为 `/{id}/`、子为 `/{parentId}/{childId}/`（不是固定 `/1/...`）；移动后递归刷新 path。
-- 新建菜单时前端发送空字符串的 routePath 等字段，后端可能返回 `""` 而不是 `null`（显示/逻辑用 falsy 判断即可）。
-- 真实验收 E2E 临时创建数据用唯一 RID 后缀并清理；脚本失败可能留软删数据，但 `deleted=0` 的残留计数在 HANDOFF 中列出。
-- Stage 6 的 `sys_audit_log` 新行通过 `@AuditLog` 异步写入；E2E 用 `module=system` 过滤查看新审计，旧 `module=test` 行不改。
+- **Jackson 3 的 LocalDateTime 往返不一致**：HTTP 输出是 `yyyy-MM-dd HH:mm:ss.SSS`（空格），但 `JsonMapper.readValue` 默认按 ISO `T` 解析 → Redis Pub/Sub 里的 `PushMessage` 若含 LocalDateTime 会被 `PushDispatcher` 当 malformed 丢弃、WS 收不到。跨进程 JSON 信封用已格式化 String 或用能往返的 ISO 字符串，别直接塞 LocalDateTime。
+- **Long 字段序列化为 String**：`MultipartInitResponse.chunkSize`（Long）是字符串；前端必须 `Number()` 归一（`totalChunks` 是 Integer 为数字）；同理 `fileSize` 等。
+- 签名过期用 epoch **秒**：`expires` 是 `Instant.now().plus(ttl).getEpochSecond()` 截断；校验条件 `expires < nowSec`，因此 URL 实际有效到该秒结束（~5.x 秒）。测试等待要等当前秒严格超过 expires；业务上仍属短时效。
+- `SecurityConfig` 对 `/ws/**` 只做 permitAll，认证在 `JwtHandshakeInterceptor`（返回 false 时需自行 `response.setStatusCode(401)`，否则默认无状态）；无 token 的 curl 握手应看到 401。
+- `NotificationSessionRegistry` 只在本地实例投递，必须经 Redis Pub/Sub 广播才能多实例；`@Profile("test")` 用本地 publisher，H2 测试启用 `RANDOM_PORT` + 真 WebSocket 验证。
+- 回收站/物理删除不能用 MyBatis-Plus 默认逻辑删（SELECT 会自动加 deleted=0）：显式 mapper SQL 查 deleted=1 / restore / 物理 delete；`purge` 前必须确认行在回收站。
+- 分片上传的 MinIO 分片列表是权威进度（listParts），不要自己编造；每片实际字节必须精确等于 `min(chunkSize, remaining)`；MinIO 要求除最后一片外 ≥5MB，`chunkSize` 范围 5–32MiB；测试 profile 把 chunk/min 降到 1024 以快测。
+- 预签名 PUT：MinIO `MinioAsyncClient`（9.x 同步 `MinioClient` 未暴露 multipart）；`CreateMultipartUploadArgs` 没有 contentType builder → 用 `.headers(new Http.Headers(Map.of("Content-Type", ...)))`；okhttp 5 KMP meta jar 需显式 `okhttp-jvm` 依赖才能编译（pom 已加）。
+- 导出 XLSX 解析（openpyxl）注意字符串迭代坑（`"key" in text` 而不是 any over chars）；验收脚本的旧 RID 轮次/PNG 秒传 instant 分支要清理/兼容。
+- V7 新种子 id 已避开既有 fixed id + Stage 4–6 E2E 的 snowflake 菜单 id；新增权限/菜单的 role 关联 id 用 123–125 / 129–131（检查过空闲）。

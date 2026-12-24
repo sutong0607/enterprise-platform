@@ -414,3 +414,214 @@ INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, css
 (15, 1, 'log_result', '失败', '0', 'danger', 0, 20, 1, 0),
 (16, 1, 'yes_no', '是', '1', 'primary', 1, 10, 1, 0),
 (17, 1, 'yes_no', '否', '0', 'info', 0, 20, 1, 0);
+
+-- ================= Stage 7: file center / message center / scheduler =================
+
+DROP TABLE IF EXISTS sys_file_upload;
+DROP TABLE IF EXISTS sys_file;
+DROP TABLE IF EXISTS sys_notification_preference;
+DROP TABLE IF EXISTS sys_notification;
+DROP TABLE IF EXISTS sys_notification_template;
+DROP TABLE IF EXISTS sys_job_log;
+DROP TABLE IF EXISTS sys_job;
+
+CREATE TABLE sys_file (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  file_name VARCHAR(255) NOT NULL,
+  original_name VARCHAR(255) NOT NULL,
+  bucket VARCHAR(128) NOT NULL,
+  object_key VARCHAR(512) NOT NULL,
+  url VARCHAR(1000),
+  file_size BIGINT NOT NULL DEFAULT 0,
+  content_type VARCHAR(128),
+  extension VARCHAR(32),
+  sha256 CHAR(64),
+  storage_type VARCHAR(32) NOT NULL DEFAULT 'MINIO',
+  is_public TINYINT NOT NULL DEFAULT 0,
+  upload_status VARCHAR(16) NOT NULL DEFAULT 'SUCCESS',
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_file PRIMARY KEY (id)
+);
+
+CREATE TABLE sys_file_upload (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  upload_id VARCHAR(128) NOT NULL,
+  mode VARCHAR(16) NOT NULL,
+  file_id BIGINT NOT NULL DEFAULT 0,
+  storage_upload_id VARCHAR(512),
+  bucket VARCHAR(128) NOT NULL,
+  object_key VARCHAR(512) NOT NULL,
+  original_name VARCHAR(255) NOT NULL,
+  file_size BIGINT NOT NULL DEFAULT 0,
+  content_type VARCHAR(128),
+  extension VARCHAR(32),
+  chunk_size BIGINT NOT NULL DEFAULT 0,
+  total_chunks INT NOT NULL DEFAULT 0,
+  sha256 CHAR(64),
+  status VARCHAR(16) NOT NULL DEFAULT 'INIT',
+  expires_at DATETIME(3),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_file_upload PRIMARY KEY (id),
+  CONSTRAINT uk_file_upload UNIQUE (tenant_id, upload_id)
+);
+
+CREATE TABLE sys_notification (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  receiver_id BIGINT NOT NULL,
+  sender_id BIGINT NOT NULL DEFAULT 0,
+  notification_type VARCHAR(32) NOT NULL DEFAULT 'SYSTEM',
+  channel VARCHAR(32) NOT NULL DEFAULT 'SITE',
+  title VARCHAR(255) NOT NULL,
+  content TEXT NOT NULL,
+  link_url VARCHAR(512),
+  is_read TINYINT NOT NULL DEFAULT 0,
+  read_at DATETIME(3),
+  biz_type VARCHAR(64),
+  biz_id BIGINT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_notification PRIMARY KEY (id)
+);
+
+CREATE TABLE sys_notification_template (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  template_code VARCHAR(100) NOT NULL,
+  template_name VARCHAR(128) NOT NULL,
+  channel VARCHAR(32) NOT NULL DEFAULT 'SITE',
+  title_template VARCHAR(255) NOT NULL,
+  content_template TEXT NOT NULL,
+  status TINYINT NOT NULL DEFAULT 1,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_notification_template PRIMARY KEY (id),
+  CONSTRAINT uk_notification_template UNIQUE (tenant_id, template_code)
+);
+
+CREATE TABLE sys_notification_preference (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  user_id BIGINT NOT NULL,
+  notification_type VARCHAR(32) NOT NULL,
+  channel VARCHAR(16) NOT NULL,
+  enabled TINYINT NOT NULL DEFAULT 1,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_notification_preference PRIMARY KEY (id),
+  CONSTRAINT uk_notification_pref UNIQUE (tenant_id, user_id, notification_type, channel)
+);
+
+CREATE TABLE sys_job (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  job_name VARCHAR(128) NOT NULL,
+  job_group VARCHAR(64) NOT NULL DEFAULT 'DEFAULT',
+  invoke_target VARCHAR(512) NOT NULL,
+  cron_expression VARCHAR(128) NOT NULL,
+  misfire_policy VARCHAR(32) NOT NULL DEFAULT 'DEFAULT',
+  concurrent_flag TINYINT NOT NULL DEFAULT 1,
+  status TINYINT NOT NULL DEFAULT 1,
+  next_run_at DATETIME(3),
+  last_run_at DATETIME(3),
+  retry_count INT NOT NULL DEFAULT 0,
+  retry_interval_seconds INT NOT NULL DEFAULT 0,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_job PRIMARY KEY (id)
+);
+
+CREATE TABLE sys_job_log (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  job_id BIGINT NOT NULL,
+  job_name VARCHAR(128) NOT NULL,
+  job_group VARCHAR(64) NOT NULL DEFAULT 'DEFAULT',
+  attempt INT NOT NULL DEFAULT 1,
+  retry_of BIGINT,
+  trigger_type VARCHAR(16) NOT NULL DEFAULT 'MANUAL',
+  invoke_target VARCHAR(512) NOT NULL,
+  success TINYINT NOT NULL DEFAULT 1,
+  message VARCHAR(2000),
+  start_at DATETIME(3) NOT NULL,
+  end_at DATETIME(3),
+  duration_ms BIGINT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_sys_job_log PRIMARY KEY (id)
+);
+
+-- Stage 7 permissions granted to SUPER_ADMIN (test role 1).
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(35, 1, 'system:audit:export', '审计日志-导出', 'system', 'audit', 'export', 1, 0),
+(36, 1, 'system:loginlog:export', '登录日志-导出', 'system', 'loginlog', 'export', 1, 0),
+(37, 1, 'ops:file:list', '文件管理查看', 'ops', 'file', 'list', 1, 0),
+(38, 1, 'ops:file:upload', '文件管理-上传', 'ops', 'file', 'upload', 1, 0),
+(39, 1, 'ops:file:download', '文件管理-下载', 'ops', 'file', 'download', 1, 0),
+(40, 1, 'ops:file:delete', '文件管理-删除', 'ops', 'file', 'delete', 1, 0),
+(41, 1, 'ops:file:restore', '文件管理-恢复', 'ops', 'file', 'restore', 1, 0),
+(42, 1, 'ops:file:purge', '文件管理-彻底删除', 'ops', 'file', 'purge', 1, 0),
+(43, 1, 'ops:notification:list', '消息通知查看', 'ops', 'notification', 'list', 1, 0),
+(44, 1, 'ops:notification:send', '消息通知-发送', 'ops', 'notification', 'send', 1, 0),
+(45, 1, 'ops:notification:read', '消息通知-标记已读', 'ops', 'notification', 'read', 1, 0),
+(46, 1, 'ops:notification:settings', '通知设置查看', 'ops', 'notification', 'settings', 1, 0),
+(47, 1, 'ops:template:list', '通知模板查看', 'ops', 'template', 'list', 1, 0),
+(48, 1, 'ops:template:create', '通知模板-新增', 'ops', 'template', 'create', 1, 0),
+(49, 1, 'ops:template:update', '通知模板-修改', 'ops', 'template', 'update', 1, 0),
+(50, 1, 'ops:template:delete', '通知模板-删除', 'ops', 'template', 'delete', 1, 0),
+(51, 1, 'ops:job:list', '定时任务查看', 'ops', 'job', 'list', 1, 0),
+(52, 1, 'ops:job:create', '定时任务-新增', 'ops', 'job', 'create', 1, 0),
+(53, 1, 'ops:job:update', '定时任务-修改', 'ops', 'job', 'update', 1, 0),
+(54, 1, 'ops:job:delete', '定时任务-删除', 'ops', 'job', 'delete', 1, 0),
+(55, 1, 'ops:job:execute', '定时任务-执行', 'ops', 'job', 'execute', 1, 0),
+(56, 1, 'ops:job:log', '定时任务-日志', 'ops', 'job', 'log', 1, 0);
+
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(35, 1, 1, 35, 0), (36, 1, 1, 36, 0), (37, 1, 1, 37, 0), (38, 1, 1, 38, 0),
+(39, 1, 1, 39, 0), (40, 1, 1, 40, 0), (41, 1, 1, 41, 0), (42, 1, 1, 42, 0),
+(43, 1, 1, 43, 0), (44, 1, 1, 44, 0), (45, 1, 1, 45, 0), (46, 1, 1, 46, 0),
+(47, 1, 1, 47, 0), (48, 1, 1, 48, 0), (49, 1, 1, 49, 0), (50, 1, 1, 50, 0),
+(51, 1, 1, 51, 0), (52, 1, 1, 52, 0), (53, 1, 1, 53, 0), (54, 1, 1, 54, 0),
+(55, 1, 1, 55, 0), (56, 1, 1, 56, 0);
+
+-- Stage 7 notification_type dictionary.
+INSERT INTO sys_dict_type (id, tenant_id, dict_name, dict_type, status, deleted) VALUES
+(7, 1, '通知类型', 'notification_type', 1, 0);
+INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, css_class, is_default, sort_no, status, deleted) VALUES
+(18, 1, 'notification_type', '系统通知', 'SYSTEM', 'primary', 1, 10, 1, 0),
+(19, 1, 'notification_type', '待办提醒', 'TODO', 'warning', 0, 20, 1, 0),
+(20, 1, 'notification_type', '公告', 'ANNOUNCEMENT', 'success', 0, 30, 1, 0);

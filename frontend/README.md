@@ -1,6 +1,6 @@
 # Enterprise Platform Frontend
 
-Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件）。
+Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页）。
 仓库级说明、后端与基础设施启动命令见根目录 [README](../README.md)，完整阶段进度见 [HANDOFF](../HANDOFF.md)。
 
 ## 启动
@@ -38,9 +38,9 @@ src/
 ├── stores/dict.ts     # 字典 options 缓存：GET /system/dicts/options/{dictType}
 ├── router/            # index 守卫；menuRoutes（菜单树→路由）；viewLoader（glob 懒加载）
 ├── layouts/           # DefaultLayout + 侧边栏/顶栏/标签/递归菜单
-├── views/             # login / dashboard / placeholder / error（403/404/500）
+├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（file/notification/template/job/notification-settings）
 │   └── system/        # user/dept/role/menu/dict/config/audit/loginlog（8 个真实管理页）
-├── components/        # Auth + ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/UploadPlaceholder
+├── components/        # Auth + ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell
 ├── directives/auth.ts # v-auth
 ├── i18n/              # zh-CN / en 轻量骨架
 ├── utils/             # table（本地分页排序）、format、confirm、notify、redirect、storage、theme
@@ -64,10 +64,12 @@ src/
   `utils/notify.ts`；登录/刷新接口带 `skipAuth`/`skipAuthRefresh`；`silent` 由登录页内联展示后端 message。
 - **数据范围**：`/system/users` 列表受后端 `@DataScope` 约束（页面正文有说明）；其他管理列表仍只有
   `@PreAuthorize` + tenant 归属校验；前端不做范围假过滤。
-- Stage 6 只实现了 8 个页面；租户管理、权限点管理等未建 componentPath 的菜单继续回退 `RoutePlaceholder`；
-  上传为 `UploadPlaceholder` 占位（真实上传留 Stage 7）。
+- Stage 7：`FileUpload` 真实上传（分片/进度/秒传/断点续传）替换 `UploadPlaceholder`（已删除）；`NotificationBell` + `stores/notifications.ts`（未读数/已读/跳转，WS 断线重连 + 25s 心跳）；
+  `views/ops/{file,notification,template,job,notification-settings}` 5 页；audit/loginlog 页有导出按钮；Vite `/ws` 代理到后端。见 `docs/stage7-acceptance.md`。
+- Stage 6 实现了 8 个 system 页面；租户管理、权限点管理等未建 componentPath 的菜单继续回退 `RoutePlaceholder`。
 
 ## 验收
 
+- Stage 7：[docs/stage7-acceptance.md](../docs/stage7-acceptance.md)、`docs/evidence/stage7/`（API/WS E2E 58/58 + UI smoke 13/13 + 8 张截图）。
 - Stage 6：[docs/stage6-acceptance.md](../docs/stage6-acceptance.md)、`docs/evidence/stage6/`（62/62 浏览器检查 JSON + 12 张截图）。
 - Stage 5：[docs/stage5-acceptance.md](../docs/stage5-acceptance.md)、`docs/evidence/stage5/`（23/23）。
