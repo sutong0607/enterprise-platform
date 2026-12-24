@@ -24,6 +24,9 @@ public class AuditLogQueryService {
           "module", "module",
           "userId", "user_id");
 
+  /** Hard upper bound for one synchronous export; callers narrow filters for larger data sets. */
+  public static final int MAX_EXPORT_ROWS = 50000;
+
   private final SysAuditLogMapper auditLogMapper;
 
   public AuditLogQueryService(SysAuditLogMapper auditLogMapper) {
@@ -33,6 +36,40 @@ public class AuditLogQueryService {
   public PageResult<AuditLogView> list(
       long page,
       long size,
+      String module,
+      String username,
+      Long userId,
+      Integer success,
+      String startTime,
+      String endTime,
+      String sortBy,
+      String sortOrder) {
+    QueryWrapper<SysAuditLogEntity> wrapper =
+        buildWrapper(module, username, userId, success, startTime, endTime, sortBy, sortOrder);
+    Page<SysAuditLogEntity> query =
+        new Page<>(AdminQuerySupport.pageValue(page), AdminQuerySupport.sizeValue(size));
+    Page<SysAuditLogEntity> result = auditLogMapper.selectPage(query, wrapper);
+    List<AuditLogView> views = result.getRecords().stream().map(this::toView).toList();
+    return PageResult.of(views, result.getTotal(), result.getCurrent(), result.getSize());
+  }
+
+  /** Rows for the streaming Excel export, capped at {@value #MAX_EXPORT_ROWS} ordered rows. */
+  public List<AuditLogView> exportList(
+      String module,
+      String username,
+      Long userId,
+      Integer success,
+      String startTime,
+      String endTime,
+      String sortBy,
+      String sortOrder) {
+    QueryWrapper<SysAuditLogEntity> wrapper =
+        buildWrapper(module, username, userId, success, startTime, endTime, sortBy, sortOrder);
+    wrapper.last("LIMIT " + MAX_EXPORT_ROWS);
+    return auditLogMapper.selectList(wrapper).stream().map(this::toView).toList();
+  }
+
+  private QueryWrapper<SysAuditLogEntity> buildWrapper(
       String module,
       String username,
       Long userId,
@@ -68,11 +105,7 @@ public class AuditLogQueryService {
     }
     AdminQuerySupport.applyOrder(wrapper, sortBy, sortOrder, SORTS, "created_at", false);
     wrapper.orderByDesc("id");
-    Page<SysAuditLogEntity> query =
-        new Page<>(AdminQuerySupport.pageValue(page), AdminQuerySupport.sizeValue(size));
-    Page<SysAuditLogEntity> result = auditLogMapper.selectPage(query, wrapper);
-    List<AuditLogView> views = result.getRecords().stream().map(this::toView).toList();
-    return PageResult.of(views, result.getTotal(), result.getCurrent(), result.getSize());
+    return wrapper;
   }
 
   private AuditLogView toView(SysAuditLogEntity entity) {

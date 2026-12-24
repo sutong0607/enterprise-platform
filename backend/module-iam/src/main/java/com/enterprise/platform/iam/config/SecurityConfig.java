@@ -83,7 +83,9 @@ public class SecurityConfig {
                       "/v3/api-docs",
                       "/v3/api-docs/**",
                       "/webjars/**",
-                      "/error")
+                      "/error",
+                      "/files/signed-download",
+                      "/ws/**")
                   .permitAll();
               if (testEnabled) {
                 authorize.requestMatchers("/test/**").permitAll();

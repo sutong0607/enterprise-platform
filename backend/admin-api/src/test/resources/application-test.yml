@@ -22,3 +22,11 @@ platform:
   security:
     jwt:
       secret: stage3-test-jwt-secret-0123456789abcdef0123456789
+  file:
+    storage: memory
+    chunk-size: 1024
+    min-chunk-size: 1024
+    max-chunk-size: 65536
+  message:
+    scheduler-enabled: false
+    poll-interval-ms: 3600000

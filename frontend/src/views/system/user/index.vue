@@ -7,7 +7,7 @@ import DictTag from '../../../components/DictTag.vue'
 import EditDialog from '../../../components/EditDialog.vue'
 import ProTable from '../../../components/ProTable.vue'
 import SearchForm from '../../../components/SearchForm.vue'
-import UploadPlaceholder from '../../../components/UploadPlaceholder.vue'
+import FileUpload from '../../../components/FileUpload.vue'
 import {
   createUser,
   deleteUser,
@@ -191,6 +191,7 @@ const form = reactive({
   gender: '',
   status: '1',
   remark: '',
+  avatar: '',
   roleIds: [] as string[],
 })
 
@@ -221,6 +222,7 @@ function resetUserForm(row?: UserRow): void {
   form.gender = row?.gender === null || row?.gender === undefined ? '' : String(row.gender)
   form.status = String(row?.status ?? 1)
   form.remark = row?.remark ?? ''
+  form.avatar = row?.avatar ?? ''
   form.roleIds = (row?.roleIds ?? []).map(String)
 }
 
@@ -254,6 +256,7 @@ function createPayload(): UserCreatePayload {
   }
   if (form.deptId) payload.deptId = form.deptId
   if (form.gender !== '') payload.gender = Number(form.gender)
+  if (form.avatar) payload.avatar = form.avatar
   return payload
 }
 
@@ -266,6 +269,7 @@ function updatePayload(): UserUpdatePayload {
     email: form.email.trim(),
     status: Number(form.status),
     remark: form.remark.trim(),
+    avatar: form.avatar || undefined,
     roleIds: [...form.roleIds],
   }
   if (form.gender !== '') payload.gender = Number(form.gender)
@@ -635,7 +639,11 @@ async function batchDelete(): Promise<void> {
           />
         </el-form-item>
         <el-form-item label="头像">
-          <UploadPlaceholder />
+          <FileUpload
+            v-model="form.avatar"
+            accept=".jpg,.jpeg,.png,.gif,.webp,.bmp"
+            hint="支持图片分片上传、sha256 秒传与断点续传；成功后回填头像文件 ID。"
+          />
         </el-form-item>
       </el-form>
     </EditDialog>

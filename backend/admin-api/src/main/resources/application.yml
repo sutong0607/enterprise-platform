@@ -54,6 +54,33 @@ platform:
     login-lock-seconds: 900
     permission-cache-seconds: 300
 
+  file:
+    storage: ${FILE_STORAGE:minio}
+    max-size: ${FILE_MAX_SIZE:1073741824}
+    chunk-size: 5242880
+    min-chunk-size: 5242880
+    max-chunk-size: 33554432
+    max-chunks: 10000
+    download-url-seconds: ${FILE_DOWNLOAD_URL_SECONDS:60}
+    upload-url-seconds: ${FILE_UPLOAD_URL_SECONDS:900}
+    session-seconds: ${FILE_UPLOAD_SESSION_SECONDS:86400}
+    thumbnail-max-dimension: 1024
+    allowed-extensions: jpg,jpeg,png,gif,webp,bmp,pdf,txt,md,csv,xlsx,xls,docx,doc,pptx,ppt,zip,mp4,mp3,json,xml
+    allowed-content-types: image/jpeg,image/png,image/gif,image/webp,image/bmp,application/pdf,text/plain,text/markdown,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/zip,video/mp4,audio/mpeg,application/json,application/xml,text/xml,application/octet-stream
+    minio:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+      access-key: ${MINIO_ROOT_USER:}
+      secret-key: ${MINIO_ROOT_PASSWORD:}
+      bucket: ${MINIO_BUCKET:enterprise-files}
+      region: ${MINIO_REGION:us-east-1}
+  message:
+    redis-channel: ${MESSAGE_REDIS_CHANNEL:platform:ws:notification}
+    heartbeat-seconds: 25
+    reconnect-seconds: 5
+    scheduler-enabled: ${JOB_SCHEDULER_ENABLED:true}
+    poll-interval-ms: ${JOB_POLL_INTERVAL_MS:30000}
+    max-message-length: 2000
+
 logging:
   pattern:
     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-}] [%thread] %logger{36} - %msg%n"

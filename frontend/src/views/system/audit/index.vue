@@ -4,7 +4,9 @@ import DictSelect from '../../../components/DictSelect.vue'
 import DictTag from '../../../components/DictTag.vue'
 import ProTable from '../../../components/ProTable.vue'
 import SearchForm from '../../../components/SearchForm.vue'
-import { listAuditLogs } from '../../../api/system'
+import { exportAuditLogs, listAuditLogs } from '../../../api/system'
+import { saveBlob, timestampForFile } from '../../../utils/download'
+import { notifySuccess } from '../../../utils/notify'
 import { formatDateTime, formatDuration } from '../../../utils/format'
 import type { AuditLogView } from '../../../types/system'
 import type { ProTableColumn, ProTableQuery, ProTableResult } from '../../../types/table'
@@ -81,6 +83,31 @@ async function handleReset(): Promise<void> {
 function refresh(): void {
   void tableRef.value?.reload()
 }
+
+const exporting = ref(false)
+
+async function handleExport(): Promise<void> {
+  if (exporting.value) return
+  exporting.value = true
+  try {
+    const blob = await exportAuditLogs({
+      page: 1,
+      size: 10,
+      module: filters.module.trim() || undefined,
+      username: filters.username.trim() || undefined,
+      userId: filters.userId.trim() || undefined,
+      success: filters.success || undefined,
+      startTime: filters.dateRange[0] || undefined,
+      endTime: filters.dateRange[1] || undefined,
+    })
+    saveBlob(blob, `audit-logs-${timestampForFile()}.xlsx`)
+    notifySuccess('审计日志导出已开始下载')
+  } catch {
+    // The http layer already shows the error toast.
+  } finally {
+    exporting.value = false
+  }
+}
 </script>
 
 <template>
@@ -88,7 +115,10 @@ function refresh(): void {
     <header class="admin-page__head">
       <div>
         <h1>审计日志</h1>
-        <p>只读查询 sys_audit_log，可按模块、用户、结果与时间范围筛选；导出能力留待 Stage 7。</p>
+        <p>
+          只读查询 sys_audit_log，可按模块、用户、结果与时间范围筛选；支持按当前筛选条件导出脱敏
+          Excel。
+        </p>
       </div>
       <el-tag type="info" effect="plain" round>只读</el-tag>
     </header>
@@ -152,6 +182,15 @@ function refresh(): void {
       data-testid="audit-table"
     >
       <template #toolbar>
+        <el-button
+          v-auth="'system:audit:export'"
+          type="primary"
+          :loading="exporting"
+          data-testid="audit-export"
+          @click="handleExport"
+        >
+          导出 Excel
+        </el-button>
         <el-button data-testid="audit-refresh" @click="refresh">刷新</el-button>
       </template>
       <template #createdAt="{ row }">{{ formatDateTime(row.createdAt) }}</template>

@@ -23,6 +23,9 @@ public class LoginLogQueryService {
           "userId", "user_id",
           "success", "success");
 
+  /** Hard upper bound for one synchronous export; callers narrow filters for larger data sets. */
+  public static final int MAX_EXPORT_ROWS = 50000;
+
   private final SysLoginLogMapper loginLogMapper;
 
   public LoginLogQueryService(SysLoginLogMapper loginLogMapper) {
@@ -32,6 +35,40 @@ public class LoginLogQueryService {
   public PageResult<LoginLogView> list(
       long page,
       long size,
+      String username,
+      Long userId,
+      Integer success,
+      String loginType,
+      String startTime,
+      String endTime,
+      String sortBy,
+      String sortOrder) {
+    QueryWrapper<SysLoginLogEntity> wrapper =
+        buildWrapper(username, userId, success, loginType, startTime, endTime, sortBy, sortOrder);
+    Page<SysLoginLogEntity> query =
+        new Page<>(AdminQuerySupport.pageValue(page), AdminQuerySupport.sizeValue(size));
+    Page<SysLoginLogEntity> result = loginLogMapper.selectPage(query, wrapper);
+    List<LoginLogView> views = result.getRecords().stream().map(this::toView).toList();
+    return PageResult.of(views, result.getTotal(), result.getCurrent(), result.getSize());
+  }
+
+  /** Rows for the streaming Excel export, capped at {@value #MAX_EXPORT_ROWS} ordered rows. */
+  public List<LoginLogView> exportList(
+      String username,
+      Long userId,
+      Integer success,
+      String loginType,
+      String startTime,
+      String endTime,
+      String sortBy,
+      String sortOrder) {
+    QueryWrapper<SysLoginLogEntity> wrapper =
+        buildWrapper(username, userId, success, loginType, startTime, endTime, sortBy, sortOrder);
+    wrapper.last("LIMIT " + MAX_EXPORT_ROWS);
+    return loginLogMapper.selectList(wrapper).stream().map(this::toView).toList();
+  }
+
+  private QueryWrapper<SysLoginLogEntity> buildWrapper(
       String username,
       Long userId,
       Integer success,
@@ -67,11 +104,7 @@ public class LoginLogQueryService {
     }
     AdminQuerySupport.applyOrder(wrapper, sortBy, sortOrder, SORTS, "created_at", false);
     wrapper.orderByDesc("id");
-    Page<SysLoginLogEntity> query =
-        new Page<>(AdminQuerySupport.pageValue(page), AdminQuerySupport.sizeValue(size));
-    Page<SysLoginLogEntity> result = loginLogMapper.selectPage(query, wrapper);
-    List<LoginLogView> views = result.getRecords().stream().map(this::toView).toList();
-    return PageResult.of(views, result.getTotal(), result.getCurrent(), result.getSize());
+    return wrapper;
   }
 
   private LoginLogView toView(SysLoginLogEntity entity) {

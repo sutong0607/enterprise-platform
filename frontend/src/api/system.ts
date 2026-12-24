@@ -228,3 +228,20 @@ export function listAuditLogs(query: AuditLogQuery): Promise<PageResult<AuditLog
 export function listLoginLogs(query: LoginLogQuery): Promise<PageResult<LoginLogView>> {
   return get<PageResult<LoginLogView>>('/system/login-logs', { ...query })
 }
+
+/** Synchronous XLSX export: the response is a Blob (not wrapped in Result). */
+export function exportAuditLogs(query: AuditLogQuery): Promise<Blob> {
+  return request.get<Blob>('/system/audit-logs/export', {
+    params: cleanParams({ ...query }),
+    responseType: 'blob',
+    timeout: 0,
+  })
+}
+
+export function exportLoginLogs(query: LoginLogQuery): Promise<Blob> {
+  return request.get<Blob>('/system/login-logs/export', {
+    params: cleanParams({ ...query }),
+    responseType: 'blob',
+    timeout: 0,
+  })
+}
