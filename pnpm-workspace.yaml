@@ -1,4 +1,5 @@
 packages:
   - frontend
+  - e2e
 minimumReleaseAgeExclude:
   - axios@1.23.0

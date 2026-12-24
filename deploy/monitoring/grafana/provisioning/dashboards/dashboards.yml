@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: enterprise-platform
+    orgId: 1
+    folder: Enterprise Platform
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

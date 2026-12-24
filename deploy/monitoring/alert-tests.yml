@@ -1,0 +1,99 @@
+# promtool unit tests: prove that each key alert rule actually fires for its condition.
+# Run: docker run --rm -v "$PWD/deploy/monitoring:/config" -w /config prom/prometheus:v3.1.0 \
+#        promtool test rules alert-tests.yml
+rule_files:
+  - /config/alerts.yml
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="enterprise-backend",status="500"}'
+        values: '0+600x15'
+      - series: 'http_server_requests_seconds_count{job="enterprise-backend",status="200"}'
+        values: '0+600x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: BackendHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: '后端 5xx 错误率超过 5%'
+              description: '5 分钟窗口 5xx 占比 50%；查看后端日志与 traceId。'
+
+  - interval: 1m
+    input_series:
+      - series: 'up{job="enterprise-backend",instance="backend:8080"}'
+        values: '0x5'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: BackendDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: enterprise-backend
+              instance: backend:8080
+            exp_annotations:
+              summary: 'backend:8080 后端不可达'
+              description: 'Prometheus 连续 1 分钟无法抓取 /actuator/prometheus；检查 backend 容器与 healthcheck。'
+
+  - interval: 1m
+    input_series:
+      - series: 'platform_jobs_backlog{job="enterprise-backend"}'
+        values: '6x12'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ScheduledJobBacklog
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: enterprise-backend
+            exp_annotations:
+              summary: '调度任务积压（到期未执行）'
+              description: 'sys_job 中已启用且 next_run_at <= NOW() 的任务 6 个，持续 5 分钟；检查 JobScheduler 与 JOB_POLL_INTERVAL_MS。'
+
+  - interval: 1m
+    input_series:
+      - series: 'platform_db_slow_queries_total{job="enterprise-backend"}'
+        values: '0+1x12'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: SlowSqlQueriesDetected
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: enterprise-backend
+            exp_annotations:
+              summary: '检测到慢 SQL（MyBatis 语句超过 SLOW_SQL_THRESHOLD_MS）'
+              description: '5 分钟内慢 SQL 计数增加 5；在日志中搜索 "slow sql detected"（含 traceId）。'
+
+  - interval: 1m
+    input_series:
+      - series: 'platform_billing_callback_failures{job="enterprise-backend"}'
+        values: '1x22'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: BillingCallbackFailures
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: enterprise-backend
+            exp_annotations:
+              summary: '计费支付回调失败/被拒'
+              description: '最近 1 小时 billing_payment_callback_log 中 FAILED/REJECTED 共 1 条；核对签名、时间戳、nonce 与 BILLING_CALLBACK_SECRET。'
+
+  - interval: 1m
+    input_series:
+      - series: 'platform_jobs_failures_recent{job="enterprise-backend"}'
+        values: '1x22'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ScheduledJobFailedRecently
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: enterprise-backend
+            exp_annotations:
+              summary: '最近 1 小时存在失败的调度任务'
+              description: '近 1 小时 sys_job_log success=0 的记录 1 条；查看 sys_job_log / traceId。'

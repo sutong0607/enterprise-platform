@@ -1,0 +1,15 @@
+# Frontend image build context is the repo root; keep the context small and secret-free.
+.git
+.github
+.husky
+**/node_modules
+**/dist
+**/coverage
+backend
+docs/evidence
+e2e/test-results
+e2e/playwright-report
+deploy/nginx/certs/*.pem
+deploy/nginx/certs/*.key
+**/.env
+**/*.log

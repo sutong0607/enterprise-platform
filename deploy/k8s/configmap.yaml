@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: enterprise-platform-config
+data:
+  SPRING_PROFILES_ACTIVE: prod
+  SERVER_PORT: '8080'
+  # In-cluster endpoints; replace with your managed MySQL/Redis/MinIO service names.
+  DB_HOST: mysql
+  DB_PORT: '3306'
+  DB_NAME: enterprise_platform
+  DB_USER: app
+  REDIS_HOST: redis
+  REDIS_PORT: '6379'
+  FILE_STORAGE: minio
+  MINIO_ENDPOINT: http://minio:9000
+  MINIO_BUCKET: enterprise-files
+  LOG_FORMAT: ecs
+  JOB_POLL_INTERVAL_MS: '30000'
+  SLOW_SQL_THRESHOLD_MS: '500'
+  TEST_ENDPOINTS_ENABLED: 'false'

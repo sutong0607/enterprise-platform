@@ -1,0 +1,54 @@
+{
+  "stage": "stage-13",
+  "kind": "prod-profile-probe",
+  "generatedAt": "2026-12-25T00:53:15+0800",
+  "profile": "prod",
+  "port": 8081,
+  "checks": {
+    "readiness": {
+      "status": 200,
+      "passed": true
+    },
+    "liveness": {
+      "status": 200,
+      "passed": true
+    },
+    "prometheus_exposed": {
+      "status": 200,
+      "passed": true
+    },
+    "api_docs_disabled": {
+      "status": 404,
+      "passed": true
+    },
+    "ecs_json_log_has_traceId": {
+      "passed": true,
+      "sample": {
+        "@timestamp": "2026-12-24T16:53:06.325280Z",
+        "log": {
+          "level": "DEBUG",
+          "logger": "com.enterprise.platform.common.web.TraceIdFilter"
+        },
+        "process": {
+          "pid": 81935,
+          "thread": {
+            "name": "http-nio-8081-exec-1"
+          }
+        },
+        "service": {
+          "name": "enterprise-admin-api",
+          "version": "0.1.0-SNAPSHOT"
+        },
+        "message": "request completed traceId=S13PRODTRACE01 method=GET uri=/actuator/health/readiness status=200",
+        "traceId": "S13PRODTRACE01",
+        "ecs": {
+          "version": "8.11"
+        }
+      }
+    }
+  },
+  "passedCount": 5,
+  "totalChecks": 5,
+  "allPassed": true,
+  "note": "application-prod.yml now configures datasource/flyway/redis from DB_*/REDIS_* env (verified by starting the prod profile against local MySQL+Redis); ECS structured JSON logging on; health probes enabled; springdoc disabled."
+}

@@ -1,0 +1,15 @@
+{
+  "stage": "stage-13",
+  "kind": "nginx-tls-check",
+  "generatedAt": "2026-12-25T00:56:23+0800",
+  "note": "https.conf.template rendered with SERVER_NAME=localhost + local self-signed cert in /tmp only; tested with the built frontend image mounted config/snippets/certs.",
+  "checks": {
+    "https_root_200": true,
+    "security_headers_over_tls": true,
+    "http_to_https_301": true,
+    "https_spa_fallback_200": true
+  },
+  "passedCount": 4,
+  "totalChecks": 4,
+  "allPassed": true
+}

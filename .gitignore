@@ -37,3 +37,8 @@ test-results/
 
 # Husky 生成物（构建钩子本身仍提交）
 .husky/_
+
+# Stage 13 TLS material (only the README is committed; certs via volume/secret)
+deploy/nginx/certs/*.pem
+deploy/nginx/certs/*.key
+deploy/nginx/certs/*.crt

@@ -1,0 +1,62 @@
+{
+  "stage": "stage-13",
+  "generatedAt": "2026-12-24T16:44:58.356Z",
+  "metric": "line coverage of com.enterprise.platform.<core module> (JaCoCo aggregate)",
+  "thresholdPercent": 70,
+  "modules": [
+    {
+      "module": "common",
+      "status": "passed",
+      "linesCovered": 290,
+      "linesTotal": 326,
+      "lineCoveragePercent": 88.96,
+      "branchCoveragePercent": 71.77
+    },
+    {
+      "module": "iam",
+      "status": "passed",
+      "linesCovered": 2262,
+      "linesTotal": 2514,
+      "lineCoveragePercent": 89.98,
+      "branchCoveragePercent": 61.11
+    },
+    {
+      "module": "permission",
+      "status": "n/a",
+      "note": "no production classes (reserved empty module)"
+    },
+    {
+      "module": "workflow",
+      "status": "passed",
+      "linesCovered": 1775,
+      "linesTotal": 1955,
+      "lineCoveragePercent": 90.79,
+      "branchCoveragePercent": 65.98
+    },
+    {
+      "module": "form",
+      "status": "passed",
+      "linesCovered": 1121,
+      "linesTotal": 1388,
+      "lineCoveragePercent": 80.76,
+      "branchCoveragePercent": 60.21
+    },
+    {
+      "module": "crm",
+      "status": "passed",
+      "linesCovered": 2073,
+      "linesTotal": 2344,
+      "lineCoveragePercent": 88.44,
+      "branchCoveragePercent": 60.31
+    },
+    {
+      "module": "billing",
+      "status": "passed",
+      "linesCovered": 2033,
+      "linesTotal": 2393,
+      "lineCoveragePercent": 84.96,
+      "branchCoveragePercent": 52.22
+    }
+  ],
+  "allPassed": true
+}

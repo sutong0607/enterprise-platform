@@ -1,0 +1,19 @@
+name: enterprise-platform-prod
+
+# Stage 13 TLS override. Prerequisites (see deploy/nginx/certs/README.md):
+#   - deploy/nginx/conf.d/enterprise-https.conf (copy of https.conf.template, ${SERVER_NAME} replaced)
+#   - deploy/nginx/certs/fullchain.pem + privkey.pem (placeholders, never committed)
+# Start: docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.tls.yml up -d --build
+# The override drops the HTTP-only server block; the TLS template keeps :80 as a 301 redirect to :443.
+
+services:
+  nginx:
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+    volumes:
+      - ./deploy/nginx/certs:/etc/nginx/certs:ro
+    command:
+      - /bin/sh
+      - -c
+      - rm -f /etc/nginx/conf.d/enterprise-http.conf && exec nginx -g 'daemon off;'

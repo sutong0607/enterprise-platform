@@ -1,0 +1,46 @@
+{
+  "stage": "stage-13",
+  "kind": "testcontainers-integration",
+  "generatedAt": "2026-12-25T00:53:51+0800",
+  "services": {
+    "mysql": "mysql:8.4 (Testcontainers / IT_* service container)",
+    "redis": "redis:7"
+  },
+  "tests": 6,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 6,
+  "cases": [
+    {
+      "name": "traceIdFlowsFromRequestHeaderToResponseAndAuditRow",
+      "timeSeconds": 1.325,
+      "status": "system-out"
+    },
+    {
+      "name": "authLoginCaptchaRefreshAndTraceIdUseRealRedisAndDatabase",
+      "timeSeconds": 0.306,
+      "status": "passed"
+    },
+    {
+      "name": "multiTenantIsolationAndDataScopeOnRealMysql",
+      "timeSeconds": 0.526,
+      "status": "passed"
+    },
+    {
+      "name": "workflowApprovalChainValidatedByFormEngineOnRealDatabase",
+      "timeSeconds": 0.398,
+      "status": "system-out"
+    },
+    {
+      "name": "billingPlanSubscriptionUsageBillPaymentCallbackIdempotentOnRealMysqlRedis",
+      "timeSeconds": 0.476,
+      "status": "passed"
+    },
+    {
+      "name": "flywayMigratesMysqlAndRedisIsReachable",
+      "timeSeconds": 0.084,
+      "status": "system-out"
+    }
+  ]
+}

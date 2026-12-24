@@ -1,0 +1,20 @@
+{
+  "stage": "stage-13",
+  "kind": "slow-sql-probe",
+  "generatedAt": "2026-12-25T00:49:17+0800",
+  "lockHoldSeconds": 5,
+  "updateElapsedSeconds": 4.2,
+  "update": {
+    "status": 200,
+    "traceHeader": "S13TRACE0005",
+    "traceBody": "S13TRACE0005",
+    "code": 0
+  },
+  "metric": {
+    "name": "platform_db_slow_queries_total",
+    "value": 1.0
+  },
+  "slowLogWithTraceCount": 1,
+  "slowLogSample": "2026-12-25T00:49:16.601+08:00 WARN  [S13TRACE0005] [http-nio-8080-exec-8] c.e.p.a.o.SlowSqlMetricsInterceptor - slow sql detected elapsedMs=4130 thresholdMs=500 statement=com.enterprise.platform.billing.mapper.BillingPlanMapper.updateById traceId=S13TRACE0005",
+  "passed": true
+}

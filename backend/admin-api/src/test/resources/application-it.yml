@@ -1,0 +1,50 @@
+# Stage 13 integration profile: real MySQL 8.4 (Flyway V1..V13) + real Redis 7.
+# Datasource / Redis host+port come from @DynamicPropertySource (Testcontainers or IT_* env).
+spring:
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  sql:
+    init:
+      mode: never
+  data:
+    redis:
+      database: 0
+      password: ''
+
+management:
+  health:
+    redis:
+      enabled: true
+
+platform:
+  test:
+    enabled: true
+  security:
+    jwt:
+      secret: stage13-it-jwt-secret-0123456789abcdef0123456789
+  file:
+    storage: memory
+    chunk-size: 1024
+    min-chunk-size: 1024
+    max-chunk-size: 65536
+  message:
+    scheduler-enabled: false
+    poll-interval-ms: 3600000
+  report:
+    cache-enabled: true
+    cache-provider: memory
+    default-timeout-seconds: 5
+    default-max-rows: 1000
+  search:
+    es-enabled: false
+    es-url: ''
+  open:
+    master-key: stage13-it-open-master-key-0123456789
+    webhook-retry-interval-ms: 3600000
+  billing:
+    callback-secret: stage13-it-billing-callback-secret-0123456789
+    timestamp-tolerance-seconds: 300
+    nonce-ttl-seconds: 600
+    bill-due-days: 7

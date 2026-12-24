@@ -1,0 +1,165 @@
+{
+  "stage": "stage-13",
+  "generatedAt": "2026-12-25T00:56:05+0800",
+  "branch": "stage-13",
+  "constraints": {
+    "flywayLatest": "V13",
+    "newDdlInStage13": false,
+    "springCloudAdded": false,
+    "xxlJobAdded": false,
+    "dataScopeChanged": false,
+    "billingCallbackSecretRequiredInProd": true
+  },
+  "baseline": {
+    "backendTests": 124,
+    "frontendTestFiles": 28,
+    "frontendTests": 109
+  },
+  "final": {
+    "backendTests": 127,
+    "backendTestFiles": "existing 124 + Stage13ObservabilityUnitTests(3)",
+    "frontendTestFiles": 33,
+    "frontendTests": 145,
+    "integrationTests": 6,
+    "e2eTests": 7
+  },
+  "gates": [
+    {
+      "name": "backend lint + unit tests + JaCoCo aggregate (`mvn -B -ntp verify`)",
+      "status": "passed",
+      "detail": "Tests run: 127, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; spotless:check bound in validate"
+    },
+    {
+      "name": "backend coverage gate (core modules line coverage >= 70%)",
+      "status": "passed",
+      "detail": {
+        "common": 88.96,
+        "iam": 89.98,
+        "permission": "n/a (no production classes)",
+        "workflow": 90.79,
+        "form": 80.76,
+        "crm": 88.44,
+        "billing": 84.96
+      },
+      "evidence": "backend-coverage.json"
+    },
+    {
+      "name": "frontend lint (`pnpm lint`)",
+      "status": "passed"
+    },
+    {
+      "name": "frontend format (`pnpm format:check`)",
+      "status": "passed"
+    },
+    {
+      "name": "frontend test + coverage (`pnpm test:coverage`)",
+      "status": "passed",
+      "detail": {
+        "testFiles": 33,
+        "tests": 145,
+        "linesPercent": 79.76,
+        "statementsPercent": 77.08,
+        "branchesPercent": 66.87,
+        "functionsPercent": 80.28,
+        "thresholds": {
+          "lines": 70,
+          "statements": 70,
+          "branches": 55,
+          "functions": 65
+        }
+      },
+      "evidence": "frontend-coverage-summary.json"
+    },
+    {
+      "name": "frontend build (`pnpm build` = vue-tsc -b && vite build)",
+      "status": "passed"
+    },
+    {
+      "name": "integration tests on MySQL 8.4 + Redis 7 (Testcontainers, `-Pit` failsafe)",
+      "status": "passed",
+      "detail": {
+        "tests": 6,
+        "passed": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      "evidence": "integration-summary.json"
+    },
+    {
+      "name": "Playwright E2E main flows against real stack",
+      "status": "passed",
+      "detail": {
+        "rid": "E13FN2",
+        "tests": 7,
+        "passed": 7
+      },
+      "evidence": "e2e-summary.json"
+    },
+    {
+      "name": "Prometheus alert rules unit test (`promtool test rules`)",
+      "status": "passed",
+      "detail": "SUCCESS (6 alerts firing as expected)",
+      "evidence": "alerts-promtool.log"
+    },
+    {
+      "name": "Docker images build (multi-stage backend + Nginx frontend)",
+      "status": "passed",
+      "detail": {
+        "backend": "enterprise-platform-backend:local 613MB",
+        "frontend": "enterprise-platform-frontend:local 80.4MB"
+      }
+    },
+    {
+      "name": "production compose config render (`docker compose config -q`)",
+      "status": "passed",
+      "detail": "base / +docker-compose.tls.yml / --profile monitoring all exit 0"
+    },
+    {
+      "name": "Nginx runtime checks (security headers, SPA fallback, gzip+immutable asset, /api proxy, /actuator block, JSON access log with trace_id)",
+      "status": "passed",
+      "detail": {
+        "checks": 11,
+        "total": 11
+      },
+      "evidence": "observability.json"
+    },
+    {
+      "name": "traceId probe: Nginx -> backend -> Result/audit DB -> logs -> slow SQL (platform_db_slow_queries_total)",
+      "status": "passed",
+      "detail": {
+        "slowSqlMetric": 1.0,
+        "slowElapsedSeconds": 4.2
+      },
+      "evidence": "slow-sql-probe.json"
+    },
+    {
+      "name": "prod profile probe (JSON ECS logs with traceId, readiness/liveness, prometheus exposed, api-docs disabled)",
+      "status": "passed",
+      "detail": {
+        "checks": 5,
+        "total": 5
+      },
+      "evidence": "prod-profile.json"
+    },
+    {
+      "name": "backup/restore rollback drill (real MySQL dump -> simulated release write -> restore -> baseline + Flyway verify)",
+      "status": "passed",
+      "detail": {
+        "steps": 7,
+        "total": 7,
+        "restoreSeconds": 0.98
+      },
+      "evidence": "rollback-drill.json"
+    },
+    {
+      "name": "Nginx HTTPS template runtime check (self-signed cert, 443 TLS + 80->443 301 redirect + SPA)",
+      "status": "passed",
+      "detail": {
+        "checks": 4,
+        "total": 4
+      },
+      "evidence": "nginx-tls-check.json"
+    }
+  ],
+  "allPassed": true
+}

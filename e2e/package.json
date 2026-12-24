@@ -1,0 +1,18 @@
+{
+  "name": "@enterprise-platform/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "^26.6.12",
+    "ioredis": "^5.9.2",
+    "mysql2": "^3.16.2",
+    "typescript": "~6.0.3"
+  }
+}
