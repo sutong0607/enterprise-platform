@@ -42,3 +42,16 @@ platform:
       host: ''
       username: ''
       password: ''
+  search:
+    es-enabled: false
+    es-url: ''
+  open:
+    master-key: stage12a-test-open-master-key-0123456789
+    timestamp-tolerance-seconds: 300
+    nonce-ttl-seconds: 600
+    auth-code-ttl-seconds: 300
+    access-token-ttl-seconds: 3600
+    webhook-timeout-seconds: 2
+    webhook-max-attempts: 3
+    webhook-retry-delay-seconds: 1
+    webhook-retry-interval-ms: 3600000

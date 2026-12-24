@@ -9,6 +9,7 @@ public enum ErrorCode {
   NOT_FOUND(404, 404, "资源不存在"),
   METHOD_NOT_ALLOWED(405, 405, "请求方法不支持"),
   BUSINESS_ERROR(1000, 400, "业务处理失败"),
+  TOO_MANY_REQUESTS(429, 429, "请求过于频繁"),
   SYSTEM_ERROR(500, 500, "系统内部错误");
 
   private final int code;

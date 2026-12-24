@@ -85,7 +85,14 @@ public class SecurityConfig {
                       "/webjars/**",
                       "/error",
                       "/files/signed-download",
-                      "/ws/**")
+                      "/ws/**",
+                      // Stage 12-1: signed open API (verified by OpenApiSignatureFilter),
+                      // OAuth2 endpoints (JWT for authorize, client secret for token),
+                      // and the public developer docs.
+                      "/open/api/**",
+                      "/open/oauth/**",
+                      "/open/docs",
+                      "/open/docs/**")
                   .permitAll();
               if (testEnabled) {
                 authorize.requestMatchers("/test/**").permitAll();

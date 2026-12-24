@@ -98,6 +98,27 @@ platform:
       password: ${REPORT_DB_PASSWORD:}
       driver-class-name: ${REPORT_DB_DRIVER:}
       max-pool-size: ${REPORT_DB_POOL_SIZE:5}
+  search:
+    default-limit: 20
+    max-limit: 50
+    max-content-length: 60000
+    # Elasticsearch is optional; disabled (or URL blank) means the MySQL FULLTEXT engine is used.
+    es-enabled: ${SEARCH_ES_ENABLED:false}
+    es-url: ${SEARCH_ES_URL:}
+    es-index: ${SEARCH_ES_INDEX:enterprise_search}
+    es-api-key: ${SEARCH_ES_API_KEY:}
+  open:
+    # AES-256-GCM master key for AppSecret/Webhook secrets. Override in every non-local env.
+    master-key: ${OPEN_MASTER_KEY:stage12a-local-open-master-key-change-me}
+    timestamp-tolerance-seconds: 300
+    nonce-ttl-seconds: 600
+    auth-code-ttl-seconds: 300
+    access-token-ttl-seconds: 3600
+    webhook-timeout-seconds: 5
+    webhook-max-attempts: 3
+    webhook-retry-delay-seconds: ${OPEN_WEBHOOK_RETRY_DELAY_SECONDS:30}
+    webhook-retry-interval-ms: ${OPEN_WEBHOOK_RETRY_INTERVAL_MS:30000}
+    webhook-retry-batch-size: 50
   message:
     redis-channel: ${MESSAGE_REDIS_CHANNEL:platform:ws:notification}
     heartbeat-seconds: 25

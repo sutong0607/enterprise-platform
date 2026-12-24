@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-25（Asia/Shanghai）
-> 当前阶段：Stage 11 · 报表与数据看板 ✅；下一步：Stage 12 · 搜索 / 开放平台 / 计费
+> 当前阶段：Stage 12-1 · 搜索 / 开放平台 / 知识库 ✅；下一步：Stage 12-2 · 计费
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -21,7 +21,7 @@
 | Stage 9 | 表单引擎 | ✅ |
 | Stage 10 | CRM 业务模块 | ✅ |
 | Stage 11 | 报表与数据看板 | ✅ |
-| Stage 12 | 搜索/开放平台/计费 | ⬜ |
+| Stage 12 | 搜索/开放平台/计费 | 搜索/开放平台/知识库 ✅（12-1）· 计费 ⬜ |
 | Stage 13 | 测试/CI/CD/可观测/部署 | ⬜ |
 | Stage 14 | 性能与安全加固 | ⬜ |
 
@@ -36,12 +36,84 @@
 - Stage 9 前端新增 `FormRenderer`/`FormFieldControl`/`FormDesigner` 与 `views/form/{definition,instance}`；无新依赖；`module-form` 后端依赖 `module-workflow`（端口反转）与 `module-iam`。
 - Stage 11 新增 `module-report`（数据集 SQL 护栏/参数绑定、行列权限、只读报表数据源、看板/组件、订阅/快照/通知、Excel/PDF 导出）；`admin-api` 依赖它；`module-report` 依赖 `module-iam`（角色/用户/部门查找）与 `module-message`（`NotificationService`/`JobService`/`JobHandler`/`JobScheduler`）；新增后端依赖 `jsqlparser 5.2`（已在本地 m2 的 MyBatis-Plus 传递依赖中）与 POI（复用 Stage 10）；前端首次接入 **ECharts 6.1.0**（唯一新依赖），`views/report/*`；无 Spring Cloud/XXL-JOB，`@DataScope` 未扩散。
 - Stage 10 新增 `module-crm` 实现（客户/联系人/商机/跟进 + 分配/批量 + 看板/阶段 + 异步导入导出 + 审批联动），`admin-api` 依赖它；`module-crm` 依赖 `module-iam`（`@DataScope`、`UserDirectoryService`）与 `module-workflow`（`WorkflowEngineService`、`WorkflowEvent`）；前端 `views/crm/{customer,contact,opportunity,opportunity/board,followup,job}`；无新前端依赖、无 Spring Cloud/XXL-JOB。
+- Stage 12-1 新增 `module-search`、`module-open`、`module-kb`（`admin-api` 依赖）；`module-crm` 增依赖 `module-search`（事件同步搜索 + rebuild contributor）；`module-search`/`module-open` 依赖 `module-iam`，`module-kb` 依赖 `module-iam`+`module-search`；**无新增后端/前端依赖**；`V12` 9 表/20 权限/5 菜单；无 Spring Cloud/XXL-JOB，`@DataScope` 未扩散。
 
-## 下一步：Stage 12 · 搜索 / 开放平台 / 计费
+## Stage 12-1 交付记录：搜索 / 开放平台 / 知识库 ✅
 
-Stage 12 尚未开始；等用户明确指令后再从干净 `main` 新建 `stage-12`。任务见 `docs/STAGES.md` Stage 12：统一搜索（MySQL→ES 同步 + 全局搜索）、开放平台（AppKey/Secret/OAuth2/Webhook/限流/文档）、计费（套餐/订阅/用量/账单/发票/支付回调幂等，独立模块）、知识库（文档树/权限/全文搜索/版本）。验收：ES 有同步且搜索按权限过滤；AppKey 验签+限流；重复回调只记一次；伪造回调拒绝；金额 decimal 精确+审计；知识库越权不可见。
+### 结论
 
-Stage 11 准备/基线（供 Stage 12 保持）：后端 **113 tests**（基线 102 + 11），前端 **21 files / 88 tests**（基线 18/79 + 9）；V1–V11 冻结，新 DDL 只写 V12+；`@DataScope` 仍只在 CRM 与既有 `/system/users` 列表；不引 Spring Cloud/XXL-JOB；ECharts 已接入按需 chunk。
+- 功能：新增 `module-search`、`module-open`、`module-kb` 并由 `admin-api` 装配；`module-crm` 增量接入搜索/Webhook 事件：**统一搜索**（`SearchEngine` 抽象、MySQL FULLTEXT ngram + `LIKE` 短词回退、可选 ES 镜像/故障回退、after-commit 索引同步、`POST /search/rebuild`、按权限码 + CRM 数据范围 + KB 空间/文档 ACL 过滤的 ⌘K 分组全局搜索）；**开放平台**（AppKey/AppSecret 生命周期、AES-256-GCM 加密存储/一次性展示/轮换、HMAC-SHA256+timestamp+nonce 防重放、Redis 固定窗口限流、简化 OAuth2 授权码 + 摘要存 token、Webhook 签名/投递/重试/日志、公开 `/open/docs` + OpenAPI JSON）；**知识库**（空间 PUBLIC/ROLES/PRIVATE、目录/Markdown 文档、草稿/发布只追加版本、回滚、角色/文档可见性、复用统一搜索、`views/kb` 树/查看/编辑/搜索）。
+- **验收：PASS（F1–F5 全部通过；最终 FAIL=0）。** 真实环境 API E2E **68/68 PASS**（RID `1PFLM7`，`docs/evidence/stage12a/e2e-summary.json`：setup 9 + F1 6 + F2 7 + F3 15 + F4 14 + F5 17）；Playwright UI smoke **21/21 PASS**（RID `1PL9XE`，14 张 PNG，0 pageerror / 0 5xx，`ui-summary.json`）；报告 [`docs/stage12a-acceptance.md`](./docs/stage12a-acceptance.md) + 设计/安全 [`docs/stage12a-search-open-kb.md`](./docs/stage12a-search-open-kb.md)。
+- **验收修复 2 个真实缺陷**：① `GlobalSearch` 的 dialog 在带 `backdrop-filter` 的 header 内被建立 fixed 包含块 → 加 `append-to-body` teleport 到 body（截图确认）；② `KbSpaceService.update` 应用“不含自己的 ROLES 可见性”后又做 `requireVisible` → 404/事务回滚 → 改为更新后直接返回投影（更新前仍校验可见性）。非产品修正见验收报告 §2。
+- 门禁：后端 `JAVA_HOME=<jdk-25> mvn -B -ntp spotless:check test` → **118 tests / 0 failures / 0 errors**（113 基线 + `Stage12SearchOpenKbIntegrationTests` 5）；前端 `pnpm test` → **24 files / 94 tests**（21/88 基线 + `GlobalSearch.spec` 2 + `OpenAppView.spec` 2 + `KbView.spec` 2）；`pnpm lint`、`format:check`、`build` 全通过。证据 `docs/evidence/stage12a/gates.json`。
+
+### Flyway V12（真实 MySQL version=12 success=1；V1–V11 未改）
+
+`backend/admin-api/src/main/resources/db/migration/V12__search_open_kb.sql`：
+- 新表 9 张（全套 tenant/audit/deleted/version，无物理外键）：`search_document`（`uk_search_doc` + **`FULLTEXT KEY ft_search_content(title,content) WITH PARSER ngram`**；含 CRM owner/dept/resource_created_by 与 KB space/doc ACL 冗余列）、`open_app`（唯一 app_key、secret_cipher/secret_prefix、redirect_uris、scopes、rate_limit_per_minute、status）、`open_oauth_code`（code_hash 唯一、used、expires_at）、`open_oauth_token`（token_hash 唯一、revoked、expires_at）、`open_webhook`、`open_webhook_delivery`（attempts/max_attempts/next_retry_at/last_http_status/last_error/response_body/delivered_at + 重试索引）、`kb_space`、`kb_doc`、`kb_doc_version`（`uk_kb_version_doc(tenant,doc,version_no)`）。
+- **权限 20 个（5139–5158）**：`search:global:use`、`search:index:rebuild`；`open:app:list/create/update/delete`、`open:webhook:list/create/update/delete`；`kb:space:list/create/update/delete`、`kb:doc:list/read/edit/publish/rollback/delete`。全部授 SUPER_ADMIN（role_permission 139–158）。V4 既有 `search:global:query` 占位与 `1116 /extend/search` 旧菜单保留未用。
+- **新菜单 5 个**：1150 开放平台目录（M，`/open`）、1151 应用管理（C `/open/app`→`open/app/index`，`open:app:list`）、1152 Webhook（C `/open/webhook`→`open/webhook/index`，`open:webhook:list`）、1160 知识库目录（M `/kb`）、1161 知识库（C `/kb/doc`→`kb/index`，`kb:doc:list`）；role_menu 150–154。真实库：`sys_permission` **158**、有效菜单 **154**、role1 权限/菜单 **158/154**。
+- H2 `admin-api/src/test/resources/test-schema.sql`：追加 9 表 + 20 权限（ID 201–220，role1 授权 201–220，仅测试）。
+
+### 后端接口与权限（全部 `@PreAuthorize` + tenant；写操作 `@AuditLog`；`@DataScope` 未扩散）
+
+| 资源 | 接口（权限） |
+| --- | --- |
+| 搜索 `/search` | `GET`（`search:global:use`；keyword/types/limit；分组 `{type,label,total,items[{type,id,title,snippet,url,permissionCode}]}` + engine/tookMs）；`POST /search/rebuild`（`search:index:rebuild`，audit `search:index-rebuild`；清 tenant 索引→CRM+KB contributors） |
+| 开放平台应用 `/open/apps` | `GET`、`GET /{id}`（`open:app:list`）；`POST`（`open:app:create`）；`PUT /{id}`、`POST /{id}/enable|disable`、`POST /{id}/rotate-secret`（`open:app:update`）；`DELETE /{id}`（`open:app:delete`）。创建/轮换 **仅一次** 返回 `data.appSecret`；列表/详情仅 `secretPrefix`；DB `secret_cipher` 为 AES-GCM `v1:` |
+| 签名 API `/open/api/v1/**` | 独立 `OpenApiSignatureFilter`：`X-App-Key`、`X-Timestamp`（epoch 秒，±300s）、`X-Nonce`（8–128，600s SETNX Redis；失败退内存）、`X-Signature = hex(HMAC-SHA256(AppSecret, appKey\ntimestamp\nnonce\nMETHOD\npath?query\nsha256hex(rawBody)))`；限流 `open:rl:{tenant}:{subject}:{minute}` Redis INCR/EXPIRE，超限 429 + `Retry-After` + `X-RateLimit-*`。样例：`GET /open/api/v1/ping`（app 身份）、`/whoami` |
+| OAuth2 `/open/oauth` | `POST /authorize`（需 JWT 登录；appKey/redirectUri/scopes/state → 一次性 `ac_` code，回调白名单 & scope 校验）；`POST /token`（grantType=`authorization_code`, appKey, appSecret, code, redirectUri → `ot_` bearer；code 原子一次性、token 仅存 SHA-256、3600s）；`GET /userinfo`（Bearer；按 AppKey+user 限流；返回 userId/displayName/tenantId/scopes/expiresAt） |
+| Webhook `/open/webhooks` | `GET`、`GET /{id}`、`GET /{id}/deliveries`（`open:webhook:list`）；`POST`（create，返回一次性 `whsec_` secret）、`PUT /{id}`、`POST /{id}/enable|disable`、`POST /{id}/deliveries/{did}/retry`（`open:webhook:update`）；`DELETE /{id}`（`open:webhook:delete`） |
+| 公开文档 | `GET /open/docs`（HTML 接入指南：签名原文/示例/限流/防重放/OAuth2/Webhook/权限表）、`GET /open/docs/openapi.json`（OpenAPI 3.0.3）；无需登录；HTML 需 `Accept: text/html`（浏览器正常） |
+| 知识库空间 `/kb/spaces` | `GET`、`GET /{id}`（`kb:space:list`）；`POST`（`kb:space:create`）；`PUT /{id}`（`kb:space:update`；改可见性/角色后重索引该空间已发布文档）；`DELETE /{id}`（`kb:space:delete`；非空拒绝） |
+| 知识库文档 `/kb/docs` | `GET?spaceId=&keyword=&status=`（`kb:doc:list`；返回仅可见节点的扁平树列表）；`GET /{id}`、`GET /{id}/versions`（`kb:doc:read`）；`POST`、`PUT /{id}`（`kb:doc:edit`）；`POST /{id}/publish`（`kb:doc:publish`）；`POST /{id}/rollback/{versionNo}`（`kb:doc:rollback`）；`DELETE /{id}`（`kb:doc:delete`） |
+| 知识库选项 `/kb/options` | `GET`（`kb:space:list` / `kb:doc:list` / `kb:doc:edit` 任一）→ 当前租户 active roles |
+
+- **搜索过滤**：`SearchService` 先验 `doc.permissionCode`（CUSTOMER→`crm:customer:list`，OPPORTUNITY→`crm:opportunity:list`，KB_DOC→`kb:doc:read`），再 `SearchVisibility.crmVisible`（ALL；SELF=resource_created_by；DEPT=dept_id；DEPT_AND_CHILDREN/CUSTOM=deptIds，与 `DataScopeCriteria` 一致）或 `kbVisible`（空间 PUBLIC/ROLES/PRIVATE → 文档 INHERIT/RESTRICTED/PRIVATE；PRIVATE 仅创建人/owner；RESTRICTED 创建人/角色交集）；`KbAccess` 与 API/树直读共用同一 helper，搜索与 API 不分叉。**搜索索引不含 DRAFT**。
+- **同步**：`SearchDocumentChangedEvent.acl` 事件 → `SearchIndexEventListener` `@TransactionalEventListener(AFTER_COMMIT, fallbackExecution=true)` → `SearchIndexService`（MySQL canonical → 可选 ES best-effort 镜像，失败 WARN；`SearchService` 的 ES 查询失败回退 MySQL）。CRM 写（create/update/delete/transfer/batchDelete；transfer 同步重索引商机）与 KB（publish/rollback/update 下线/delete/space 可见性变更）都会发事件；`SearchIndexContributor` SPI：`crm`、`knowledge-base` 负责 rebuild。
+- **ES 降级**：`SEARCH_ES_ENABLED=false`（默认）/空 URL → 永远 MySQL FULLTEXT；若开启且 ES 成败：索引镜像失败不阻断业务写，查询异常回退 MySQL FULLTEXT，响应 `engine=mysql`。无需新服务、无新依赖（JDK HttpClient）。
+- **KB**：Markdown 方案；DRAFT→PUBLISHED；publish 追加 `kb_doc_version`（current/published 同增）；更新已发布文档回到 DRAFT 并从索引移除；rollback 复制旧快照追加新版本（不回改历史），可带 remark；草稿仅创建人/有 kb:doc:edit 或 publish 的编辑者；`DRAFT && 非编辑者 → 404`；越权统一 404 不泄露存在性；写权限不足 403；父目录必须同空间可见 DIR、防环、目录有子拒绝删除。
+- **Webhook 状态机**：首投同步（JDK HttpClient 超时 5s）→ 失败写 `PENDING attempts=1 lastHttpStatus lastError nextRetryAt`（退避 `retryDelaySeconds*attempts`）→ `@Scheduled` `retryDue()`（`platform.open.webhook-retry-interval-ms` 默认 30000）→ 达到 max_attempts(3) 标 FAILED；2xx 标 SUCCESS + deliveredAt；管理端可手工重试 PENDING/FAILED（SUCCESS 返回 400）；禁用/删除不产生新投递；投递日志字段完整；请求签名 `X-Webhook-Signature: sha256=hex(HMAC(secret, timestamp+"."+rawBody))`，事件=CRM customer/opportunity 写 + KB publish/rollback/deleted。
+- **安全**：`OpenCryptoService` AES-256-GCM（`SHA-256(OPEN_MASTER_KEY)`→key；`v1:`+base64(iv12+ct+tag16)）；secret 仅 create/rotate 返回；constant-time compare；OAuth code/token 仅存摘要；nonce/limit Redis 失败退单机内存（生产须 Redis）；`open_app.key` 全局唯一；签名失败不消耗 nonce（先验签后 SETNX）；限流在 nonce 之后（重放优先 401）；文档越权 404。
+- **跨模块**：不发跨模块查表；`UserDirectoryService`（roles/displayName/dept 等）、`module-search` SPI、`common.event.BusinessEvent`；无 Spring Cloud / XXL-JOB；`@DataScope` 仍仅 CRM + `/system/users`。
+
+### 前端
+
+- `types/search.ts`、`api/search.ts`；`components/GlobalSearch.vue`（顶栏按钮 + `⌘K`/`Ctrl+K`；弹窗 **append-to-body**；分组显示 `title/snippet`、total/engine/tookMs；点击 `router.push(hit.url)`；空关键词不发请求；空态）；`AppHeader.vue` 接入。
+- `types/open.ts`、`api/open.ts`；`views/open/app/index.vue`（ProTable：应用/状态/限流/密钥前缀；创建/编辑 dialog 含回调地址逐行、scopes、限流；启用/禁用、轮换密钥、删除；创建/轮换后一次性 secret 弹窗 + 复制；`v-auth` open:app:*）；`views/open/webhook/index.vue`（ProTable；创建/编辑含事件多选/自建、一次性 `whsec_` 展示、启停/删除、投递日志 dialog 含尝试/HTTP/错误/重试）。
+- `types/kb.ts`、`api/kb.ts`；`utils/kbTree.ts`（有序树，孤儿为根）；`utils/markdown.ts`（安全 Markdown 渲染：先 escape，仅生成白名单标签；无第三方依赖）；`views/kb/index.vue`（空间下拉 + 树标签、全文搜索（`/search?types=KB_DOC`）、文档 Markdown 查看、编辑 dialog（目录/Markdown/可见性/角色/父目录/排序）、发布、版本历史 dialog+展开+回滚、删除、新建空间；支持 `?docId=`）。无新前端依赖。
+
+### 测试与验收证据
+
+- 后端新增 5（总 **118**）：`Stage12SearchOpenKbIntegrationTests` —— 搜索同步/权限过滤/rebuild/audit；AppSecret 加密+一次性+禁用/轮换+HMAC+重放+时间戳+权限；限流契约+OAuth2 授权码/单次兑换/哈希存储/userinfo；Webhook 签名/500→PENDING→人工重试到 SUCCESS/日志/禁用无投递；KB ROLES/RESTRICTED/draft 越权、版本 v1→v2→回滚 v3、空间可见性变更重索引、contributor rebuild。
+- 前端新增 3 文件 / 6 tests（总 **24 files / 94 tests**）：`GlobalSearch.spec.ts` 2；`views/open/__tests__/OpenAppView.spec.ts` 2；`views/kb/__tests__/KbView.spec.ts` 2；`pnpm lint/format:check/build` 通过。
+- 真实 API E2E **68/68**（RID `1PFLM7`；evidence meta 含 keyword/appId/appKey/webhookId/docId，**不含 secret**；E2E 使用真实 MySQL FULLTEXT MATCH、真实 Redis 限流键值=4、真实本地 HTTP receiver 验签/重试）：`docs/evidence/stage12a/e2e-summary.json|md`。UI smoke **21/21**（RID `1PL9XE`，14 张 PNG，0 pageerror/5xx）：`ui-summary.json|md` + `ui-01-global-search-results.png` … `ui-14-kb-after-rollback.png`。
+- 失败重跑：API `1PEWEW` → `1PF3T6` → `1PENRH` → **`1PFLM7`**；UI 最终 `1PL9XE`。最终证据目录只保留 PASS 轮内容（覆盖）。
+- 验收修复真实缺陷 2 个：见上“结论”；验收脚本修正（非产品）见验收报告 §2。
+
+### 本地验收残留（仅数据；未手改 schema）
+
+- 权限 158（role1 158）、有效菜单 154（role1 154）、V12 Flyway 12 success=1；`search_document` 有效 CUSTOMER 180 / OPPORTUNITY 20 / KB_DOC 7；`open_app` 有效 3（最终 2 + 最终 UI 1；6 行失败轮/UI 重复已软删）；`open_oauth_code` 2、`open_oauth_token` 2；`open_webhook` 有效 1（最终禁用）+ 1 失败轮软删；`open_webhook_delivery` 2 行 SUCCESS/attempts=3（最终+旧轮）；`kb_space` 有效 4（PUBLIC 1/ROLES 3）、`kb_doc` 有效 9（PUBLISHED 7/DRAFT 2）、`kb_doc_version` 17；`sys_audit_log` search 4 / open 26 / kb 36；用户 `s12e%` 16、角色 `S12E%` 16、S12 客户 16。残留含失败重跑轮 `1PEWEW/1PF3T6/1PENRH`（用户/角色/部分 KB 空间/客户等）；最终 RID `1PFLM7` 为核心证据。
+- UI 验收创建的 `S12E1PFLM7 UI新建应用` 的一次性 AppSecret 在截图后已 rotate-secret 轮换（`ui-04` 截图中的旧值不可用；截图展示密钥为一次性演示值，报告/JSON 未保存任何 secret）；证据仅包含 AppKey/appId 等非秘密。
+- 验收结束：8080/5173 已停；Redis `open:*`/`auth:*` 测试键清理；`OPEN_MASTER_KEY`、`OPEN_WEBHOOK_RETRY_INTERVAL_MS` 仅启动命令注入，`.env` 未改；验收脚本 `/tmp/s12a-e2e-acceptance.cjs`、`/tmp/s12a-ui-smoke.cjs` 未提交。
+
+### 关键文件（Stage 12-1）
+
+- 迁移：`backend/admin-api/src/main/resources/db/migration/V12__search_open_kb.sql`；测试 schema `backend/admin-api/src/test/resources/test-schema.sql`。
+- 后端：`module-search/.../search/{service/SearchEngine,MysqlFullTextSearchEngine,ElasticsearchSearchEngine,SearchService,SearchIndexService,SearchIndexEventListener,SearchIndexContributor,SearchVisibility,controller/SearchController,collections}`；`module-open/.../open/{service/OpenAppService,OpenCryptoService,OpenAuthLookup,OpenRateLimiter,OpenReplayStore,OpenOAuthService,OpenWebhookService,WebhookDispatchService,OpenWebhookEventListener,filter/OpenApiSignatureFilter,controllers,entity,mapper}`；`module-kb/.../kb/{service/KbSpaceService,KbDocService,KbAccess,KbSearchSync,KbSearchIndexContributor,controller,entity,mapper}`；`module-crm/.../CrmSearchSync,CrmSearchIndexContributor` + `CrmCustomerService/CrmOpportunityService` 写路径；`common/.../event/BusinessEvent.java`；`SecurityConfig` 公开路径；`ErrorCode +429`；`application.yml` `platform.search.*`/`platform.open.*`。
+- 前端：`components/GlobalSearch.vue`、`components/__tests__/GlobalSearch.spec.ts`、`AppHeader.vue`；`views/open/{app,webhook}/index.vue`、`views/open/__tests__/OpenAppView.spec.ts`；`views/kb/index.vue`、`views/kb/__tests__/KbView.spec.ts`、`utils/kbTree.ts`、`utils/markdown.ts`；`types/{search,open,kb}.ts`、`api/{search,open,kb}.ts`。
+- 证据：`docs/evidence/stage12a/`（`e2e-summary.json|md` 68 checks、`ui-summary.json|md` 21 checks、`ui-01…14*.png`、`gates.json`）；文档 `docs/stage12a-acceptance.md`、`docs/stage12a-search-open-kb.md`。
+
+## 下一步：Stage 12-2 · 计费（Max；等用户明确指令）
+
+Stage 12-1 已完成；计费未开始，等用户下一条指令再从干净 `main` 新建分支（建议 `stage-12b`）。准备项：
+1. **模块/迁移**：新增独立 `module-billing`（`admin-api` 依赖）；仅写 **V13+**（V1–V12 冻结）；套餐/订阅/用量/账单/发票/支付回调幂等表（decimal(18,4) 金额、datetime(3)、tenant/audit/deleted/version、无物理外键、单表索引 ≤6）。
+2. **权限/菜单**：补 `billing:*`（套餐 CRUD、订阅、用量记录/汇总、账单、发票、支付回调/重放、管理）并授 SUPER_ADMIN；同步 `docs/permission-matrix.md`、菜单页面、`v-auth`；不扩 `@DataScope`，沿用显式 tenant/本人范围；写操作 `@AuditLog(module="billing")`。
+3. **金额/审计**：金额全程 `BigDecimal`/DECIMAL，禁止 JS 浮点参与金额计算；计费用量与金额快照不可变；入账/退款/调账留审计与幂等键；对账/舍入规则先文档化。
+4. **幂等回调**：支付回调验签 + 唯一 `provider_txn_id`/`idempotency_key` 表/唯一索引；重复回调只记一次；伪造/过期签名拒绝（HMAC timestamp/nonce 或供应商验签）；原始回调与处理结果留日志（可重放查询/重试，不重复记账）。
+5. **复用**：`sys_job`/`JobScheduler`（订阅/账单到期/用量汇总）、`NotificationService`+WS（到期/账单提醒）、FileStorage 签名 URL（发票 PDF/账单下载）、ProTable + 前端已有组件；不引 Spring Cloud/XXL-JOB。
+6. **验收 Fixture**：计费套餐/订阅/用量/账单/发票/支付回调 mock 通道；真实 API E2E（金额精确、重复回调一次、伪造拒绝、越权不可见、审计）；新增后端/前端测试并保持 118 tests / 24 files / 94 tests 基线全绿；验收报告与 evidence 命名建议 `docs/stage12b-*` / `docs/evidence/stage12b/`。
+7. **操作**：分支 → 实施 → 成功后 `commit "feat(stage12b): billing ..."` → merge `main --no-ff` → tag `stage-12b-done`；更新 HANDOFF/STATE/permission-matrix/README/frontend README。
 
 ## Stage 11 交付记录
 

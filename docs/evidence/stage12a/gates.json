@@ -1,0 +1,48 @@
+{
+  "stage": "stage12-1",
+  "at": "2026-12-25T07:30:00+08:00",
+  "backend": {
+    "command": "JAVA_HOME=<jdk-25> mvn -B -ntp spotless:check test (backend)",
+    "tests": 118,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "build": "SUCCESS",
+    "baseline": "113 (Stage 11) → 118 (+Stage12SearchOpenKbIntegrationTests 5)"
+  },
+  "frontend": {
+    "test": "pnpm test",
+    "testFiles": 24,
+    "tests": 94,
+    "passed": 94,
+    "lint": "pass (eslint . --max-warnings=0)",
+    "format": "pass (prettier --check .)",
+    "build": "pass (vite build)",
+    "baseline": "21 files / 88 tests → 24 files / 94 tests (+GlobalSearch 2, OpenAppView 2, KbView 2)"
+  },
+  "frontendLint": {
+    "exit": 0
+  },
+  "frontendFormatCheck": {
+    "exit": 0
+  },
+  "frontendBuild": {
+    "exit": 0
+  },
+  "database": {
+    "flywayLatest": "12",
+    "success": 1,
+    "permissions": 158,
+    "role1Permissions": 158,
+    "effectiveMenus": 154,
+    "role1Menus": 154,
+    "newPermissions": 20,
+    "newMenus": 5
+  },
+  "constraints": {
+    "springCloud": false,
+    "xxlJob": false,
+    "v1ToV11Unchanged": true,
+    "dataScopeExpanded": false
+  }
+}
