@@ -1,0 +1,293 @@
+{
+  "stage": 9,
+  "generatedAt": "2026-12-24T12:04:05.568Z",
+  "rid": "1IJGQT",
+  "overall": "PASS",
+  "totalChecks": 30,
+  "passedChecks": 30,
+  "failures": [],
+  "checks": [
+    {
+      "name": "表单定义页可达并展示 V9 表单定义（请假 / 全类型 / 版本）",
+      "passed": true,
+      "evidence": {
+        "hasLeave": true,
+        "hasTypes": true
+      }
+    },
+    {
+      "name": "设计器拖拽字段到画布生成 schema 字段（HTML5 drag/drop）",
+      "passed": true,
+      "evidence": {
+        "nativeDrag": true,
+        "fieldCount": 1
+      }
+    },
+    {
+      "name": "设计器属性面板编辑 label 并同步 JSON 预览",
+      "passed": true,
+      "evidence": {
+        "previewSnippet": "{\n  \"schema\": {\n    \"fields\": [\n      {\n        \"key\": \"field_1\",\n        \"label\": \"请假事由\",\n        \"type\": \"TEXT\",\n        \"required\": false,\n        \"props\": {},\n        \"rules\": []\n      }\n    ],\n    \"validators\": [],\n"
+      }
+    },
+    {
+      "name": "设计器保存并发布 v1 → 列表出现 ACTIVE，schema 含拖拽字段与编辑后的 label",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "version": 1,
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "name": "API 回读发布后的 schema 字段 label=请假事由",
+      "passed": true,
+      "evidence": {
+        "fields": [
+          {
+            "key": "field_1",
+            "label": "请假事由"
+          }
+        ]
+      }
+    },
+    {
+      "name": "新建版本打开设计器并回填已有 schema 字段",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "设计器发布新版本 v2：旧 v1 归档、v2 ACTIVE 且 label=请假事由 v2",
+      "passed": true,
+      "evidence": {
+        "v1status": "ARCHIVED",
+        "v2status": "ACTIVE",
+        "labels": null
+      }
+    },
+    {
+      "name": "按 schema 渲染 13 种字段类型（文本/多行/数字/日期/区间/字典下拉/单选/多选/子表/附件/级联/开关/说明）",
+      "passed": true,
+      "evidence": {
+        "text": 1,
+        "textarea": 1,
+        "number": 1,
+        "date": 1,
+        "dateRange": 1,
+        "dictSelect": 1,
+        "radio": 1,
+        "multiSelect": 1,
+        "subtable": 1,
+        "attachment": 1,
+        "cascader": 1,
+        "switch": 1,
+        "description": "请阅读说明后填写"
+      }
+    },
+    {
+      "name": "表单默认值：DATE 字段 defaultValue 自动回填（2026-05-01 / 2026-05-03）",
+      "passed": true,
+      "evidence": {
+        "startDateVal": "2026-05-01",
+        "endDateVal": "2026-05-03"
+      }
+    },
+    {
+      "name": "联动显隐：初始隐藏病假说明，选择“病假”后显示（且必填）",
+      "passed": true,
+      "evidence": {
+        "sickBefore": 0,
+        "sickAfter": 1
+      }
+    },
+    {
+      "name": "联动反向：切回“事假”后病假说明再次隐藏",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "提交非法值 → 前后端同样报错：UI 摘要文本 == 后端 400 message",
+      "passed": true,
+      "evidence": {
+        "uiSummary": "表单校验失败：请假天数不能大于10",
+        "apiMessage": "表单校验失败：请假天数不能大于10",
+        "status": 400
+      }
+    },
+    {
+      "name": "前端校验失败时未发起请求/未生成实例（parity 实例 0 条）",
+      "passed": true,
+      "evidence": {
+        "parityTotal": 0
+      }
+    },
+    {
+      "name": "请假表单绑定流程发起成功（wf_instance.formKey/formVersion=1 记录）",
+      "passed": true,
+      "evidence": {
+        "inst": {
+          "id": "2136070355505016834",
+          "formKey": "s9ui_leave_1ijgqt",
+          "formVersion": 1,
+          "currentNodeKey": "longLeave"
+        }
+      }
+    },
+    {
+      "name": "$form.days=5>3 条件命中 longLeave；详情返回 formSchema",
+      "passed": true,
+      "evidence": {
+        "currentNodeKey": "longLeave",
+        "schemaFields": 7
+      }
+    },
+    {
+      "name": "发起弹窗：流程实例详情按记录 version schema 只读渲染表单（含 请假类型=事假、天数=5）",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "name": "待办详情显示绑定表单（只读渲染，含请假字段），并可操作",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "settings.taskEditable=true 且待办本人：显示“编辑表单”按钮",
+      "passed": true,
+      "evidence": {
+        "editBtnCount": 1
+      }
+    },
+    {
+      "name": "待办页面编辑表单：保存后编辑器关闭且只读表单刷新为 4 天",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "审批中改表单已持久化：wf_instance.form_data.days=4 且 form_instance.field days 同步",
+      "passed": true,
+      "evidence": {
+        "days": 4
+      }
+    },
+    {
+      "name": "待办审批通过 → 实例 APPROVED（任务 APPROVED，end 节点自动完成）",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED",
+        "tasks": [
+          "APPROVED"
+        ]
+      }
+    },
+    {
+      "name": "表单实例页可达（V9 菜单与权限接入）",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "表单实例列表按 formKey 过滤能看到 UI 发起的实例",
+      "passed": true,
+      "evidence": {
+        "rows": 1
+      }
+    },
+    {
+      "name": "表单实例详情按记录版本只读渲染（请假字段 / 事假 / 4 天）",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "冗余列/可索引字段筛选：fieldKey=days eq 4 + formKey 过滤 → 精确 1 条（UI 筛选）",
+      "passed": true,
+      "evidence": {
+        "rowCount": 1
+      }
+    },
+    {
+      "name": "版本表单的旧/新实例均在列表中",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "name": "旧实例仍按旧版本渲染：详情显示“请假天数 V1”，不出现“请假天数 V2”",
+      "passed": true,
+      "evidence": {
+        "hasV1": true,
+        "hasV2": false
+      }
+    },
+    {
+      "name": "新实例按新版本渲染：显示“请假天数 V2”与新增字段“扩展信息”",
+      "passed": true,
+      "evidence": {
+        "hasV2": true,
+        "hasExtra": true
+      }
+    },
+    {
+      "name": "全程 0 个页面 JS 异常（pageerror）",
+      "passed": true,
+      "evidence": {
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "全程 0 个 5xx 响应",
+      "passed": true,
+      "evidence": {
+        "serverErrors": []
+      }
+    }
+  ],
+  "screenshots": [
+    "01-form-definitions.png",
+    "02-form-designer.png",
+    "03-designer-published.png",
+    "04-all-types-renderer.png",
+    "05-start-form-renderer.png",
+    "06-workflow-detail-bound-form.png",
+    "07-task-edit-form.png",
+    "08-task-approved.png",
+    "09-form-instances.png",
+    "10-form-instance-detail.png",
+    "11-old-version-render.png"
+  ],
+  "pageErrors": [],
+  "serverErrors": [],
+  "evidence": {
+    "fixtures": {
+      "rid": "1IJGQT",
+      "leaveFormKey": "s9ui_leave_1ijgqt",
+      "leaveFlowKey": "s9ui_leave_flow_1ijgqt",
+      "typesFormKey": "s9ui_types_1ijgqt",
+      "typesFlowKey": "s9ui_types_flow_1ijgqt",
+      "verFormKey": "s9ui_ver_1ijgqt",
+      "verFlowKey": "s9ui_ver_flow_1ijgqt",
+      "oldFormInstanceId": "2136070287829921794",
+      "oldFormBusinessKey": "S9UI-VER-OLD-1IJGQT",
+      "newFormBusinessKey": "S9UI-VER-NEW-1IJGQT"
+    },
+    "designer": {
+      "key": "s9ui_designer_1ijgqt",
+      "v1Id": "2136070309552222209",
+      "v2Id": "2136070317265547266"
+    },
+    "parity": {
+      "uiSummary": "表单校验失败：请假天数不能大于10",
+      "apiMessage": "表单校验失败：请假天数不能大于10",
+      "equal": true,
+      "payload": {
+        "leaveType": "PERSONAL",
+        "days": 11,
+        "startDate": "2026-05-01",
+        "endDate": "2026-05-03"
+      }
+    },
+    "startedInstance": {
+      "id": "2136070355505016834",
+      "businessKey": "S9UI-LEAVE-1IJGQT",
+      "formInstanceId": "2136070355471462401"
+    }
+  }
+}

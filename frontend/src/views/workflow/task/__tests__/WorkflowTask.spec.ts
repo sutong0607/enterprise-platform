@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   transferTask: vi.fn(),
   addSignTask: vi.fn(),
   withdrawTask: vi.fn(),
+  updateTaskFormData: vi.fn(),
   getDictOptions: vi.fn(),
 }))
 
@@ -34,6 +35,7 @@ vi.mock('../../../../api/workflow', () => ({
   transferTask: mocks.transferTask,
   addSignTask: mocks.addSignTask,
   withdrawTask: mocks.withdrawTask,
+  updateTaskFormData: mocks.updateTaskFormData,
 }))
 vi.mock('../../../../api/system', () => ({ getDictOptions: mocks.getDictOptions }))
 
@@ -80,6 +82,9 @@ function detail(): WorkflowInstanceDetailView {
       currentNodeName: '会签审批',
       formData: { amount: 5000 },
       variables: {},
+      formKey: null,
+      formVersion: null,
+      formInstanceId: null,
       startedBy: '2',
       startedByName: '张三',
       startedAt: '2026-12-24 18:00:00',
@@ -123,6 +128,8 @@ function detail(): WorkflowInstanceDetailView {
         createdAt: '2026-12-24 18:02:00',
       },
     ],
+    formSchema: null,
+    formLayout: null,
   }
 }
 

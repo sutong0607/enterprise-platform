@@ -17,6 +17,9 @@ public class WfInstanceEntity extends BaseWorkflowEntity {
   private String currentNodeName;
   private String formData;
   private String variablesJson;
+  private String formKey;
+  private Integer formVersion;
+  private Long formInstanceId;
   private Long startedBy;
   private LocalDateTime startedAt;
   private LocalDateTime endedAt;
@@ -107,6 +110,30 @@ public class WfInstanceEntity extends BaseWorkflowEntity {
 
   public void setVariablesJson(String variablesJson) {
     this.variablesJson = variablesJson;
+  }
+
+  public String getFormKey() {
+    return formKey;
+  }
+
+  public void setFormKey(String formKey) {
+    this.formKey = formKey;
+  }
+
+  public Integer getFormVersion() {
+    return formVersion;
+  }
+
+  public void setFormVersion(Integer formVersion) {
+    this.formVersion = formVersion;
+  }
+
+  public Long getFormInstanceId() {
+    return formInstanceId;
+  }
+
+  public void setFormInstanceId(Long formInstanceId) {
+    this.formInstanceId = formInstanceId;
   }
 
   public Long getStartedBy() {

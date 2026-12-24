@@ -6,6 +6,7 @@ import com.enterprise.platform.common.audit.AuditLog;
 import com.enterprise.platform.workflow.dto.WorkflowDtos.InstanceDetailView;
 import com.enterprise.platform.workflow.dto.WorkflowDtos.TaskActionRequest;
 import com.enterprise.platform.workflow.dto.WorkflowDtos.TaskCountsView;
+import com.enterprise.platform.workflow.dto.WorkflowDtos.TaskFormDataRequest;
 import com.enterprise.platform.workflow.dto.WorkflowDtos.TaskTargetRequest;
 import com.enterprise.platform.workflow.dto.WorkflowDtos.TaskView;
 import com.enterprise.platform.workflow.service.WorkflowEngineService;
@@ -17,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -117,5 +119,16 @@ public class WorkflowTaskController {
       @PathVariable long id, @RequestBody(required = false) TaskActionRequest request) {
     return Result.success(
         engineService.withdrawTask(id, request == null ? null : request.comment()));
+  }
+
+  @PutMapping("/{id}/form-data")
+  @PreAuthorize("hasAuthority('workflow:task:editform')")
+  @AuditLog(module = "workflow", action = "task-edit-form", resource = "wf_task")
+  @Operation(
+      summary =
+          "Edit bound form data from my PENDING task; only when the recorded form version has settings.taskEditable=true; revalidated against that version")
+  public Result<InstanceDetailView> updateFormData(
+      @PathVariable long id, @Valid @RequestBody TaskFormDataRequest request) {
+    return Result.success(engineService.updateTaskFormData(id, request.formData()));
   }
 }

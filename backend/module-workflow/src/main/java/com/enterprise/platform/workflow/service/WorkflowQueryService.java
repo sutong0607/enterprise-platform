@@ -31,6 +31,7 @@ import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -48,6 +49,7 @@ public class WorkflowQueryService {
   private final WfTaskRecordMapper recordMapper;
   private final UserDirectoryService userDirectory;
   private final JsonMapper jsonMapper;
+  private final ObjectProvider<FormBindingGateway> formGatewayProvider;
 
   public WorkflowQueryService(
       WfDefMapper defMapper,
@@ -56,7 +58,8 @@ public class WorkflowQueryService {
       WfTaskMapper taskMapper,
       WfTaskRecordMapper recordMapper,
       UserDirectoryService userDirectory,
-      JsonMapper jsonMapper) {
+      JsonMapper jsonMapper,
+      ObjectProvider<FormBindingGateway> formGatewayProvider) {
     this.defMapper = defMapper;
     this.instanceMapper = instanceMapper;
     this.nodeExecMapper = nodeExecMapper;
@@ -64,6 +67,7 @@ public class WorkflowQueryService {
     this.recordMapper = recordMapper;
     this.userDirectory = userDirectory;
     this.jsonMapper = jsonMapper;
+    this.formGatewayProvider = formGatewayProvider;
   }
 
   // ------------------------------------------------------------------ instance list/detail
@@ -144,7 +148,21 @@ public class WorkflowQueryService {
             .stream()
             .map(this::toRecordView)
             .toList();
-    return new InstanceDetailView(toInstanceView(instance), definition, nodes, tasks, records);
+    Object formSchema = null;
+    Object formLayout = null;
+    if (instance.getFormKey() != null && instance.getFormVersion() != null) {
+      FormBindingGateway gateway = formGatewayProvider.getIfAvailable();
+      if (gateway != null) {
+        FormBindingGateway.FormSnapshot snapshot =
+            gateway.snapshot(instance.getFormKey(), instance.getFormVersion());
+        if (snapshot != null) {
+          formSchema = snapshot.schema();
+          formLayout = snapshot.layout();
+        }
+      }
+    }
+    return new InstanceDetailView(
+        toInstanceView(instance), definition, nodes, tasks, records, formSchema, formLayout);
   }
 
   // ------------------------------------------------------------------ tasks
@@ -199,6 +217,9 @@ public class WorkflowQueryService {
         e.getCurrentNodeName(),
         parseObject(e.getFormData()),
         parseObject(e.getVariablesJson()),
+        e.getFormKey(),
+        e.getFormVersion(),
+        e.getFormInstanceId(),
         e.getStartedBy(),
         e.getStartedBy() == null ? null : userDirectory.displayName(e.getStartedBy()),
         e.getStartedAt(),

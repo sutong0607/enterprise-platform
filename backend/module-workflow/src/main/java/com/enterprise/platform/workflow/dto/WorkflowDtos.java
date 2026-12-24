@@ -38,7 +38,9 @@ public final class WorkflowDtos {
       @Size(max = 64, message = "businessType 不能超过 64 个字符") String businessType,
       @Size(max = 255, message = "title 不能超过 255 个字符") String title,
       Map<String, Object> formData,
-      Map<String, Object> variables) {}
+      Map<String, Object> variables,
+      @Size(max = 64, message = "formKey 不能超过 64 个字符") String formKey,
+      Integer formVersion) {}
 
   public record InstanceView(
       Long id,
@@ -53,6 +55,9 @@ public final class WorkflowDtos {
       String currentNodeName,
       Object formData,
       Object variables,
+      String formKey,
+      Integer formVersion,
+      Long formInstanceId,
       Long startedBy,
       String startedByName,
       LocalDateTime startedAt,
@@ -117,7 +122,9 @@ public final class WorkflowDtos {
       Object definition,
       List<NodeExecView> nodes,
       List<TaskView> tasks,
-      List<TaskRecordView> records) {}
+      List<TaskRecordView> records,
+      Object formSchema,
+      Object formLayout) {}
 
   public record TaskCountsView(long todo, long done) {}
 
@@ -129,4 +136,7 @@ public final class WorkflowDtos {
       @Size(max = 1000, message = "comment 不能超过 1000 个字符") String comment) {}
 
   public record InstanceWithdrawRequest(@Size(max = 1000) String comment) {}
+
+  public record TaskFormDataRequest(
+      @NotNull(message = "formData 不能为空") Map<String, Object> formData) {}
 }

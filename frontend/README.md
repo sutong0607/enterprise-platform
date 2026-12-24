@@ -1,6 +1,6 @@
 # Enterprise Platform Frontend
 
-Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页 + Stage 8 审批流页面与 AntV X6 设计器）。
+Vue 3.5 + TypeScript + Vite + Pinia + Vue Router 4 + Element Plus（Stage 5 权限骨架 + Stage 6 管理后台与通用组件 + Stage 7 上传/消息/运营页 + Stage 8 审批流页面与 AntV X6 设计器 + Stage 9 表单渲染器/设计器/表单页面）。
 仓库级说明、后端与基础设施启动命令见根目录 [README](../README.md)，完整阶段进度见 [HANDOFF](../HANDOFF.md)。
 
 ## 启动
@@ -18,7 +18,7 @@ pnpm dev                    # http://localhost:5173 ，/api 代理到 http://loc
 ## 脚本
 
 ```bash
-pnpm test          # Vitest（8 files / 48 tests）
+pnpm test          # Vitest（15 files / 70 tests）
 pnpm lint          # ESLint --max-warnings=0
 pnpm format:check  # Prettier
 pnpm build         # vue-tsc -b && vite build
@@ -38,13 +38,13 @@ src/
 ├── stores/dict.ts     # 字典 options 缓存：GET /system/dicts/options/{dictType}
 ├── router/            # index 守卫；menuRoutes（菜单树→路由）；viewLoader（glob 懒加载）
 ├── layouts/           # DefaultLayout + 侧边栏/顶栏/标签/递归菜单
-├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（5 页）+ workflow/{task,instance,definition}（Stage 8）
+├── views/             # login / dashboard / placeholder / error（403/404/500）+ system/*（8 页）+ ops/*（5 页）+ workflow/{task,instance,definition}（Stage 8）+ form/{definition,instance}（Stage 9）
 │   └── system/        # user/dept/role/menu/dict/config/audit/loginlog（8 个真实管理页）
-├── components/        # Auth + ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell
+├── components/        # Auth + ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell/FormRenderer/FormFieldControl
 ├── directives/auth.ts # v-auth
 ├── i18n/              # zh-CN / en 轻量骨架
-├── utils/             # table（本地分页排序）、format、confirm、notify、redirect、storage、theme
-└── types/             # api、auth、system（各管理 DTO 镜像）、table
+├── utils/             # table（本地分页排序）、format、confirm、notify、redirect、storage、theme、formSchema（表达式/联动/前后端同文案校验）
+└── types/             # api、auth、system（各管理 DTO 镜像）、table、workflow、form、ops
 ```
 
 - **不硬编码菜单/权限/字典**：`/auth/me` 的 `menus`（M 目录 / C 页面 / F 按钮）与 `permissions` 是唯一来源。
@@ -67,9 +67,11 @@ src/
 - Stage 7：`FileUpload` 真实上传（分片/进度/秒传/断点续传）替换 `UploadPlaceholder`（已删除）；`NotificationBell` + `stores/notifications.ts`（未读数/已读/跳转，WS 断线重连 + 25s 心跳）；
   `views/ops/{file,notification,template,job,notification-settings}` 5 页；audit/loginlog 页有导出按钮；Vite `/ws` 代理到后端。见 `docs/stage7-acceptance.md`。
 - Stage 6 实现了 8 个 system 页面；租户管理、权限点管理等未建 componentPath 的菜单继续回退 `RoutePlaceholder`。
+- Stage 9：`components/FormRenderer.vue`（按 schema 动态渲染；props `schema/layout/readonly/disabled`；v-model 只含可见字段；expose `validate()`；`FormRenderer.validate()` 文案与后端 `FormDataValidator` 一致，摘要 `data-testid=form-renderer-summary`；只读时选项 label/子表表格/附件签名 URL）；`components/FormFieldControl.vue`（13 类型控件：字典 SELECT 用 `DictSelect`、附件用 `FileUpload`、子表在 Renderer）；`utils/formSchema.ts`（`validateForm`/`computeFieldStates`/`evaluateFormExpression`，镜像后端规则/联动/表达式）；`views/form/definition/FormDesigner.vue`（13 类型调色板拖拽/点击、画布重排、属性面板、校验/跨字段/联动/布局配置、JSON 预览、`save`/`publish` emit）；`views/form/{definition,instance}/index.vue`；工作流发起弹窗「绑定表单」、`WorkflowInstanceDetail` 只读 FormRenderer（`hideForm`）、待办「编辑表单」块；`types/workflow.ts`/`api/workflow.ts` 增加 form 字段与 `updateTaskFormData`。
 
 ## 验收
 
+- Stage 9：[docs/stage9-acceptance.md](../docs/stage9-acceptance.md)、[docs/stage9-form-engine.md](../docs/stage9-form-engine.md)、`docs/evidence/stage9/`（API E2E 76/76 + UI smoke 30/30 + 11 张截图）；`FormRenderer`/`FormFieldControl`/`FormDesigner`、`views/form/{definition,instance}`、`utils/formSchema.ts`；前端 15 files / 70 tests。
 - Stage 8：[docs/stage8-acceptance.md](../docs/stage8-acceptance.md)、`docs/stage8-workflow.md`、`docs/evidence/stage8/`（API E2E 52/52 + UI smoke 13/13 + 9 张截图）；`views/workflow/{task,instance,definition}` + `WorkflowInstanceDetail` + AntV X6 `WorkflowDesigner`（拖拽节点、端口连线、属性面板、JSON 编辑、保存/发布）；前端 13 files / 63 tests。
 - Stage 7：[docs/stage7-acceptance.md](../docs/stage7-acceptance.md)、`docs/evidence/stage7/`（API/WS E2E 58/58 + UI smoke 13/13 + 8 张截图）。
 - Stage 6：[docs/stage6-acceptance.md](../docs/stage6-acceptance.md)、`docs/evidence/stage6/`（62/62 浏览器检查 JSON + 12 张截图）。
