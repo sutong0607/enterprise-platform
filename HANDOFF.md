@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-24（Asia/Shanghai）
-> 当前阶段：Stage 7 · 审计/文件/消息 ✅；下一步：Stage 8 · 审批流引擎
+> 当前阶段：Stage 8 · 审批流引擎 ✅；下一步：Stage 9 · 表单引擎
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -17,7 +17,7 @@
 | Stage 5 | 前端骨架与权限接入 | ✅ |
 | Stage 6 | 后台管理页面与通用组件 | ✅ |
 | Stage 7 | 审计/文件/消息 | ✅ |
-| Stage 8 | 审批流引擎 | ⬜ |
+| Stage 8 | 审批流引擎 | ✅ |
 | Stage 9 | 表单引擎 | ⬜ |
 | Stage 10 | CRM 业务模块 | ⬜ |
 | Stage 11 | 报表与数据看板 | ⬜ |
@@ -34,23 +34,106 @@
 - Stage 5 前端接入：Vue 3.5 + Pinia + Vue Router 4 + Element Plus 2.14；新增依赖 `@element-plus/icons-vue`（菜单图标）与 devDeps `vitest` / `@vue/test-utils` / `jsdom` / `axios-mock-adapter`。TanStack Query / VueUse / ECharts 仍留后续阶段。
 - Stage 6 后端新增 `module-iam` 的 `iam.admin.*`（entity/mapper/dto/service/controller，字典/参数/审计/登录日志）与 `V6__admin_pages_rbac.sql`；前端新增 8 个真实 `views/system/*` 页面与 8 个通用组件；未引入新依赖（Vitest 等沿用 Stage 5）。
 
-## 下一步：Stage 8 · 审批流引擎
+## 下一步：Stage 9 · 表单引擎
 
-Stage 8 目标（STAGES）：流程定义 JSON（节点/审批人规则/条件网关/结束）+ 版本；执行引擎（发起→任务→审批/驳回/转交/加签/撤回→条件流转→结束）；
-审批人规则（指定人/角色/部门负责人/上级/表单字段）；会签与或签；超时提醒自动流转；businessKey 幂等；领域事件；定义 CRUD/发布/发起/待办已办/审批动作/实例查询；
-前端待办/详情/流程设计器。验收：全流程无死锁；会签全过才前进；或签一人过；条件分支正确；转交加签撤回正确；幂等；并发乐观锁；超时触发；测试全绿；事件可达。准备项：
+Stage 9 目标（STAGES，强度 High）：JSON Schema 动态表单（字段类型/校验/联动/布局）+ 版本；渲染器（只读/编辑）；实例 JSON + 关键字段冗余列；
+与审批流节点绑定；设计器（Formily-Vue 或简化）；数据权限。验收：按 schema 正确渲染；前后端校验一致；请假表单绑定流程跑通；旧实例按旧版本渲染；冗余列可筛；越权被拒；设计器可存可发布。准备项：
 
-1. 从干净 `main` 新建 `stage-8`；先读 HANDOFF、`docs/STAGES.md` Stage 8（强度 Max）、`docs/STATE.md` 与 Stage 7 交付记录。
-2. **V2 已存在 `wf_*` 表**（流程定义/版本/实例/任务/历史等，见 `backend/admin-api/src/main/resources/db/migration/V2__init_workflow.sql`）；
-   `module-workflow` 仍是空壳；`V4` 已有 `workflow:*` 种子权限码（14 个）与部分菜单，先盘点字段和菜单 componentPath。**V1–V7 不可改，新 DDL 只写 `V8+`**；不手改库。
-3. 模块边界：`module-workflow` 要通过 service 接口调用 IAM（可复用 Stage 7 的 `UserDirectoryService` 模式 / 新增只读服务接口），不跨模块查表；
-   权限用 `@PreAuthorize` + 显式 tenant，`@DataScope` **不要扩散**（当前只在 crm demo 与 `/system/users` 的 `list()`）。
-4. 复用 Stage 7：`@AuditLog`（敏感值已有掩码）、轻量调度 `JobHandler`/`JobScheduler`（可做超时提醒/自动流转，单实例轻量、无分布式锁）、
-   站内信 + WebSocket + Redis Pub/Sub（审批待办提醒）、文件签名 URL（附件）、`PageResult`/Long→String/统一错误规范。
-5. 前端沿用动态路由 `componentPath` + `v-auth` + 通用组件；设计器/待办/详情页放入 `frontend/src/views/workflow/*`；不得硬编码菜单/权限/字典；如需字典走 `/system/dicts/options/{dictType}`。
-6. 测试基线：后端 **71 tests**、前端 **11 files / 57 tests**；`pnpm lint` / `format:check` / `build`；新测试不得减少基线；加强并发/幂等/会签/或签/条件分支覆盖。
-7. PASS 后：更新 HANDOFF/权限矩阵/`docs/STATE.md`/README，写 `docs/stage8-acceptance.md` 与 `docs/evidence/stage8/`；
-   `git add -A` → commit → 合并 `main --no-ff` → tag `stage-8-done`；不引 Spring Cloud、不引 XXL-JOB（XXL-JOB 全项目禁用，轻量调度已用自研）。
+1. 从干净 `main` 新建 `stage-9`；先读 HANDOFF、`docs/STAGES.md` Stage 9、`docs/STATE.md`、`docs/stage8-workflow.md` 与本 Stage 8 记录。
+2. **V2 已有 `wf_form_def`**（`form_key/form_name/form_version/status/schema_json/layout_json`；uk `(tenant, form_key, form_version)`；在 `V2__init_workflow.sql` 中）；
+   `module-form` 仍为空壳；V4 已有 `form:definition:*`（5 个权限）与 form/definition/index 菜单；V1–V8 不可改，新 DDL 只写 `V9+`。
+3. 与 Stage 8 集成：`wf_instance.form_data` / `variables_json` 是现有表单/变量入口；Stage 9 表单 schema 绑定节点后可替代 JSON 文本 formData 输入；
+   `ApproverResolver` 的 `FORM_FIELD` 读表单字段、`ConditionExpression` 的 `$form.*`/`$vars.*` 已可用；保持 Stage 8 接口与数据兼容（旧实例按旧版本 schema 渲染）。
+4. 约束延续：模块化单体，module-form 与 workflow 通过 service 接口/事件交互（不跨模块查表）；`@PreAuthorize` + 显式 tenant；**不要扩散 `@DataScope`**（仅 crm demo 与 `/system/users` list）；Long→String、PageResult、错误规范不变；不引 Spring Cloud / XXL-JOB；复用 @AuditLog、文件签名 URL、DictSelect/DictTag、ProTable/Designer 经验。
+5. 前端沿用动态路由 `componentPath` + `v-auth` + 通用组件；`frontend/src/views/form/*` 页面/渲染器/简化设计器（可参考 Stage 8 X6 设计器的显式尺寸/zIndex 踩坑）；字典走 `/system/dicts/options/{dictType}`。
+6. 测试基线：后端 **89 tests**、前端 **13 files / 63 tests**；`pnpm lint/format:check/build` 全绿；新测试不得减少基线；加强 schema 渲染/校验/版本/越权覆盖。
+7. PASS 后：`docs/stage9-acceptance.md` + `docs/evidence/stage9/` → HANDOFF 标 ✅ → 权限矩阵/STATE/README → commit → 合并 `main --no-ff` → tag `stage-9-done`。
+
+## Stage 8 交付记录
+
+### 结论
+
+- 功能：审批流引擎 `module-workflow` 全部落地 —— 流程定义 JSON（start/approval/condition/end + edges）版本化（DRAFT 可改/publish 后不可变/同 key 单 ACTIVE/停用）；
+  执行引擎（发起→会签/或签→条件网关→结束；驳回 TO_STARTER/TO_PREVIOUS；转交；后加签；撤回；超时提醒/自动通过；businessKey 幂等；并发串行化+条件更新）；
+  审批人规则 USER/ROLE/DEPT_LEADER/STARTER_MANAGER/FORM_FIELD；安全条件 DSL；14 类领域事件；完整 CRUD/list/detail/todo/done/counts/actions 接口；前端待办/已办、实例、详情时间线、**AntV X6 简化设计器**、发起入口。
+- **验收：PASS（F 10/10 全部通过）；FAIL 最小修复清单：无。** 真实环境（MySQL 26.7+Redis+MinIO）API E2E **52/52 checks**（RID `1GJES1`）；
+  Playwright UI smoke **13/13**（RID `1GREYV`，9 张截图 01–08 + 02b）；报告 [`docs/stage8-acceptance.md`](./docs/stage8-acceptance.md) + 设计 [`docs/stage8-workflow.md`](./docs/stage8-workflow.md)；证据 `docs/evidence/stage8/`。
+- 门禁：后端 `mvn -B -ntp spotless:check test` → **89 tests / 0 failures / 0 errors**（57 基线 + 18：Stage8WorkflowIntegrationTests 11 + WorkflowExpressionTest 7）；
+  前端 `pnpm test` → **13 files / 63 tests**（57 基线 + 6：WorkflowTask 3 + WorkflowDesigner 3），`pnpm lint`/`format:check`/`build` 通过。
+
+### Flyway V8（真实 MySQL version=8 success=1；V1–V7 未改）
+
+`backend/admin-api/src/main/resources/db/migration/V8__workflow_engine.sql`：
+- `wf_def.active_key` + `uk_wf_def_active(tenant_id, active_key)`（ACTIVE=defKey，其余 NULL；唯一索引 + 发布事务锁同 key 版本 + 旧 ACTIVE 归档 → 同 key 单 ACTIVE）。
+- 新表 `wf_node_exec`（instance_id/node_key/node_name/node_type/visit_no/status/approve_mode/required_count/approve_count/entered_at/finished_at/due_at/timeout_action/reminded_at/timeout_at/branch_target + 审计列；uk(tenant,instance,node_key,visit_no)；idx due）。
+- `wf_task.node_exec_id` + `idx_wf_task_node_exec(tenant,node_exec_id,status)`。
+- `wf_instance.uk_wf_instance_key_business(tenant_id, def_key, business_key)`（跨 defKey 版本的 businessKey 幂等阻断；V2 的 (tenant,def_id,business_key) 保留）。
+- 种子 `sys_job` id=3：`流程超时扫描` / `workflow.timeout.scan` / cron `0 * * * * *` / status=1 / retry 0。
+- 字典 `workflow_task_status`（type id14；data 41–45：PENDING 待处理 / APPROVED 已通过 / REJECTED 已驳回 / TRANSFERRED 已转交 / CANCELED 已取消）。
+- **无新增权限/菜单**：复用 V4 `workflow:*` 14 权限码与 1060–1074 的 15 个菜单节点（真实库 role1 workflow 权限 14、菜单 15）；权限总数仍 **125**、有效菜单 **131**。H2 `test-schema.sql` 增补 5 张 wf 表（含 V8 列/索引）+ workflow 权限/role1 授权（测试专用；未改生产 V1–V7）。
+
+### 状态机（摘要；完整 mermaid 见 `docs/stage8-workflow.md` §3）
+
+- 实例：`RUNNING → APPROVED（到 END）/ REJECTED（TO_STARTER 驳回）/ CANCELED（发起人撤回）`；终态写 ended_at。
+- 节点 `wf_node_exec`：`RUNNING → APPROVED / REJECTED / CANCELED`；START/CONDITION/END 自动节点进入即 APPROVED 并继续。
+- 任务 `wf_task`：`PENDING → APPROVED / REJECTED / TRANSFERRED / CANCELED`。
+- 完成条件：ALL 会签 `approve_count >= required_count`（全部候选+后加签人都通过）；ANY 或签「存在非 ADD_SIGN 的 APPROVED 且无 PENDING 的 ADD_SIGN」→ 一人通过即过（后加签时需加签人通过）；节点完成→取消同节点其余 PENDING→沿唯一出边继续。
+- 条件网关：按出边顺序求值 condition，首个 true 命中；否则走唯一无 condition 默认边；无命中 400；记录 branch_target。
+- 驳回策略 `settings.rejectPolicy`（节点可覆盖）：`TO_STARTER`（默认，实例 REJECTED 结束）/ `TO_PREVIOUS`（找最近上一个 APPROVAL 节点，visit_no+1 重开，实例仍 RUNNING，无上一个则退化为 REJECTED）。
+- 转交：原任务 TRANSFERRED，同节点新建目标用户 PENDING（assignee_type=TRANSFER），不推进/不改计数。
+- **后加签**：当前任务视为 APPROVED + 同节点新增 ADD_SIGN PENDING 任务（目标须启用/非本人/无同节点待办），required_count+1、approve_count+1；不自动完成，待 ADD_SIGN 通过（或签）/ 全部通过（会签）才完成。
+- 撤回：仅发起人（`workflow:instance:cancel` 的 instance withdraw 或 `workflow:task:withdraw` 的 task withdraw，同一逻辑）；RUNNING 节点→CANCELED、PENDING 任务→CANCELED、实例 CANCELED + WITHDRAW 记录；非发起人 403。
+- 超时：节点 timeoutSeconds 1~2592000 + timeoutAction；`REMIND`→给所有 PENDING 审批人发站内信（TODO，“审批超时提醒：…” linkUrl `/workflow/task`，落库+WS）并写 reminded_at（每节点一次）；`AUTO_APPROVE`→节点 APPROVED/timeout_at、PENDING 任务 CANCELED、record TIMEOUT_APPROVE、再继续流转。由 `WorkflowTimeoutJobHandler`(`workflow.timeout.scan`) → `WorkflowTimeoutService.scanDue()` 扫描跨租户 due 节点 + per-tenant TenantContext → `WorkflowEngineService.handleTimeout`（独立事务）；V8 种子 job3 由 JobScheduler 每分钟执行或 `/ops/jobs/3/execute` 手动触发。
+- 并发/幂等：每个审批动作先 `WfInstanceMapper.selectForUpdate`（`SELECT ... FOR UPDATE`）锁实例后重读任务/节点；任务 `WHERE status='PENDING'`、节点 `WHERE status='RUNNING'` 条件更新 + `version=version+1`，影响 0 行→400 冲突；同 businessKey 唯一索引 + 预查（DuplicateKey→400）。真实 E2E：两个并发 approve → HTTP `[200,400]`、APPROVE 记录 1 条、任务 1 APPROVED+1 CANCELED、end 节点 1 个。
+- 事件：`WorkflowEvent(type,tenantId,instanceId,defKey,businessKey,taskId,nodeKey,action,status,actorId,detail,occurredAt)` via `ApplicationEventPublisher`；内置 `WorkflowEventLogger` `@TransactionalEventListener(AFTER_COMMIT)` 日志；14 类：INSTANCE_STARTED/APPROVED/REJECTED/CANCELED、NODE_ENTERED/APPROVED/REJECTED、TASK_CREATED/APPROVED/REJECTED/TRANSFERRED/ADD_SIGNED、NODE_TIMEOUT_REMIND/AUTO_APPROVE。真实日志 121 行、14 类全出现；H2 `WorkflowEventCapture` @EventListener 断言。
+
+### 条件 DSL 与审批人规则（详见设计文档 §5/§6）
+
+- 自研 `ConditionExpression`：无 SpEL/反射/方法调用；文法 or→and→compare→add→mul→unary→primary；`$var`/`$form.x`/`$vars.x`/`$starterId`/`$starterDeptId`/`$defKey`/`$businessKey`/`$instanceId`；数字/字符串/true/false/null；`== != > >= < <= && || !`（也接受 and/or/not）、`+ - * / %`、括号、双/单引号字符串+转义；类型严格（逻辑要布尔、比较要同类；缺失变量→null）；保存/发布校验语法、求值校验类型；长度≤500；报错 400 明确。`WorkflowExpressionTest` 7 条。
+- 审批人：USER（userIds 正整数，活跃校验）；ROLE（roleCode→role.status=1 & user_role & active 用户）；DEPT_LEADER（deptId 可选，默认发起人部门→leader_id，未设/停用报错）；STARTER_MANAGER（发起人部门负责人；若为本人沿 parent_id 链向上找非本人启用负责人，最多 20 层）；FORM_FIELD（field from 合并变量，支持单值/逗号/数组；错误/空报错）。解析结果去重排序；any empty/error → 400 回滚事务。`ApproverResolver` + `UserDirectoryService` 新增的 5 个跨模块读方法（不跨模块查表）。
+
+### 接口（全部 Result 包装；@PreAuthorize + tenant；写接口 @AuditLog(module="workflow")；未用 @DataScope）
+
+| 资源 | 接口（权限） |
+| --- | --- |
+| 流程定义 | `GET /workflow/definitions?page&size&defKey&keyword&status`（workflow:definition:list，行 definition=null）、`GET /{id}`（含 definition）、`POST /workflow/definitions`（create，自动版本+1 DRAFT，校验）、`PUT /{id}`（update，仅 DRAFT/defKey 不可改）、`DELETE /{id}`（delete，仅 DRAFT）、`POST /{id}/publish`（publish：旧 ACTIVE 归档→本版 ACTIVE）、`POST /{id}/disable`（publish：ACTIVE→ARCHIVED 停用） |
+| 流程实例 | `GET /workflow/instances?page&size&status&startedBy&mine&defKey&keyword&startTime&endTime`（workflow:instance:list；mine=true 取当前用户；时间 yyyy-MM-dd HH:mm:ss）、`POST /workflow/instances`（instance:start，`{defKey,businessKey,title?,businessType?,formData?,variables?}`）、`GET /{id}`（detail: instance/definition 快照/nodes/tasks/records）、`POST /{id}/withdraw`（instance:cancel） |
+| 待办任务 | `GET /workflow/tasks/todo?page&size&keyword`、`GET /done?...`、`GET /counts`（均 workflow:task:list）；`POST /tasks/{id}/approve`（task:approve）、`/reject`（task:reject）、`/transfer`（task:transfer，`{targetUserId,comment?}`）、`/add-sign`（task:addsign，`{targetUserId,comment?}`）、`/withdraw`（task:withdraw；仅发起人） |
+| 错误 | 非 assignee / 非发起人 403；非法定义/坏状态/并发冲突/幂等重复/空候选 400（message 明确）；不存在/跨租户 404；401/403 统一 Result（未认证/无权限） |
+
+### 前端
+
+- 新增 `types/workflow.ts`、`api/workflow.ts`；`views/workflow/{task,instance,definition}/index.vue`；`views/workflow/components/WorkflowInstanceDetail.vue`（详情：标题/状态/当前节点/发起人/时间；表单数据 JSON + 流程变量 JSON；节点时间线；审批任务表；流转记录表；`data-testid`）；`views/workflow/definition/WorkflowDesigner.vue`。
+- 设计器 AntV X6 2.9.7（`package.json` 新增依赖）：显式 width/height（560）+ resize；节点 zIndex 2、边 zIndex 1；START/END/APPROVAL/CONDITION 节点（端口 magnet）；拖节点 + 端口拖线（`edge:connected`）；属性面板（名称/审批方式/审批人类型及字段/超时/超时动作/节点驳回策略；边的 condition）；添加/删除节点；JSON 编辑（从画布同步/应用到画布）；`defineExpose getDefinition/setDefinition/applyJson/addNode/removeSelected`；父页面保存草稿/保存并发布提交 `{defKey,defName,definition,remark}`（保留 settings.rejectPolicy）。
+- 待办页：待办/已办 tab + counts + 关键字 + ProTable；详情抽屉（`WorkflowInstanceDetail`）；PENDING 且 assignee=自己时显示 通过/驳回/转交/加签（v-auth 权限），发起人可 撤回；`ElMessageBox.prompt` 收集意见；操作后刷新详情/列表/计数；已处理/非本人隐藏操作。
+- 实例页：状态 DictSelect(`workflow_status`)/defKey/keyword/mine/时间范围筛选 + ProTable；发起弹窗（ACTIVE 定义下拉可输入、title、businessKey、businessType、formData JSON、variables JSON；本地 JSON 对象校验）；详情抽屉 + 发起人撤回（instance:cancel）。
+- 定义页：ProTable + 状态/关键字；DRAFT：编辑设计/发布/删除；非 DRAFT：新建版本（复制同 definition 新建下一版本）/ACTIVE 停用；设计器弹窗（defKey/defName/remark + WorkflowDesigner）；保存草稿/保存并发布；二次确认；v-auth。
+- 动态路由来自 `/auth/me` 的 workflow/* 菜单 componentPath；无需新菜单。`DictTag` 用 workflow_status / workflow_task_status（V8 字典）。
+
+### 测试与验收
+
+- 后端新增 18（总 **89**）：`Stage8WorkflowIntegrationTests` 11（全流程会签/条件/结束；会签驳回 TO_STARTER+TO_PREVIOUS；或签；转交/后加签/撤回；幂等跨版本；并发双通过仅一次；超时 REMIND+AUTO_APPROVE 经 job 扫描；5 种审批人规则；定义生命周期/不可变/JSON 校验（环/无 START/无默认边/坏表达式/坏规则）；无权限 403；实例/todo/done/counts 查询） +
+  `WorkflowExpressionTest` 7（DSL 比较/逻辑、嵌套 form、算术、缺失 null、非法语法、类型错误、集合路径）。57 基线全绿 → 89。
+- 前端新增 6（总 **63** / 13 files）：`WorkflowTask.spec.ts` 3（列表/计数/tab、prompt→approve→按钮隐藏、已处理仅查看）、`WorkflowDesigner.spec.ts` 3（mock X6 初始序列化/新增+删除节点/JSON 编辑应用后 getDefinition 含 settings）。
+- 真实环境 E2E：`e2e-summary.json` **52/52**：items 1–10 全 PASS + extra（定义生命周期与校验、待办/todo/done/counts/instance 筛选）。`ui-summary.json` **13/13**：动态路由页可达；X6 画布含节点可见（>20px 高）；端口拖线（边数 1→2）；拖节点位移；设计器 JSON 编辑→保存并发布→列表 ACTIVE；实例详情时间线/表单/任务/记录；发起弹窗；待办列表/详情/UI 通过→APPROVED/按钮隐藏；0 JS 异常/0 5xx。截图 01–08 + 02b。
+- 验收修复（真实问题）：① X6 在 el-dialog 打开过渡期间容器高 0 → Graph 把 inline height 写成 0，节点不可见 → 传显式 width/height+resize，重跑可见；② 已有边 path 覆盖 START 输出端口 → 从端口拖线无反应 → 节点 zIndex=2、边 zIndex=1 后连线成功；③ 设计器 collectDefinition 漏 settings（rejectPolicy 保存丢失）→ 加 settingsState 并保留；④ TS/lint/test 小修（prompt 返回类型、radio setValue、FakeGraph 构造参数）。**FAIL 最小修复清单：无。**
+- 文档：`docs/stage8-workflow.md`（状态机 mermaid/表/定义 JSON 校验/DSL/审批人/接口/事件/并发/前端/边界）、`docs/stage8-acceptance.md`、`docs/permission-matrix.md` §10、`docs/STATE.md`、README、frontend/README。
+
+### 关键文件（Stage 8）
+
+- 迁移：`backend/admin-api/src/main/resources/db/migration/V8__workflow_engine.sql`
+- 后端：`module-workflow/src/main/java/com/enterprise/platform/workflow/**`（`definition/{WorkflowModel,WorkflowDefinitionSupport}`、`expression/ConditionExpression`、`service/{WorkflowDefinitionService,ApproverResolver,WorkflowEngineService,WorkflowQueryService,WorkflowTimeoutService}`、`event/{WorkflowEvent,WorkflowEventPublisher,WorkflowEventLogger}`、`job/WorkflowTimeoutJobHandler`、`controller/{WorkflowDefinitionController,WorkflowInstanceController,WorkflowTaskController}`、entity/mapper/dto/config）
+- IAM 扩展：`module-iam/.../iam/rbac/service/UserDirectoryService.java`（findActiveUserIdsByRoleCode/findDeptLeaderId/findParentDeptId/findUserDeptId/displayName）
+- 测试：`backend/admin-api/src/test/java/.../Stage8WorkflowIntegrationTests.java`、`WorkflowExpressionTest.java`；`test-schema.sql`（wf 表+V8 列+workflow 权限/role1 授权）
+- 前端：`frontend/src/types/workflow.ts`、`api/workflow.ts`、`views/workflow/{task,instance,definition}/index.vue`、`views/workflow/components/WorkflowInstanceDetail.vue`、`views/workflow/definition/WorkflowDesigner.vue`、`views/workflow/task/__tests__/WorkflowTask.spec.ts`、`views/workflow/definition/__tests__/WorkflowDesigner.spec.ts`；`package.json/pnpm-lock.yaml` 加 `@antv/x6` 2.9.7。
+- 证据：`docs/evidence/stage8/`（`e2e-summary.json`、`e2e-summary.md`、`ui-summary.json`、9 张 PNG）。
+
+### 本地验收残留（仅 data / 未手改 schema；8080/5173 已停）
+
+- Flyway version=8；权限 125、有效菜单 131 不变；role1 workflow 权限 14 / workflow 菜单 15；`sys_job` 3 行（新增 id3 流程超时扫描，status=1，next_run_at 由调度器维护）；字典 workflow_task_status 1 类型 + 5 数据。
+- `wf_def` 19 行（E2E `s8e2e_*` + UI `s8ui_*` 定义）、`wf_instance` 17、`wf_task` 26、`wf_node_exec` 48、`wf_task_record` 20。
+- 用户：`s8e2e_{a,b,c}_1gjes1` 3 个 + 角色 `S8E2E_1GJES1`（workflow 14 权限）；UI fixture 用 admin(user 1) 作审批人；`sys_notification` 9（超时提醒等）；审计新增 module=workflow；登录日志新增若干；Stage7 残留保持。
+- 未手工改库：只 Flyway V8 + API 写数据；验收后 Redis `auth:*` 已清、8080/5173 已停；临时脚本 `/tmp/s8-e2e-acceptance.cjs`、`/tmp/s8-ui-smoke.cjs` 未提交。
 
 ## Stage 7 交付记录
 

@@ -1,6 +1,6 @@
 # 权限矩阵 · Stage 4（RBAC / 组织 / 菜单 / 数据范围）
 
-> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24；Stage 7 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
+> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24；Stage 7 更新：2026-12-24；Stage 8 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
 > `sys_permission`、`sys_menu` / `sys_role_menu`、`sys_role` / `sys_user_role` / `sys_role_permission`。
 > 本文档是设计基线，不替代数据库。
 >
@@ -227,3 +227,28 @@
 - **WebSocket 鉴权**：`/ws/notifications?token=<AccessToken>`（或 Authorization 头）；`JwtHandshakeInterceptor` 复用 `JwtService.parseAccessToken` + `AuthStore.isAccessTokenBlacklisted`；无/非法/过期/黑名单 → HTTP 401，不 upgrade；`SecurityConfig` 仅 permitAll `/ws/**`（认证由 interceptor 完成）。推送默认经 Redis Pub/Sub 频道 `platform:ws:notification`（多实例广播），`@Profile("test")` 用本地 publisher；事件 type = connected/notification/unread/pong。详情见 `docs/stage7-acceptance.md`。
 - 轻量调度：`JobScheduler`（单实例无分布式锁；`platform.message.scheduler-enabled` 可关闭），`JobHandlerRegistry` 白名单 `system.heartbeat` / `system.flaky`；`retry_count` 自动重试 + `POST /ops/jobs/logs/{logId}/retry` 手动重试仅失败日志；`trigger_type` MANUAL/SCHEDULE/RETRY、`attempt`、`retry_of`。
 - 验收：`docs/stage7-acceptance.md` + `docs/evidence/stage7/`（E 七项全 PASS，58/58 API/WS + 13/13 UI）；后端 71 tests（57+14）、前端 57（48+9）。`@DataScope` 边界未变：文件/通知/模板/任务列表只用 `@PreAuthorize` + tenant 归属。
+
+
+## 10. Stage 8 追加：审批流引擎（workflow:* 复用，无新增权限/菜单）
+
+- **Flyway V8**（`V8__workflow_engine.sql`，真实 MySQL version=8 success=1；V1–V7 未改）：`wf_def.active_key` + `uk_wf_def_active`；新表 `wf_node_exec`；`wf_task.node_exec_id`；`wf_instance.uk_wf_instance_key_business(tenant_id, def_key, business_key)`；种子 `sys_job` id=3 `workflow.timeout.scan`；字典 `workflow_task_status`（type14/data41–45）。
+- **无新增权限点/菜单**：复用 V4 的 14 个 `workflow:*` 权限码与 15 个 workflow 菜单节点（1060–1074），V4 已全部授 `SUPER_ADMIN`。总权限仍 **125**、有效菜单仍 **131**；role1 workflow 权限 14 / workflow 菜单 15。`docs/permission-matrix.md` §6 的 `workflow | 14` 计数不变。
+- 权限/接口映射：
+
+| 能力 | 权限点（`@PreAuthorize`） |
+| --- | --- |
+| 流程定义列表/详情 | `workflow:definition:list` |
+| 流程定义新增/修改/删除 | `workflow:definition:create` / `workflow:definition:update` / `workflow:definition:delete` |
+| 流程定义发布 **及停用（disable）** | `workflow:definition:publish`（V8 复用，未新增 `workflow:definition:disable`） |
+| 流程实例列表/详情 | `workflow:instance:list` |
+| 流程实例发起 | `workflow:instance:start` |
+| 流程实例撤回（`POST /workflow/instances/{id}/withdraw`） | `workflow:instance:cancel` |
+| 我的待办 / 已办 / counts | `workflow:task:list` |
+| 任务通过 | `workflow:task:approve` |
+| 任务驳回 | `workflow:task:reject` |
+| 任务转交 | `workflow:task:transfer` |
+| 任务后加签 | `workflow:task:addsign` |
+| 任务撤回（`POST /workflow/tasks/{id}/withdraw`，仅发起人） | `workflow:task:withdraw` |
+
+- 归属/范围：所有 `/workflow/**` 接口 `@PreAuthorize` + 租户插件/显式 tenant；按 id 查实例/任务 404 跨租户不泄漏；任务 approve/reject/transfer/add-sign 仅当前 PENDING 任务的 `assignee_id` 可操作（非 assignee 403）；撤回仅发起人（非发起人 403）；`@DataScope` **未使用/未扩散**。
+- 完整接口与状态机/DSL/审批人规则文档：[docs/stage8-workflow.md](./stage8-workflow.md)；验收见 [docs/stage8-acceptance.md](./stage8-acceptance.md)（E2E 52/52，UI 13/13，后端 89 / 前端 63 tests）。

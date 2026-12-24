@@ -1,19 +1,39 @@
 package com.enterprise.platform.iam.rbac.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.enterprise.platform.common.exception.UnauthenticatedException;
+import com.enterprise.platform.common.tenant.TenantContext;
+import com.enterprise.platform.iam.rbac.entity.SysDeptEntity;
+import com.enterprise.platform.iam.rbac.entity.SysRoleEntity;
 import com.enterprise.platform.iam.rbac.entity.SysUserEntity;
+import com.enterprise.platform.iam.rbac.mapper.RbacRelationMapper;
+import com.enterprise.platform.iam.rbac.mapper.SysDeptMapper;
+import com.enterprise.platform.iam.rbac.mapper.SysRoleMapper;
 import com.enterprise.platform.iam.rbac.mapper.SysUserMapper;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
- * Minimal cross-module user lookup service: the message module must not query IAM tables itself.
+ * Cross-module user directory service. Message/workflow modules call these methods instead of
+ * querying IAM tables directly. All methods are scoped to the current TenantContext/tenant.
  */
 @Service
 public class UserDirectoryService {
 
   private final SysUserMapper userMapper;
+  private final SysRoleMapper roleMapper;
+  private final SysDeptMapper deptMapper;
+  private final RbacRelationMapper relationMapper;
 
-  public UserDirectoryService(SysUserMapper userMapper) {
+  public UserDirectoryService(
+      SysUserMapper userMapper,
+      SysRoleMapper roleMapper,
+      SysDeptMapper deptMapper,
+      RbacRelationMapper relationMapper) {
     this.userMapper = userMapper;
+    this.roleMapper = roleMapper;
+    this.deptMapper = deptMapper;
+    this.relationMapper = relationMapper;
   }
 
   /**
@@ -22,5 +42,78 @@ public class UserDirectoryService {
   public boolean existsActiveUser(long userId) {
     SysUserEntity user = userMapper.selectById(userId);
     return user != null && Integer.valueOf(1).equals(user.getStatus());
+  }
+
+  /** Active users that hold the enabled role with the given roleCode (tenant-scoped, sorted). */
+  public List<Long> findActiveUserIdsByRoleCode(String roleCode) {
+    String code = roleCode == null ? "" : roleCode.trim();
+    if (code.isEmpty()) {
+      return List.of();
+    }
+    List<SysRoleEntity> roles =
+        roleMapper.selectList(
+            new QueryWrapper<SysRoleEntity>()
+                .eq("tenant_id", tenantId())
+                .eq("role_code", code)
+                .eq("status", 1));
+    if (roles.isEmpty()) {
+      return List.of();
+    }
+    return roles.stream()
+        .flatMap(role -> relationMapper.selectUserIdsByRole(tenantId(), role.getId()).stream())
+        .filter(this::existsActiveUser)
+        .distinct()
+        .sorted()
+        .toList();
+  }
+
+  /** Leader user id of a department, or null when unset. */
+  public Long findDeptLeaderId(long deptId) {
+    SysDeptEntity dept = deptMapper.selectById(deptId);
+    if (dept == null || dept.getLeaderId() == null || dept.getLeaderId() <= 0) {
+      return null;
+    }
+    return dept.getLeaderId();
+  }
+
+  /** Parent department id (0/null for a root), or null when the department does not exist. */
+  public Long findParentDeptId(long deptId) {
+    SysDeptEntity dept = deptMapper.selectById(deptId);
+    if (dept == null) {
+      return null;
+    }
+    return dept.getParentId() == null || dept.getParentId() <= 0 ? null : dept.getParentId();
+  }
+
+  /** The department the user belongs to, or null when unset/unknown. */
+  public Long findUserDeptId(long userId) {
+    SysUserEntity user = userMapper.selectById(userId);
+    if (user == null || user.getDeptId() == null || user.getDeptId() <= 0) {
+      return null;
+    }
+    return user.getDeptId();
+  }
+
+  /** Display name (nickname, real name or username) used in workflow records and views. */
+  public String displayName(long userId) {
+    SysUserEntity user = userMapper.selectById(userId);
+    if (user == null) {
+      return null;
+    }
+    if (user.getNickname() != null && !user.getNickname().isBlank()) {
+      return user.getNickname();
+    }
+    if (user.getRealName() != null && !user.getRealName().isBlank()) {
+      return user.getRealName();
+    }
+    return user.getUsername();
+  }
+
+  private long tenantId() {
+    Long tenantId = TenantContext.getTenantId();
+    if (tenantId == null) {
+      throw new UnauthenticatedException();
+    }
+    return tenantId;
   }
 }

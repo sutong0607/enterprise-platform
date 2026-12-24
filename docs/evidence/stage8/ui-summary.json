@@ -1,0 +1,129 @@
+{
+  "overall": "PASS",
+  "total": 13,
+  "passed": 13,
+  "rid": "1GREYV",
+  "checks": [
+    {
+      "name": "动态路由 + 流程定义页可达",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "name": "AntV X6 设计器加载：画布含 x6-graph 与默认 start/end 节点",
+      "passed": true,
+      "evidence": {
+        "htmlLength": 2831
+      }
+    },
+    {
+      "name": "X6 画布渲染默认 START/END 节点（可见，非 0 尺寸）",
+      "passed": true,
+      "evidence": {
+        "x6NodeCount": 2,
+        "nodeBox": {
+          "x": 101.25,
+          "y": 196.25,
+          "width": 165.25,
+          "height": 55.5
+        }
+      }
+    },
+    {
+      "name": "X6 连线交互：从 START 输出端口拖到新审批节点输入端口生成新边",
+      "passed": true,
+      "evidence": {
+        "edgesBefore": 1,
+        "edgesAfter": 2
+      }
+    },
+    {
+      "name": "X6 节点拖拽交互：END 节点位置随拖动改变",
+      "passed": true,
+      "evidence": {
+        "from": {
+          "x": 327.5,
+          "y": 196.25
+        },
+        "to": {
+          "x": 457.5,
+          "y": 306.25
+        }
+      }
+    },
+    {
+      "name": "设计器“保存并发布”成功，列表出现新定义且为 ACTIVE",
+      "passed": true,
+      "evidence": {
+        "defKey": "s8ui_created_1greyv"
+      }
+    },
+    {
+      "name": "流程实例列表显示 fixture 实例（S8 UI 待办）",
+      "passed": true,
+      "evidence": {
+        "contains": true
+      }
+    },
+    {
+      "name": "实例详情抽屉：时间线 + 表单数据 + 任务/记录表",
+      "passed": true,
+      "evidence": {
+        "detail": true
+      }
+    },
+    {
+      "name": "发起流程入口弹窗：defKey / businessKey / formData / variables 输入可见",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "name": "待办任务页显示我的待办与计数（S8 UI 待办）",
+      "passed": true,
+      "evidence": {
+        "todoListed": true
+      }
+    },
+    {
+      "name": "待办详情抽屉显示操作按钮（通过/驳回/转交/加签）与时间线",
+      "passed": true,
+      "evidence": {
+        "hasApprove": true
+      }
+    },
+    {
+      "name": "UI 审批通过成功：fixture 实例状态变为 APPROVED，按钮隐藏",
+      "passed": true,
+      "evidence": {
+        "status": "APPROVED"
+      }
+    },
+    {
+      "name": "工作流页面无未捕获 JS 异常 / 无 5xx 响应",
+      "passed": true,
+      "evidence": {
+        "pageErrors": [],
+        "serverErrors": []
+      }
+    }
+  ],
+  "evidence": {
+    "fixture": {
+      "defKey": "s8ui_1greyv",
+      "defId": "2136057753542512641",
+      "instanceId": "2136057754360401922",
+      "taskId": "2136057754461065217"
+    }
+  },
+  "screenshots": [
+    "01-workflow-definitions.png",
+    "02-workflow-designer.png",
+    "02b-designer-interaction.png",
+    "03-designer-saved.png",
+    "04-workflow-instance-detail.png",
+    "05-start-dialog.png",
+    "06-workflow-tasks.png",
+    "07-workflow-task-detail.png",
+    "08-workflow-task-approved.png"
+  ]
+}

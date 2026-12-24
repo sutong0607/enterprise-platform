@@ -1,3 +1,8 @@
+DROP TABLE IF EXISTS wf_task_record;
+DROP TABLE IF EXISTS wf_task;
+DROP TABLE IF EXISTS wf_node_exec;
+DROP TABLE IF EXISTS wf_instance;
+DROP TABLE IF EXISTS wf_def;
 DROP TABLE IF EXISTS crm_customer;
 DROP TABLE IF EXISTS sys_role_dept;
 DROP TABLE IF EXISTS sys_login_log;
@@ -625,3 +630,156 @@ INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, css
 (18, 1, 'notification_type', '系统通知', 'SYSTEM', 'primary', 1, 10, 1, 0),
 (19, 1, 'notification_type', '待办提醒', 'TODO', 'warning', 0, 20, 1, 0),
 (20, 1, 'notification_type', '公告', 'ANNOUNCEMENT', 'success', 0, 30, 1, 0);
+
+
+-- ================= Stage 8: workflow engine =================
+
+CREATE TABLE wf_def (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  def_key VARCHAR(64) NOT NULL,
+  def_name VARCHAR(128) NOT NULL,
+  def_version INT NOT NULL DEFAULT 1,
+  status VARCHAR(16) NOT NULL DEFAULT 'DRAFT',
+  active_key VARCHAR(64),
+  definition_json TEXT NOT NULL,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_wf_def PRIMARY KEY (id),
+  CONSTRAINT uk_wf_def_version UNIQUE (tenant_id, def_key, def_version),
+  CONSTRAINT uk_wf_def_active UNIQUE (tenant_id, active_key)
+);
+
+CREATE TABLE wf_instance (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  def_id BIGINT NOT NULL,
+  def_key VARCHAR(64) NOT NULL,
+  def_version INT NOT NULL,
+  business_key VARCHAR(128) NOT NULL,
+  business_type VARCHAR(64),
+  title VARCHAR(255) NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'RUNNING',
+  current_node_key VARCHAR(64),
+  current_node_name VARCHAR(128),
+  form_data TEXT,
+  variables_json TEXT,
+  started_by BIGINT NOT NULL DEFAULT 0,
+  started_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  ended_at DATETIME(3),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_wf_instance PRIMARY KEY (id),
+  CONSTRAINT uk_wf_instance_business UNIQUE (tenant_id, def_id, business_key),
+  CONSTRAINT uk_wf_instance_key_business UNIQUE (tenant_id, def_key, business_key)
+);
+
+CREATE TABLE wf_node_exec (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  instance_id BIGINT NOT NULL,
+  node_key VARCHAR(64) NOT NULL,
+  node_name VARCHAR(128) NOT NULL,
+  node_type VARCHAR(16) NOT NULL,
+  visit_no INT NOT NULL DEFAULT 1,
+  status VARCHAR(16) NOT NULL DEFAULT 'RUNNING',
+  approve_mode VARCHAR(16),
+  required_count INT NOT NULL DEFAULT 0,
+  approve_count INT NOT NULL DEFAULT 0,
+  entered_at DATETIME(3) NOT NULL,
+  finished_at DATETIME(3),
+  due_at DATETIME(3),
+  timeout_action VARCHAR(16),
+  reminded_at DATETIME(3),
+  timeout_at DATETIME(3),
+  branch_target VARCHAR(64),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_wf_node_exec PRIMARY KEY (id),
+  CONSTRAINT uk_wf_node_visit UNIQUE (tenant_id, instance_id, node_key, visit_no)
+);
+
+CREATE TABLE wf_task (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  instance_id BIGINT NOT NULL,
+  node_exec_id BIGINT NOT NULL DEFAULT 0,
+  def_id BIGINT NOT NULL,
+  node_key VARCHAR(64) NOT NULL,
+  node_name VARCHAR(128) NOT NULL,
+  task_name VARCHAR(128) NOT NULL,
+  assignee_id BIGINT NOT NULL DEFAULT 0,
+  assignee_type VARCHAR(32) NOT NULL DEFAULT 'USER',
+  candidate_json TEXT,
+  approve_mode VARCHAR(16) NOT NULL DEFAULT 'ANY',
+  approve_count INT NOT NULL DEFAULT 0,
+  required_count INT NOT NULL DEFAULT 1,
+  status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+  due_at DATETIME(3),
+  finished_at DATETIME(3),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_wf_task PRIMARY KEY (id)
+);
+
+CREATE TABLE wf_task_record (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  instance_id BIGINT NOT NULL,
+  task_id BIGINT NOT NULL,
+  node_key VARCHAR(64),
+  node_name VARCHAR(128),
+  action VARCHAR(32) NOT NULL,
+  operator_id BIGINT NOT NULL DEFAULT 0,
+  operator_name VARCHAR(64),
+  comment VARCHAR(1000),
+  target_user_id BIGINT NOT NULL DEFAULT 0,
+  attachment_json TEXT,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_wf_task_record PRIMARY KEY (id)
+);
+
+-- Stage 8 reuses V4 workflow:* permission codes; the H2 fixture adds them for SUPER_ADMIN (role 1).
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(57, 1, 'workflow:definition:list', '流程定义查看', 'workflow', 'definition', 'list', 1, 0),
+(58, 1, 'workflow:definition:create', '流程定义-新增', 'workflow', 'definition', 'create', 1, 0),
+(59, 1, 'workflow:definition:update', '流程定义-修改', 'workflow', 'definition', 'update', 1, 0),
+(60, 1, 'workflow:definition:delete', '流程定义-删除', 'workflow', 'definition', 'delete', 1, 0),
+(61, 1, 'workflow:definition:publish', '流程定义-发布', 'workflow', 'definition', 'publish', 1, 0),
+(62, 1, 'workflow:instance:list', '流程实例查看', 'workflow', 'instance', 'list', 1, 0),
+(63, 1, 'workflow:instance:start', '流程实例-发起', 'workflow', 'instance', 'start', 1, 0),
+(64, 1, 'workflow:instance:cancel', '流程实例-撤回', 'workflow', 'instance', 'cancel', 1, 0),
+(65, 1, 'workflow:task:list', '待办任务查看', 'workflow', 'task', 'list', 1, 0),
+(66, 1, 'workflow:task:approve', '待办任务-通过', 'workflow', 'task', 'approve', 1, 0),
+(67, 1, 'workflow:task:reject', '待办任务-驳回', 'workflow', 'task', 'reject', 1, 0),
+(68, 1, 'workflow:task:transfer', '待办任务-转交', 'workflow', 'task', 'transfer', 1, 0),
+(69, 1, 'workflow:task:addsign', '待办任务-加签', 'workflow', 'task', 'addsign', 1, 0),
+(70, 1, 'workflow:task:withdraw', '待办任务-撤回', 'workflow', 'task', 'withdraw', 1, 0);
+
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(57, 1, 1, 57, 0), (58, 1, 1, 58, 0), (59, 1, 1, 59, 0), (60, 1, 1, 60, 0),
+(61, 1, 1, 61, 0), (62, 1, 1, 62, 0), (63, 1, 1, 63, 0), (64, 1, 1, 64, 0),
+(65, 1, 1, 65, 0), (66, 1, 1, 66, 0), (67, 1, 1, 67, 0), (68, 1, 1, 68, 0),
+(69, 1, 1, 69, 0), (70, 1, 1, 70, 0);
