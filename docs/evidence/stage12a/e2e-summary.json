@@ -1,0 +1,691 @@
+{
+  "stage": "stage12-1",
+  "rid": "1PFLM7",
+  "tag": "S12E1PFLM7",
+  "at": "2026-12-24T15:16:44.422Z",
+  "startedAt": "2026-12-24T15:16:33.967Z",
+  "total": 68,
+  "passed": 68,
+  "failed": 0,
+  "checks": [
+    {
+      "item": "setup",
+      "name": "admin login works and /auth/me carries the V12 permissions",
+      "passed": true,
+      "evidence": {
+        "permissionCount": 158
+      }
+    },
+    {
+      "item": "setup",
+      "name": "Flyway latest version is V12 success=1 (V1–V11 untouched)",
+      "passed": true,
+      "evidence": {
+        "flyway": "12\t1"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "all 9 Stage 12-1 tables exist",
+      "passed": true,
+      "evidence": {
+        "tables": [
+          "kb_doc",
+          "kb_doc_version",
+          "kb_space",
+          "open_app",
+          "open_oauth_code",
+          "open_oauth_token",
+          "open_webhook",
+          "open_webhook_delivery",
+          "search_document"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "search_document uses a MySQL FULLTEXT (ngram) index over title+content",
+      "passed": true,
+      "evidence": {
+        "index": "ft_search_content\tFULLTEXT\ttitle,content"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "V12 adds 20 capability permissions and grants all to SUPER_ADMIN (total permissions 158)",
+      "passed": true,
+      "evidence": {
+        "permCount": 158,
+        "v12Perms": 20,
+        "granted": 20
+      }
+    },
+    {
+      "item": "setup",
+      "name": "5 new menus exist (开放平台/应用管理/Webhook/知识库/知识库), effective menus = role1 menus = 154",
+      "passed": true,
+      "evidence": {
+        "menuCount": 154,
+        "roleMenuCount": 154,
+        "newMenus": [
+          "1150\t开放平台\t/open\tNULL\tNULL",
+          "1151\t应用管理\t/open/app\topen/app/index\topen:app:list",
+          "1152\tWebhook\t/open/webhook\topen/webhook/index\topen:webhook:list",
+          "1160\t知识库\t/kb\tNULL\tNULL",
+          "1161\t知识库\t/kb/doc\tkb/index\tkb:doc:list"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "/auth/me exposes 开放平台 and 知识库 menus to the admin",
+      "passed": true,
+      "evidence": {
+        "menuNames": [
+          "知识库",
+          "开放平台"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "public developer guide is readable without login (HTML with HMAC guide)",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "bytes": 6380
+      }
+    },
+    {
+      "item": "setup",
+      "name": "public OpenAPI 3 JSON is readable without login and lists the signed API",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "openapi": "3.0.3",
+        "pathCount": 5
+      }
+    },
+    {
+      "item": "F1",
+      "name": "business create (customer) → MySQL search_document has the record after commit",
+      "passed": true,
+      "evidence": {
+        "row": "CUSTOMER\tS121PFLM7 Alpha客户\tcrm:customer:list\t1\t1\t1"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "MySQL FULLTEXT MATCH...AGAINST returns the newly indexed customer",
+      "passed": true,
+      "evidence": {
+        "matchRows": 1
+      }
+    },
+    {
+      "item": "F1",
+      "name": "business create (opportunity) → search_document has OPPORTUNITY with the new title",
+      "passed": true,
+      "evidence": {
+        "opportunityId": "2136118848412131329"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "global search returns grouped CUSTOMER + OPPORTUNITY hits with title/snippet/url",
+      "passed": true,
+      "evidence": {
+        "engine": "mysql",
+        "total": 2,
+        "groups": [
+          {
+            "type": "CUSTOMER",
+            "total": 1
+          },
+          {
+            "type": "OPPORTUNITY",
+            "total": 1
+          }
+        ]
+      }
+    },
+    {
+      "item": "F1",
+      "name": "business update → the index title is updated (no stale document)",
+      "passed": true,
+      "evidence": {
+        "title": "S121PFLM7 Alpha客户-已更新"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "business delete → the search document is soft-deleted",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F2",
+      "name": "global search filters by row-level data scope: SELF user cannot see the admin-created customer",
+      "passed": true,
+      "evidence": {
+        "keyword": "S121PFLM7",
+        "total": 0
+      }
+    },
+    {
+      "item": "F2",
+      "name": "SELF user finds only the customer they created; admin sees both visible customers",
+      "passed": true,
+      "evidence": {
+        "selfTotal": 1,
+        "adminTotal": 2,
+        "selfTitle": "S121PFLM7 Self客户"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "a user without search:global:use is rejected with 403 even though they can list customers",
+      "passed": true,
+      "evidence": {
+        "code": 403,
+        "message": "无访问权限"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "search results also require the resource capability: a KB-only user gets 0 customer hits",
+      "passed": true,
+      "evidence": {
+        "total": 0
+      }
+    },
+    {
+      "item": "F2",
+      "name": "after clearing the index, search returns no customer hits",
+      "passed": true,
+      "evidence": {
+        "total": 0
+      }
+    },
+    {
+      "item": "F2",
+      "name": "POST /search/rebuild repopulates the index from CRM + knowledge-base contributors",
+      "passed": true,
+      "evidence": {
+        "indexed": 201,
+        "contributors": {
+          "crm": 198,
+          "knowledge-base": 3
+        },
+        "adminTotal": 2,
+        "selfTotal": 1
+      }
+    },
+    {
+      "item": "F2",
+      "name": "index rebuild is recorded by @AuditLog (module=search, action=index-rebuild)",
+      "passed": true,
+      "evidence": {
+        "auditRows": 3
+      }
+    },
+    {
+      "item": "F3",
+      "name": "creating an app returns AppKey + one-time AppSecret (sk_…)",
+      "passed": true,
+      "evidence": {
+        "appId": "2136118864476315650",
+        "appKey": "ak_ThvnIeTeTqlDwet7EbE6IRys",
+        "secretPrefix": "sk_DHwSU"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "AppSecret is returned only once; detail/list never expose it and the DB stores AES-GCM ciphertext",
+      "passed": true,
+      "evidence": {
+        "cipherPrefix": "v1:",
+        "cipherLength": 87
+      }
+    },
+    {
+      "item": "F3",
+      "name": "valid AppKey HMAC-SHA256 signature → 200 signed ping with app identity",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "appKey": "ak_ThvnIeTeTqlDwet7EbE6IRys"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "replaying the same valid nonce/timestamp/signature is rejected with 401",
+      "passed": true,
+      "evidence": {
+        "status": 401,
+        "message": "Nonce 已使用，重放请求被拒绝"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "tampered signature is rejected with 401",
+      "passed": true,
+      "evidence": {
+        "status": 401,
+        "message": "签名校验失败"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "timestamp outside the ±300s window is rejected with 401",
+      "passed": true,
+      "evidence": {
+        "status": 401,
+        "message": "请求时间戳超出允许范围"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "disabled app rejects formerly valid signatures (401)",
+      "passed": true,
+      "evidence": {
+        "status": 401,
+        "message": "AppKey 不存在或已禁用"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "rotating AppSecret invalidates the old secret and returns a new one that works",
+      "passed": true,
+      "evidence": {
+        "oldStatus": 401,
+        "newStatus": 200
+      }
+    },
+    {
+      "item": "F3",
+      "name": "per-AppKey Redis fixed-window rate limit: first 3 calls pass with decreasing X-RateLimit-Remaining, 4th returns 429 + Retry-After",
+      "passed": true,
+      "evidence": {
+        "limits": [
+          {
+            "status": 200,
+            "remaining": "2"
+          },
+          {
+            "status": 200,
+            "remaining": "1"
+          },
+          {
+            "status": 200,
+            "remaining": "0"
+          }
+        ],
+        "fourthStatus": 429,
+        "retryAfter": "21"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "the rate counter is really stored in Redis (open:rl:* key reaches 4)",
+      "passed": true,
+      "evidence": {
+        "keys": [
+          {
+            "key": "open:rl:1:ak_fnKda4SOnB4jQa4LCtHje5I_:29968756",
+            "value": "4"
+          }
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "OAuth2 authorization_code → access token → bearer userinfo works",
+      "passed": true,
+      "evidence": {
+        "tokenPrefix": "ot_",
+        "userId": "1"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "OAuth access tokens are stored only as SHA-256 hashes (plaintext never persisted)",
+      "passed": true,
+      "evidence": {
+        "hashRows": "1",
+        "plaintextRows": "0"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "authorization code is single-use: second exchange is rejected (401)",
+      "passed": true,
+      "evidence": {
+        "code": 401,
+        "message": "授权码已过期或已使用"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "open platform management requires open:app:list (reader gets 403)",
+      "passed": true,
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "item": "F3",
+      "name": "open platform writes are audited via @AuditLog(module=open)",
+      "passed": true,
+      "evidence": {
+        "auditRows": 11
+      }
+    },
+    {
+      "item": "F4",
+      "name": "creating a webhook subscription returns a one-time whsec_ signing secret",
+      "passed": true,
+      "evidence": {
+        "webhookId": "2136118866250506241",
+        "secretPrefix": "whsec_"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "webhook secret is not returned again and is stored as AES-GCM ciphertext",
+      "passed": true,
+      "evidence": {
+        "cipherPrefix": "v1:"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "a committed customer.created event immediately creates a webhook delivery HTTP request",
+      "passed": true,
+      "evidence": {
+        "calls": 1
+      }
+    },
+    {
+      "item": "F4",
+      "name": "webhook request carries X-Webhook-Signature = sha256 hex(HMAC(secret, timestamp + \".\" + rawBody))",
+      "passed": true,
+      "evidence": {
+        "event": "crm.customer.created",
+        "webhookId": "2136118866250506241",
+        "signatureValid": true
+      }
+    },
+    {
+      "item": "F4",
+      "name": "webhook payload contains the event id/type/aggregate id/title and no secret header leaks",
+      "passed": true,
+      "evidence": {
+        "eventId": "070128f5-29e6-47fc-879d-0b1cb674127a",
+        "aggregateId": "2136118866422472705"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "first failed delivery is logged PENDING with attempts=1, HTTP 500, nextRetryAt set",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "status": "PENDING",
+        "attempts": 1,
+        "http": 500,
+        "nextRetryAt": "2026-12-24 23:17:09.614"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "manual retry #1 re-attempts (2nd HTTP 500) and increments attempts to 2, still PENDING",
+      "passed": true,
+      "evidence": {
+        "attempts": 2,
+        "status": "PENDING",
+        "calls": 2
+      }
+    },
+    {
+      "item": "F4",
+      "name": "manual retry #2 gets HTTP 200 → SUCCESS, attempts=3, deliveredAt set",
+      "passed": true,
+      "evidence": {
+        "attempts": 3,
+        "status": "SUCCESS",
+        "deliveredAt": "2026-12-24 23:16:40.165"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "retry #2 uses a fresh timestamp and a correct signature over the same payload",
+      "passed": true,
+      "evidence": {
+        "signatureValid": true
+      }
+    },
+    {
+      "item": "F4",
+      "name": "an already-SUCCESS delivery cannot be manually retried again (400)",
+      "passed": true,
+      "evidence": {
+        "message": "该投递已成功，无需重试"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "delivery logs keep one row with final SUCCESS state and all 3 attempts",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "status": "SUCCESS",
+        "attempts": 3
+      }
+    },
+    {
+      "item": "F4",
+      "name": "the delivery outcome is persisted (status/attempts/http/delivered_at)",
+      "passed": true,
+      "evidence": {
+        "row": "SUCCESS\t3\t200\t1"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "a disabled webhook subscription receives no new delivery",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "calls": 3
+      }
+    },
+    {
+      "item": "F4",
+      "name": "webhook create/retry/disable writes are audited",
+      "passed": true,
+      "evidence": {
+        "auditRows": 10
+      }
+    },
+    {
+      "item": "F5",
+      "name": "published KB document enters the index; reader finds it by full-text search, outsider gets 0 hits (space ROLES)",
+      "passed": true,
+      "evidence": {
+        "readerTotal": 1,
+        "outsiderTotal": 0,
+        "readerEngine": "mysql"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "reader can read the document content directly; outsider gets 404 for doc, list and space",
+      "passed": true,
+      "evidence": {
+        "title": "S12E1PFLM7 私密手册"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "knowledge-base 越权不可见: outsider gets 404 for private space/doc/docs list and the tree list hides the space",
+      "passed": true,
+      "evidence": {
+        "codes": [
+          404,
+          404,
+          404
+        ],
+        "outsiderSpaceCount": 1
+      }
+    },
+    {
+      "item": "F5",
+      "name": "document-level RESTRICTED visibility works: outsider cannot search/list/read it, reader can",
+      "passed": true,
+      "evidence": {
+        "readerTotal": 1,
+        "outsiderTotal": 0,
+        "outsiderFinds": 0,
+        "readerFinds": 1
+      }
+    },
+    {
+      "item": "F5",
+      "name": "reader without kb:doc:edit cannot modify a document (403)",
+      "passed": true,
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "item": "F5",
+      "name": "a draft is not readable by a read-only outsider and is not indexed",
+      "passed": true,
+      "evidence": {
+        "outsiderCode": 404
+      }
+    },
+    {
+      "item": "F5",
+      "name": "publish creates version 1 with status PUBLISHED and immediately indexes it",
+      "passed": true,
+      "evidence": {
+        "version": 1
+      }
+    },
+    {
+      "item": "F5",
+      "name": "editing a published document returns it to DRAFT and removes it from the search index",
+      "passed": true,
+      "evidence": {
+        "status": "DRAFT",
+        "searchTotal": 0
+      }
+    },
+    {
+      "item": "F5",
+      "name": "re-publishing creates v2 and re-indexes the updated content",
+      "passed": true,
+      "evidence": {
+        "version": 2,
+        "title": "S12E1PFLM7 版本文档"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "version history lists newest first: v2 with updated content then v1 with original content",
+      "passed": true,
+      "evidence": {
+        "versions": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "item": "F5",
+      "name": "rollback to v1 appends new published version v3 (content of v1), history stays [3,2,1]",
+      "passed": true,
+      "evidence": {
+        "version": 3,
+        "versions": [
+          3,
+          2,
+          1
+        ],
+        "remark": "回到第一版"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "after rollback the search index serves v1 content and no longer returns the v2 content",
+      "passed": true,
+      "evidence": {
+        "v1Total": 1,
+        "v2Total": 0
+      }
+    },
+    {
+      "item": "F5",
+      "name": "the version table is append-only: 3 rows persisted for the document",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F5",
+      "name": "changing a space to ROLES re-indexes published docs: reader finds it, outsider loses both search and direct read",
+      "passed": true,
+      "evidence": {
+        "before": 1,
+        "outsiderAfter": 0,
+        "readerAfter": 1
+      }
+    },
+    {
+      "item": "F5",
+      "name": "audit log records KB writes (space-create, doc-create, doc-publish, doc-rollback, space-update)",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F5",
+      "name": "KB content is indexed in search_document with doc_type=KB_DOC and permission kb:doc:read",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F5",
+      "name": "rebuild contributor knowledge-base restores published docs while keeping private/restricted filtering",
+      "passed": true,
+      "evidence": {
+        "kbIndexed": 7,
+        "readerSearch": 1,
+        "outsiderPrivate": 0
+      }
+    }
+  ],
+  "meta": {
+    "rid": "1PFLM7",
+    "tag": "S12E1PFLM7",
+    "keyword": "S121PFLM7",
+    "appId": "2136118864476315650",
+    "appKey": "ak_ThvnIeTeTqlDwet7EbE6IRys",
+    "appName": "S12E1PFLM7 签名应用",
+    "webhookId": "2136118866250506241",
+    "webhookName": "S12E1PFLM7 客户事件",
+    "privateSpaceName": "S12E1PFLM7 私密知识库",
+    "publicSpaceName": "S12E1PFLM7 公共知识库",
+    "docTitle": "S12E1PFLM7 版本文档",
+    "docId": "2136118875167596545",
+    "privateDocTitle": "S12E1PFLM7 私密手册",
+    "privateDocId": "2136118870969098242",
+    "visibilityDocTitle": "S12E1PFLM7 可见性变更文档",
+    "visibilityDocId": "2136118882016894977",
+    "selfUsername": "s12e1pflm7_self",
+    "readerUsername": "s12e1pflm7_kbreader",
+    "customerName": "S121PFLM7 Alpha客户-已更新",
+    "customerId": "2136118846386282498"
+  },
+  "artifacts": {}
+}

@@ -352,3 +352,46 @@
 - 完整设计（SQL 护栏 / 租户谓词注入 / 只读数据源 / 看板/ECharts / 订阅快照 / 导出）见
   [docs/stage11-report.md](./stage11-report.md)；验收见 [docs/stage11-acceptance.md](./stage11-acceptance.md)
   （API E2E **131/131**、UI smoke **28/28**、后端 **113 tests**、前端 **21 files / 88 tests**）。
+
+
+## 14. Stage 12-1 追加：统一搜索 / 开放平台 / 知识库（V12 新增 20 权限 / 5 菜单）
+
+- **Flyway V12**（`V12__search_open_kb.sql`，真实 MySQL version=12 success=1；V1–V11 未改）：9 新表
+  `search_document`（FULLTEXT ngram）、`open_app`、`open_oauth_code`、`open_oauth_token`、`open_webhook`、
+  `open_webhook_delivery`、`kb_space`、`kb_doc`、`kb_doc_version`；均 tenant/audit/deleted/version，无物理外键。
+- **新权限 20 个（5139–5158，全部授 SUPER_ADMIN role1，role_permission 139–158）**：
+
+| 模块 | 权限码（ID） |
+| --- | --- |
+| search（2） | `search:global:use`（5139）、`search:index:rebuild`（5140）。V4 既有 `search:global:query`（5109）与旧菜单 1116 `/extend/search` 保留未用。 |
+| open app（4） | `open:app:list`（5141）、`open:app:create`（5142）、`open:app:update`（5143；启停/轮换/编辑）、`open:app:delete`（5144）。 |
+| open webhook（4） | `open:webhook:list`（5145；含投递日志）、`open:webhook:create`（5146）、`open:webhook:update`（5147；启停/重试/编辑）、`open:webhook:delete`（5148）。 |
+| kb space（4） | `kb:space:list`（5149）、`kb:space:create`（5150）、`kb:space:update`（5151）、`kb:space:delete`（5152）。 |
+| kb doc（6） | `kb:doc:list`（5153）、`kb:doc:read`（5154）、`kb:doc:edit`（5155）、`kb:doc:publish`（5156）、`kb:doc:rollback`（5157）、`kb:doc:delete`（5158）。 |
+
+- **新菜单 5 个（1150–1152、1160–1161；role1 role_menu 150–154）**：1150 开放平台目录 M `/open`；1151 应用管理 C `/open/app → open/app/index`（open:app:list）；1152 Webhook C `/open/webhook → open/webhook/index`（open:webhook:list）；1160 知识库目录 M `/kb`；1161 知识库 C `/kb/doc → kb/index`（kb:doc:list）。
+- **真实库计数**：`sys_permission` **158**（role1 持有 158）、有效菜单 **154**（role1 菜单 154）、新增 20 权限 / 5 菜单；V4 旧 `search:global:query` 占位仍在 → `search` module 权限数为 3。
+- **接口权限映射**（全部 `@PreAuthorize` + tenant；`@DataScope` **未用于** search/open/kb）：
+
+| 能力 | 权限点 |
+| --- | --- |
+| 全局搜索 `GET /search`（分组结果 / engine / tookMs） | `search:global:use` |
+| 重建搜索索引 `POST /search/rebuild`（审计 `search:index-rebuild`） | `search:index:rebuild` |
+| 开放应用列表/详情 `GET /open/apps`、`/{id}` | `open:app:list` |
+| 应用新建 / 编辑·启停·轮换密钥 / 删除 | `open:app:create` / `open:app:update` / `open:app:delete` |
+| 签名 API `/open/api/v1/**`（ping/whoami） | 不走 JWT/权限码；由 `OpenApiSignatureFilter` 校验 AppKey + HMAC + timestamp + nonce + Redis 限流（启用中的 app） |
+| OAuth2 `/open/oauth/authorize` | 需登录 JWT（app 同 tenant、回调白名单/scope 校验） |
+| `/open/oauth/token`、`/open/oauth/userinfo` | 不走权限码；client secret + code / bearer token（按 AppKey / AppKey+user 限流） |
+| 公开文档 `GET /open/docs`、`/open/docs/openapi.json` | 无需登录，permitAll |
+| Webhook 列表/详情/投递日志 | `open:webhook:list` |
+| Webhook 新建 / 编辑·启停·重试 / 删除 | `open:webhook:create` / `open:webhook:update` / `open:webhook:delete` |
+| KB 空间列表/详情 / 新建 / 修改 / 删除 | `kb:space:list` / `kb:space:create` / `kb:space:update` / `kb:space:delete` |
+| KB 文档树列表 `GET /kb/docs?spaceId=&keyword=&status=` | `kb:doc:list`（结果仍按空间/文档可见性过滤） |
+| KB 文档详情 / 版本历史 | `kb:doc:read`（越权统一 404） |
+| KB 文档新建 / 修改 | `kb:doc:edit` |
+| KB 文档发布 / 回滚 / 删除 | `kb:doc:publish` / `kb:doc:rollback` / `kb:doc:delete` |
+| `/kb/options` 角色选项 | `hasAnyAuthority('kb:space:list','kb:doc:list','kb:doc:edit')` |
+
+- **搜索数据过滤（不是权限码替代）**：搜索先要求命中资源权限码（`crm:customer:list`/`crm:opportunity:list`/`kb:doc:read`），再按 `SearchVisibility`：
+  CRM 数据范围 `ALL` / `SELF(resource_created_by)` / `DEPT(dept_id)` / `DEPT_AND_CHILDREN|CUSTOM(deptIds)`（与 CRM 列表的 `DataScopeCriteria` 相同，但不在搜索模块新增注解）；KB 空间 PUBLIC/ROLES/PRIVATE + 文档 INHERIT/RESTRICTED/PRIVATE；DRAFT 不入索引/普通读者 404。`KbAccess` 与全局搜索共用同一 helper。
+- **安全说明**：`open:*`/`kb:*` 写操作 `@AuditLog(module="open"|"kb")`；`search:index:rebuild` audit module=search；AppSecret/Webhook secret AES-256-GCM 存储、只创建/轮换返回一次；OAuth code/access token 只存 SHA-256；nonce/限流 Redis（失败回单机内存）；`@DataScope` 未扩散。设计/验收见 [docs/stage12a-search-open-kb.md](./stage12a-search-open-kb.md)、[docs/stage12a-acceptance.md](./stage12a-acceptance.md)。

@@ -73,6 +73,7 @@ public class CrmOpportunityService {
   private final CrmCustomerMapper customerMapper;
   private final CrmCustomerService customerService;
   private final UserDirectoryService userDirectory;
+  private final CrmSearchSync searchSync;
 
   public CrmOpportunityService(
       CrmOpportunityMapper opportunityMapper,
@@ -82,7 +83,8 @@ public class CrmOpportunityService {
       CrmContactMapper contactMapper,
       CrmCustomerMapper customerMapper,
       CrmCustomerService customerService,
-      UserDirectoryService userDirectory) {
+      UserDirectoryService userDirectory,
+      CrmSearchSync searchSync) {
     this.opportunityMapper = opportunityMapper;
     this.stageLogMapper = stageLogMapper;
     this.approvalMapper = approvalMapper;
@@ -91,6 +93,7 @@ public class CrmOpportunityService {
     this.customerMapper = customerMapper;
     this.customerService = customerService;
     this.userDirectory = userDirectory;
+    this.searchSync = searchSync;
   }
 
   // ------------------------------------------------------------------ queries
@@ -274,7 +277,9 @@ public class CrmOpportunityService {
     entity.setContractNo(CrmSupport.text(request.contractNo()));
     entity.setContractAmount(request.contractAmount());
     opportunityMapper.insert(entity);
-    return toViews(List.of(requireVisible(id))).get(0);
+    CrmOpportunityEntity saved = requireVisible(id);
+    searchSync.opportunity(saved, "created");
+    return toViews(List.of(saved)).get(0);
   }
 
   @DataScope
@@ -332,7 +337,9 @@ public class CrmOpportunityService {
     if (rows != 1) {
       throw new BusinessException(ErrorCode.BUSINESS_ERROR, "商机已被修改，请刷新后重试");
     }
-    return toViews(List.of(requireVisible(id))).get(0);
+    CrmOpportunityEntity saved = requireVisible(id);
+    searchSync.opportunity(saved, "updated");
+    return toViews(List.of(saved)).get(0);
   }
 
   @DataScope
@@ -340,6 +347,7 @@ public class CrmOpportunityService {
   public void delete(long id) {
     CrmOpportunityEntity entity = requireVisible(id);
     opportunityMapper.deleteById(entity.getId());
+    searchSync.opportunity(entity, "deleted");
   }
 
   @DataScope
@@ -391,7 +399,9 @@ public class CrmOpportunityService {
     log.setRemark(CrmSupport.text(request.remark()));
     log.setOperatorId(CrmSupport.userId());
     stageLogMapper.insert(log);
-    return toViews(List.of(requireVisible(id))).get(0);
+    CrmOpportunityEntity saved = requireVisible(id);
+    searchSync.opportunity(saved, "stage_changed");
+    return toViews(List.of(saved)).get(0);
   }
 
   /** Visible lookup; must be invoked within a @DataScope-annotated service method. */

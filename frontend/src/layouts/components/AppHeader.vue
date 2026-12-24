@@ -9,6 +9,7 @@ import { useAuthStore } from '../../stores/auth'
 import { useTabsStore } from '../../stores/tabs'
 import { useNotificationStore } from '../../stores/notifications'
 import NotificationBell from '../../components/NotificationBell.vue'
+import GlobalSearch from '../../components/GlobalSearch.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -80,6 +81,7 @@ async function onUserCommand(command: string | number | object): Promise<void> {
     </div>
 
     <div class="header-right">
+      <GlobalSearch />
       <NotificationBell />
 
       <el-dropdown @command="onLocaleCommand">

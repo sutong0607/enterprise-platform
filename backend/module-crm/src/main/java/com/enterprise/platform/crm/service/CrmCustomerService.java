@@ -69,6 +69,7 @@ public class CrmCustomerService {
   private final CrmFollowUpMapper followUpMapper;
   private final CrmCustomerTransferMapper transferMapper;
   private final UserDirectoryService userDirectory;
+  private final CrmSearchSync searchSync;
 
   public CrmCustomerService(
       CrmCustomerMapper customerMapper,
@@ -76,13 +77,15 @@ public class CrmCustomerService {
       CrmOpportunityMapper opportunityMapper,
       CrmFollowUpMapper followUpMapper,
       CrmCustomerTransferMapper transferMapper,
-      UserDirectoryService userDirectory) {
+      UserDirectoryService userDirectory,
+      CrmSearchSync searchSync) {
     this.customerMapper = customerMapper;
     this.contactMapper = contactMapper;
     this.opportunityMapper = opportunityMapper;
     this.followUpMapper = followUpMapper;
     this.transferMapper = transferMapper;
     this.userDirectory = userDirectory;
+    this.searchSync = searchSync;
   }
 
   // ------------------------------------------------------------------ queries
@@ -249,7 +252,9 @@ public class CrmCustomerService {
     entity.setStatus(CrmSupport.normalizeCustomerStatus(request.status()));
     entity.setRemark(CrmSupport.text(request.remark()));
     customerMapper.insert(entity);
-    return toView(requireVisible(id));
+    CrmCustomerEntity saved = customerMapper.selectById(id);
+    searchSync.customer(saved, "created");
+    return toView(saved);
   }
 
   @DataScope
@@ -295,7 +300,9 @@ public class CrmCustomerService {
     if (rows != 1) {
       throw new BusinessException(ErrorCode.BUSINESS_ERROR, "客户已被修改，请刷新后重试");
     }
-    return toView(requireVisible(id));
+    CrmCustomerEntity saved = customerMapper.selectById(id);
+    searchSync.customer(saved, "updated");
+    return toView(saved);
   }
 
   @DataScope
@@ -303,6 +310,7 @@ public class CrmCustomerService {
   public void delete(long id) {
     CrmCustomerEntity entity = requireVisible(id);
     customerMapper.deleteById(entity.getId());
+    searchSync.customer(entity, "deleted");
   }
 
   @DataScope
@@ -350,6 +358,7 @@ public class CrmCustomerService {
         continue;
       }
       customerMapper.deleteById(entity.getId());
+      searchSync.customer(entity, "deleted");
       success++;
     }
     return new BatchResult(success, failures);
@@ -434,6 +443,14 @@ public class CrmCustomerService {
             .set("updated_at", LocalDateTime.now())
             .setSql("version = version + 1");
     opportunityMapper.update(null, sync);
+    for (CrmOpportunityEntity opportunity :
+        opportunityMapper.selectList(
+            new QueryWrapper<CrmOpportunityEntity>()
+                .eq("tenant_id", tenant)
+                .eq("customer_id", entity.getId()))) {
+      searchSync.opportunity(opportunity, "updated");
+    }
+    searchSync.customer(entity, "updated");
   }
 
   private OwnerTarget resolveTarget(

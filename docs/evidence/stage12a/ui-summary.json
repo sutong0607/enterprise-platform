@@ -1,0 +1,182 @@
+{
+  "stage": "stage12-1",
+  "kind": "ui-smoke",
+  "rid": "1PL9XE",
+  "e2eRid": "1PFLM7",
+  "startedAt": "2026-12-24T15:20:58.754Z",
+  "at": "2026-12-24T15:21:18.193Z",
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "login: admin logged into the real Web GUI",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/dashboard"
+      }
+    },
+    {
+      "name": "header: ⌘K global search trigger is present after login",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "name": "global search: grouped hits appear for the E2E customer/opportunity keyword",
+      "passed": true,
+      "evidence": {
+        "sample": "全局搜索 | 仅展示当前账号有权访问的客户、商机与知识库文档 | 搜索 | 共 5 条结果 · 引擎 mysql · 12 ms | 客户 | 4 | S121PFLM7 Webhook禁用客户 | CUS-S12E1PFLM7-WD | S121PFLM7 Webhook客户 | CUS-S12E1PFLM7-W | S121PFLM7 Alpha客户-已更新 | CUS-S12E1PFLM7-A | S121PFLM7 Self客户 | CUS-S12E1PFLM7-S | 商机 | 1 | S121PFLM7"
+      }
+    },
+    {
+      "name": "global search: result chrome shows total, engine and timing",
+      "passed": true,
+      "evidence": {
+        "summary": "共 5 条结果 · 引擎 mysql · 12 ms"
+      }
+    },
+    {
+      "name": "global search: clicking a hit navigates to its business route with query preserved",
+      "passed": true,
+      "evidence": {
+        "url": "http://127.0.0.1:5173/crm/customer?id=2136118869253627905"
+      }
+    },
+    {
+      "name": "global search: Meta+K opens and closes the ⌘K dialog",
+      "passed": true,
+      "evidence": {
+        "shortcutOpen": "true",
+        "shortcutClosed": "false"
+      }
+    },
+    {
+      "name": "open app page: lists the E2E app with AppKey, once-only secret prefix and rate limit",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 应用名称 | \t | AppKey | \t | 状态 | \t | 每分钟限流 | \t | 密钥前缀 | \t | 创建时间 | \t | 操作 | S12E1PFLM7 限流应用 | \t | ak_fnKda4SOnB4jQa4LCtHje5I_ | \t | 启用 | \t | 3 | \t | sk_A3Ife… | \t | 2026-12-24 23:16:39 | \t | 编辑 | 禁用 | 轮换密钥 | 删除 | S12E1PFLM7 签名应用 | \t | ak_ThvnIeTeTqlDwet"
+      }
+    },
+    {
+      "name": "open app page: the list shows only the secret prefix column, never a secret reveal dialog/plaintext",
+      "passed": true,
+      "evidence": {
+        "prefixRow": true,
+        "revealDialogCount": 0
+      }
+    },
+    {
+      "name": "open app page: creating an app reveals a one-time sk_ AppSecret in a warning dialog",
+      "passed": true,
+      "evidence": {
+        "prefix": "sk_",
+        "shownLength": 35
+      }
+    },
+    {
+      "name": "open app page: the UI-created app appears in the refreshed table",
+      "passed": true,
+      "evidence": {
+        "appName": "S12E1PFLM7 UI新建应用"
+      }
+    },
+    {
+      "name": "webhook page: lists the E2E subscription with its events and URL",
+      "passed": true,
+      "evidence": {
+        "sample": "列设置 | 默认 | 订阅名称 | \t | 所属应用 | \t | 投递地址 | \t | 事件 | \t | 状态 | \t | 创建时间 | \t | 操作 | S12E1PFLM7 客户事件 | \t | S12E1PFLM7 签名应用 | \t | http://127.0.0.1:50666/hook | \t | crm.customer.created | \t | 禁用 | \t | 2026-12-24 23:16:39 | \t | 编辑 | 启用 | 投递日志 | 删除 | 共 1 条 | 10条/页 | 1 | "
+      }
+    },
+    {
+      "name": "webhook page: the delivery log dialog shows SUCCESS with attempts 3 and HTTP 200",
+      "passed": true,
+      "evidence": {
+        "sample": "投递日志 · S12E1PFLM7 客户事件 | 共 1 条投递 | 刷新 | 事件 | \t | 状态 | \t | 尝试 | \t | HTTP | \t | 最近错误 | \t | 创建时间 | \t | 操作 | crm.customer.created | \t | SUCCESS | \t | 3 / 3 | \t | 200 | \t | ok | \t | 2026-12-24 23:16:39 | \t | 共 1 条 | 10条/页 | 1"
+      }
+    },
+    {
+      "name": "knowledge base: space selector + tree show the private space folder and document",
+      "passed": true,
+      "evidence": {
+        "sample": "目录 | S12E1PFLM7 手册目录 | 已发布 | S12E1PFLM7 私密手册"
+      }
+    },
+    {
+      "name": "knowledge base: tree opens the published Markdown document and renders its content",
+      "passed": true,
+      "evidence": {
+        "title": "S12E1PFLM7 私密手册"
+      }
+    },
+    {
+      "name": "knowledge base: unified full-text search returns the published document",
+      "passed": true,
+      "evidence": {
+        "sample": "全文搜索命中 1 条（仅当前账号可见的已发布文档） | S12E1PFLM7 私密手册 | S12E1PFLM7 私密手册 S12P1PFLM7 仅指定角色可见的私密内容"
+      }
+    },
+    {
+      "name": "knowledge base: editing in the Markdown dialog saves as DRAFT and shows the new content",
+      "passed": true,
+      "evidence": {
+        "statusText": "Markdown 文档 | 草稿 | 当前草稿 v5 | 可见性：继承空间 | 更新于 2026-12-24 23:21:12"
+      }
+    },
+    {
+      "name": "knowledge base: publishing via confirm dialog returns the doc to PUBLISHED (new version)",
+      "passed": true,
+      "evidence": {
+        "boxTitle": "发布文档",
+        "tags": "Markdown 文档 | 已发布 | 当前草稿 v6 | 可见性：继承空间 | 更新于 2026-12-24 23:21:14"
+      }
+    },
+    {
+      "name": "knowledge base: version dialog lists the new published version and v1, with a rollback action",
+      "passed": true,
+      "evidence": {
+        "rows": 6,
+        "sample": "版本历史（只追加，可回滚） | 版本 | \t | 标题 | \t | 备注 | \t | 发布时间 | \t | \t | 操作 | 6 | \t | S12E1PFLM7 私密手册 | \t | \t | 2026-12-24 23:21:14 | \t | \t | 回滚到此版本 | 5 | \t | S12E1PFLM7 私密手册 | \t | rollback to v1 | \t | 2026-12-24 23:20:13 | \t | \t | 回滚到此版本 | 4 | \t | S12E1PFLM7 私密手册 | \t | \t | "
+      }
+    },
+    {
+      "name": "knowledge base: rolling back to v1 restores the original content and marks the doc PUBLISHED again",
+      "passed": true,
+      "evidence": {
+        "boxTitle": "回滚版本",
+        "tags": "Markdown 文档 | 已发布 | 当前草稿 v7 | 可见性：继承空间 | 更新于 2026-12-24 23:21:16"
+      }
+    },
+    {
+      "name": "UI smoke: no pageerror occurred in any browser step",
+      "passed": true,
+      "evidence": {
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "UI smoke: no HTTP 5xx response occurred in any browser step",
+      "passed": true,
+      "evidence": {
+        "serverErrors": []
+      }
+    }
+  ],
+  "screenshots": [
+    "ui-01-global-search-results.png",
+    "ui-02-global-search-hit-navigation.png",
+    "ui-03-open-app-list.png",
+    "ui-04-open-app-secret-once.png",
+    "ui-05-open-app-list-after-create.png",
+    "ui-06-webhook-list.png",
+    "ui-07-webhook-deliveries.png",
+    "ui-08-kb-tree.png",
+    "ui-09-kb-document.png",
+    "ui-10-kb-search-results.png",
+    "ui-11-kb-draft-after-edit.png",
+    "ui-12-kb-after-publish.png",
+    "ui-13-kb-versions.png",
+    "ui-14-kb-after-rollback.png"
+  ],
+  "pageErrors": [],
+  "serverErrors": []
+}

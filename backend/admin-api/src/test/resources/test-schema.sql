@@ -1,4 +1,13 @@
 DROP TABLE IF EXISTS report_snapshot;
+DROP TABLE IF EXISTS kb_doc_version;
+DROP TABLE IF EXISTS kb_doc;
+DROP TABLE IF EXISTS kb_space;
+DROP TABLE IF EXISTS open_webhook_delivery;
+DROP TABLE IF EXISTS open_webhook;
+DROP TABLE IF EXISTS open_oauth_token;
+DROP TABLE IF EXISTS open_oauth_code;
+DROP TABLE IF EXISTS open_app;
+DROP TABLE IF EXISTS search_document;
 DROP TABLE IF EXISTS report_subscription;
 DROP TABLE IF EXISTS report_widget;
 DROP TABLE IF EXISTS report_dashboard;
@@ -1259,3 +1268,225 @@ INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted)
 (109, 1, 1, 109, 0), (110, 1, 1, 110, 0), (111, 1, 1, 111, 0), (112, 1, 1, 112, 0),
 (113, 1, 1, 113, 0), (114, 1, 1, 114, 0), (115, 1, 1, 115, 0), (116, 1, 1, 116, 0),
 (117, 1, 1, 117, 0), (118, 1, 1, 118, 0), (119, 1, 1, 119, 0), (120, 1, 1, 120, 0);
+
+
+CREATE TABLE search_document (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  doc_type VARCHAR(32) NOT NULL,
+  doc_id VARCHAR(64) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  content CLOB,
+  url VARCHAR(512),
+  permission_code VARCHAR(128),
+  owner_id BIGINT,
+  dept_id BIGINT,
+  resource_created_by BIGINT,
+  space_id BIGINT,
+  space_owner_id BIGINT,
+  space_visibility VARCHAR(16),
+  space_roles_json CLOB,
+  doc_visibility VARCHAR(16),
+  doc_roles_json CLOB,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_search_document PRIMARY KEY (id),
+  CONSTRAINT uk_search_doc UNIQUE (tenant_id, doc_type, doc_id)
+);
+
+CREATE TABLE open_app (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  app_name VARCHAR(128) NOT NULL,
+  app_key VARCHAR(64) NOT NULL,
+  secret_cipher VARCHAR(1024) NOT NULL,
+  secret_prefix VARCHAR(16),
+  description VARCHAR(500),
+  redirect_uris VARCHAR(1000),
+  scopes VARCHAR(500) NOT NULL DEFAULT 'profile',
+  rate_limit_per_minute INT NOT NULL DEFAULT 60,
+  status VARCHAR(16) NOT NULL DEFAULT 'ENABLED',
+  owner_id BIGINT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_open_app PRIMARY KEY (id),
+  CONSTRAINT uk_open_app_key UNIQUE (app_key)
+);
+
+CREATE TABLE open_oauth_code (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  app_id BIGINT NOT NULL,
+  code_hash VARCHAR(64) NOT NULL,
+  user_id BIGINT NOT NULL,
+  redirect_uri VARCHAR(512) NOT NULL,
+  scopes VARCHAR(500),
+  expires_at DATETIME(3) NOT NULL,
+  used TINYINT NOT NULL DEFAULT 0,
+  used_at DATETIME(3),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_open_oauth_code PRIMARY KEY (id),
+  CONSTRAINT uk_open_code_hash UNIQUE (code_hash)
+);
+
+CREATE TABLE open_oauth_token (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  app_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  token_hash VARCHAR(64) NOT NULL,
+  scopes VARCHAR(500),
+  expires_at DATETIME(3) NOT NULL,
+  revoked TINYINT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_open_oauth_token PRIMARY KEY (id),
+  CONSTRAINT uk_open_token_hash UNIQUE (token_hash)
+);
+
+CREATE TABLE open_webhook (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  app_id BIGINT NOT NULL,
+  webhook_name VARCHAR(128) NOT NULL,
+  url VARCHAR(1000) NOT NULL,
+  event_types VARCHAR(1000) NOT NULL,
+  secret_cipher VARCHAR(1024) NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'ENABLED',
+  description VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_open_webhook PRIMARY KEY (id)
+);
+
+CREATE TABLE open_webhook_delivery (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  webhook_id BIGINT NOT NULL,
+  event_id VARCHAR(64) NOT NULL,
+  event_type VARCHAR(64) NOT NULL,
+  payload_json CLOB NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+  attempts INT NOT NULL DEFAULT 0,
+  max_attempts INT NOT NULL DEFAULT 3,
+  next_retry_at DATETIME(3),
+  last_http_status INT,
+  last_error VARCHAR(1000),
+  response_body VARCHAR(1000),
+  delivered_at DATETIME(3),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_open_webhook_delivery PRIMARY KEY (id)
+);
+
+CREATE TABLE kb_space (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  space_name VARCHAR(128) NOT NULL,
+  description VARCHAR(500),
+  visibility VARCHAR(16) NOT NULL DEFAULT 'PUBLIC',
+  visible_roles_json CLOB,
+  owner_id BIGINT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_kb_space PRIMARY KEY (id)
+);
+
+CREATE TABLE kb_doc (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  space_id BIGINT NOT NULL,
+  parent_id BIGINT NOT NULL DEFAULT 0,
+  doc_name VARCHAR(255) NOT NULL,
+  doc_type VARCHAR(16) NOT NULL DEFAULT 'DOC',
+  content CLOB,
+  visibility VARCHAR(16) NOT NULL DEFAULT 'INHERIT',
+  visible_roles_json CLOB,
+  status VARCHAR(16) NOT NULL DEFAULT 'DRAFT',
+  current_version INT NOT NULL DEFAULT 0,
+  published_version INT NOT NULL DEFAULT 0,
+  sort_no INT NOT NULL DEFAULT 0,
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_kb_doc PRIMARY KEY (id)
+);
+
+CREATE TABLE kb_doc_version (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL DEFAULT 0,
+  doc_id BIGINT NOT NULL,
+  version_no INT NOT NULL,
+  doc_name VARCHAR(255) NOT NULL,
+  content CLOB,
+  remark VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  CONSTRAINT pk_kb_doc_version PRIMARY KEY (id),
+  CONSTRAINT uk_kb_version_doc UNIQUE (tenant_id, doc_id, version_no)
+);
+
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(201, 1, 'search:global:use', '全局搜索-使用', 'search', 'global', 'use', 1, 0),
+(202, 1, 'search:index:rebuild', '搜索索引-重建', 'search', 'index', 'rebuild', 1, 0),
+(203, 1, 'open:app:list', '开放平台-应用查看', 'open', 'app', 'list', 1, 0),
+(204, 1, 'open:app:create', '开放平台-应用新建', 'open', 'app', 'create', 1, 0),
+(205, 1, 'open:app:update', '开放平台-应用修改', 'open', 'app', 'update', 1, 0),
+(206, 1, 'open:app:delete', '开放平台-应用删除', 'open', 'app', 'delete', 1, 0),
+(207, 1, 'open:webhook:list', '开放平台-Webhook查看', 'open', 'webhook', 'list', 1, 0),
+(208, 1, 'open:webhook:create', '开放平台-Webhook新建', 'open', 'webhook', 'create', 1, 0),
+(209, 1, 'open:webhook:update', '开放平台-Webhook修改', 'open', 'webhook', 'update', 1, 0),
+(210, 1, 'open:webhook:delete', '开放平台-Webhook删除', 'open', 'webhook', 'delete', 1, 0),
+(211, 1, 'kb:space:list', '知识库-空间查看', 'kb', 'space', 'list', 1, 0),
+(212, 1, 'kb:space:create', '知识库-空间新建', 'kb', 'space', 'create', 1, 0),
+(213, 1, 'kb:space:update', '知识库-空间修改', 'kb', 'space', 'update', 1, 0),
+(214, 1, 'kb:doc:list', '知识库-文档列表', 'kb', 'doc', 'list', 1, 0),
+(215, 1, 'kb:doc:read', '知识库-文档阅读', 'kb', 'doc', 'read', 1, 0),
+(216, 1, 'kb:doc:edit', '知识库-文档编辑', 'kb', 'doc', 'edit', 1, 0),
+(217, 1, 'kb:doc:publish', '知识库-文档发布', 'kb', 'doc', 'publish', 1, 0),
+(218, 1, 'kb:doc:rollback', '知识库-版本回滚', 'kb', 'doc', 'rollback', 1, 0),
+(219, 1, 'kb:doc:delete', '知识库-文档删除', 'kb', 'doc', 'delete', 1, 0),
+(220, 1, 'kb:space:delete', '知识库-空间删除', 'kb', 'space', 'delete', 1, 0);
+
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(201, 1, 1, 201, 0), (202, 1, 1, 202, 0), (203, 1, 1, 203, 0), (204, 1, 1, 204, 0),
+(205, 1, 1, 205, 0), (206, 1, 1, 206, 0), (207, 1, 1, 207, 0), (208, 1, 1, 208, 0),
+(209, 1, 1, 209, 0), (210, 1, 1, 210, 0), (211, 1, 1, 211, 0), (212, 1, 1, 212, 0),
+(213, 1, 1, 213, 0), (214, 1, 1, 214, 0), (215, 1, 1, 215, 0), (216, 1, 1, 216, 0),
+(217, 1, 1, 217, 0), (218, 1, 1, 218, 0), (219, 1, 1, 219, 0), (220, 1, 1, 220, 0);
