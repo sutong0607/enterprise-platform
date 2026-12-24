@@ -27,6 +27,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -176,7 +177,8 @@ public class AuditLogAspect {
         || arg instanceof ServletResponse
         || arg instanceof BindingResult
         || arg instanceof InputStream
-        || arg instanceof OutputStream;
+        || arg instanceof OutputStream
+        || arg instanceof MultipartFile;
   }
 
   private void submit(AuditEvent event, TenantContext.Snapshot snapshot) {

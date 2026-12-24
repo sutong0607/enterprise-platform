@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-24（Asia/Shanghai）
-> 当前阶段：Stage 9 · 表单引擎 ✅；下一步：Stage 10 · CRM 业务模块
+> 当前阶段：Stage 10 · CRM 业务模块 ✅；下一步：Stage 11 · 报表与数据看板
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -19,7 +19,7 @@
 | Stage 7 | 审计/文件/消息 | ✅ |
 | Stage 8 | 审批流引擎 | ✅ |
 | Stage 9 | 表单引擎 | ✅ |
-| Stage 10 | CRM 业务模块 | ⬜ |
+| Stage 10 | CRM 业务模块 | ✅ |
 | Stage 11 | 报表与数据看板 | ⬜ |
 | Stage 12 | 搜索/开放平台/计费 | ⬜ |
 | Stage 13 | 测试/CI/CD/可观测/部署 | ⬜ |
@@ -34,19 +34,88 @@
 - Stage 5 前端接入：Vue 3.5 + Pinia + Vue Router 4 + Element Plus 2.14；新增依赖 `@element-plus/icons-vue`（菜单图标）与 devDeps `vitest` / `@vue/test-utils` / `jsdom` / `axios-mock-adapter`。TanStack Query / VueUse / ECharts 仍留后续阶段。
 - Stage 6 后端新增 `module-iam` 的 `iam.admin.*`（entity/mapper/dto/service/controller，字典/参数/审计/登录日志）与 `V6__admin_pages_rbac.sql`；前端新增 8 个真实 `views/system/*` 页面与 8 个通用组件；未引入新依赖（Vitest 等沿用 Stage 5）。
 - Stage 9 前端新增 `FormRenderer`/`FormFieldControl`/`FormDesigner` 与 `views/form/{definition,instance}`；无新依赖；`module-form` 后端依赖 `module-workflow`（端口反转）与 `module-iam`。
+- Stage 10 新增 `module-crm` 实现（客户/联系人/商机/跟进 + 分配/批量 + 看板/阶段 + 异步导入导出 + 审批联动），`admin-api` 依赖它；`module-crm` 依赖 `module-iam`（`@DataScope`、`UserDirectoryService`）与 `module-workflow`（`WorkflowEngineService`、`WorkflowEvent`）；前端 `views/crm/{customer,contact,opportunity,opportunity/board,followup,job}`；无新前端依赖、无 Spring Cloud/XXL-JOB。
 
-## 下一步：Stage 10 · CRM 业务模块
+## 下一步：Stage 11 · 报表与数据看板
 
-Stage 10 目标（STAGES，强度 High）：完整 CRM 业务模块（客户/联系人/商机/跟进 CRUD + 数据权限 + 审计、客户分配、跟进时间线、商机看板拖拽、高级筛选、导入导出（异步 + 进度 + 错误明细）、与审批流联动（合同/折扣）、前端页面/看板/详情、集成测试）。
-验收：数据范围不同；审计记录；拖拽更新；导入成功 + 错误明细；异步导入进度；审批流转；复用通用组件。
+Stage 11 目标（STAGES，强度 High）：可配置报表与可视化。
+任务：数据集（参数化 SQL / 字段定义 / 行列权限）；ECharts 拖拽看板（指标卡/折线/柱状/饼图/表格）；
+定时报表（订阅 + 邮件/站内信）；导出 Excel/PDF；走从库查询。
+验收：参数化 SQL 正确；注入被拦；行列权限不同；看板保存预览分享；定时通知；导出正确；走从库；超时保护。
 
 准备项：
 
-1. 从干净 `main` 新建 `stage-10`；先读 HANDOFF、`docs/STAGES.md` Stage 10、`docs/STATE.md`、`docs/stage9-acceptance.md` 与 `docs/stage9-form-engine.md`。
-2. 基线：后端 **95 tests**、前端 **15 files / 70 tests**；`mvn -B -ntp spotless:check test`（需 JDK 21+）与 `pnpm lint/format:check/test/build` 全绿。
-3. 冻结 V1–V9，新 DDL 只写 `V10+`；CRM 已有 `crm_customer` / V3 / V5 demo 与 18 个 `crm:*` 权限；`@DataScope` 仍仅用于 CRM 查询（不扩散到其他管理列表）；不引 Spring Cloud / XXL-JOB。
-4. 复用 Stage 8/9：审批流通过 `POST /workflow/instances` 传可选 `formKey` + `businessKey`（表单引擎校验、`$form.*` 条件、`FORM_FIELD` 审批人可用）；`form_instance` 可按 `businessKey`/`formKey`/可索引字段查询；模块间只通过 service/事件（不跨模块查表）；复用 `@AuditLog`、`ProTable`、`DictSelect`/`DictTag`、`FormRenderer`、文件签名 URL。
-5. PASS 后：`docs/stage10-acceptance.md` + `docs/evidence/stage10/` → HANDOFF 标 ✅ → 权限矩阵/STATE/README → commit → 合并 `main --no-ff` → tag `stage-10-done`。
+1. 从干净 `main` 新建 `stage-11`；先读 HANDOFF、`docs/STAGES.md` Stage 11、`docs/STATE.md`、`docs/stage10-acceptance.md` 与 `docs/stage10-crm.md`。
+2. 基线：后端 **102 tests**、前端 **18 files / 79 tests**；`mvn -B -ntp spotless:check test`（需 JDK 21+）与 `pnpm lint/format:check/test/build` 全绿。
+3. 冻结 V1–V10，新 DDL 只写 `V11+`；`@DataScope` 仍只在 CRM/既有 `/system/users`（数据集的行/列权限走 Stage 11 自己的数据集权限，不扩散 `@DataScope`）；不引 Spring Cloud / XXL-JOB；ECharts 按 AGENTS 技术栈在 Stage 11 接入。
+4. 复用 Stage 7 通知/模板/文件下载与 `sys_job` + JobHandler 白名单、Stage 8/9 流程/表单；数据集用参数化 SQL（禁止拼串）、行/列权限、只读从库连接与超时保护。
+5. PASS 后：`docs/stage11-acceptance.md` + `docs/evidence/stage11/` → HANDOFF 标 ✅ → 权限矩阵/STATE/README → commit → 合并 `main --no-ff` → tag `stage-11-done`。
+
+## Stage 10 交付记录
+
+### 结论
+
+- 功能：`module-crm` 完整 CRM 业务模块 —— 客户/联系人/商机/跟进 CRUD（`@DataScope` + `@AuditLog`）；客户分配/转移（历史 + 商机负责人/部门同步）与批量；跟进时间线（倒序分页 + 客户 `last_contact_at`/商机 `next_follow_at` 副作用）；商机 6 阶段看板（count/amountSum/items）+ 阶段流转（终态保护、status/winRate 同步、阶段日志）；高级筛选/排序/分页；异步导入导出（模板、逐行校验、进度、错误明细、xlsx 下载）；与审批流/表单引擎联动（formKey+businessKey、`$form.*` 条件、FORM_FIELD、APPROVED/REJECTED/CANCELED 回写）；前端客户/联系人/商机/跟进/看板/任务中心页面并复用 ProTable/SearchForm/DictSelect/DictTag/ConfirmDelete/v-auth。
+- **验收：PASS（F 1–7 全部通过）；FAIL 最小修复清单：无。** 真实环境 API E2E **75/75**（RID `1LTH7O`，`docs/evidence/stage10/e2e-summary.json`）；Playwright UI smoke **27/27**（RID `1LXANX`，18 张截图，0 pageerror / 0 5xx）；报告 [`docs/stage10-acceptance.md`](./docs/stage10-acceptance.md) + 设计/schema/接口 [`docs/stage10-crm.md`](./docs/stage10-crm.md)。
+- 门禁：后端 `mvn -B -ntp spotless:check test` → **102 tests / 0 failures / 0 errors**（95 基线 + 7：`Stage10CrmIntegrationTests`）；前端 `pnpm test` → **18 files / 79 tests**（15/70 基线 + CustomerView 3 + OpportunityBoard 3 + JobCenter 3）；`pnpm lint`/`format:check`/`build` 通过。
+
+### Flyway V10（真实 MySQL version=10 success=1；V1–V9 未改）
+
+`backend/admin-api/src/main/resources/db/migration/V10__crm_business.sql`：
+- `ALTER crm_opportunity`：`dept_id`、`discount_rate`（DECIMAL(5,2)）、`contract_no`、`contract_amount`、`approval_status`、`approval_instance_id`；`idx_opportunity_dept(tenant_id, dept_id, status)`（单表命名索引 ≤6）。
+- 新表：`crm_customer_transfer`（type ASSIGN/TRANSFER、from/to owner+dept、reason；`idx_transfer_customer`/`idx_transfer_to_owner`）、`crm_opportunity_stage_log`、`crm_opportunity_approval`（`uk_opp_approval_instance(tenant,instance)`）、`crm_async_job`（`file_data LONGBLOB`、`params_json`、四类计数）；`crm_import_error`（job_id/row_no/field_name/message/raw_row）；全部带审计/版本/逻辑删。
+- 新权限 4 个（5129–5132）：`crm:customer:import`、`crm:customer:transfer`、`crm:opportunity:stage`、`crm:opportunity:approval`；授 SUPER_ADMIN（role_permission 129–132）。确认 V4 的 18 个 crm 权限不变 → crm 权限 22。
+- 新菜单 6 个（1135–1140）：1135 C 商机看板 `/crm/opportunity-board` → `crm/opportunity/board`、1136 C 任务中心 `/crm/job` → `crm/job/index`、1137F 导入（1082）、1138F 转移（1082）、1139F 阶段流转（1092）、1140F 发起审批（1092）；role_menu 135–140。真实库：权限 128→**132**、有效菜单 134→**140**、role1 132/140、crm 菜单 25（6 C + 18 F + 1081 目录）。
+- 新字典 6 个 type（16–21）+ 21 data（47–67）：`crm_customer_type`、`crm_customer_source`、`crm_follow_type`、`crm_job_status`、`crm_customer_status`、`crm_opportunity_status`；V4 的 `crm_customer_level`/`crm_opportunity_stage` 复用。
+- H2 `admin-api/src/test/resources/test-schema.sql` 同步完整 CRM 表（原 crm_customer 仅 demo 列）+ V10 表 + 22 crm 权限 + role1 授权（仅测试）。
+
+### 后端（`module-crm`；全部 `@PreAuthorize` + tenant + 写操作 `@AuditLog(module="crm")`）
+
+| 资源 | 接口（权限） |
+| --- | --- |
+| 客户 `/crm/customers` | `GET`（crm:customer:list；高级筛选/sort/paging）、`GET /{id}`（详情含 contacts/followUps/opportunities/transfers）、`POST`（create）、`PUT /{id}`（update；不允许改 owner/dept）、`DELETE`、`POST /{id}/assign`（assign）、`POST /{id}/transfer`（transfer）、`GET /{id}/transfers`、`POST /batch-assign|batch-transfer`（assign/transfer）、`POST /batch-delete`、`GET /import/template`（import，xlsx）、`POST /import`（import，multipart → JobView）、`POST /export`（export → JobView） |
+| 联系人 `/crm/contacts` | `GET`/`GET /{id}`（contact:list）、`POST`/`PUT /{id}`/`DELETE /{id}`（create/update/delete） |
+| 商机 `/crm/opportunities` | `GET`、`GET /board`、`GET /{id}`、`GET /{id}/approvals`（opportunity:list）、`POST`/`PUT /{id}`/`DELETE /{id}`（create/update/delete）、`POST /{id}/stage`（stage）、`POST /{id}/approvals`（approval） |
+| 跟进 `/crm/followups` | `GET`、`GET /timeline?customerId`、`GET /{id}`（followup:list）、`POST`/`PUT /{id}`/`DELETE /{id}`（create/update/delete） |
+| 任务 `/crm/jobs` | `GET`、`GET /{id}`、`GET /{id}/errors`（hasAnyAuthority import/export）、`GET /{id}/download`（customer:export；仅 export+SUCCESS → xlsx） |
+| 选项 `/crm/options` | `GET /customers|users|depts|user-dept`（hasAnyAuthority 任一 CRM list 权限）；从 IAM `UserDirectoryService` 取启用用户/部门 |
+
+- **数据范围**：`@DataScope` 标注 `CrmCustomerService` 的 list/get/exportViews/options/create/update/delete/assign/transfer/batch*/transfers 与 `CrmOpportunityService` 的 list/board/get/create/update/delete/moveStage（及联系人/跟进/审批相关方法）；`crm_opportunity.dept_id` 由负责人部门推导；`CrmScopeSupport.applyCustomerScope` 用 IN 子查询把客户范围应用到联系人/跟进。ALL/DEPT/SELF 差异 + 跨租户 404 + 无权限 403 均真实 E2E + H2 测试覆盖。**未扩散 @DataScope**（仍仅 CRM + 既有 /system/users 列表）。
+- **分配/转移**：`resolveTarget` 校验目标用户启用/部门存在；dept 缺省=新负责人部门；写 `crm_customer_transfer`（from/to owner/dept/reason）；同步商机 owner/dept；同 owner+dept no-op；批量上限 500，返回 `{successCount, failures}` 不泄漏不可见 id。
+- **阶段流转**：终态 WON/LOST 不可再变更（400）；`status` 同步 WON/LOST/OPEN；`winRate` 默认 10/30/50/70/100/0（可显式传）；写 `crm_opportunity_stage_log`；`version` 条件更新防并发；PUT 改阶段 400。
+- **异步导入导出**：`crm_async_job` 统一任务（CUSTOMER_IMPORT/CUSTOMER_EXPORT；PENDING/RUNNING/SUCCESS/FAILED）；`CrmAsyncConfig.crmJobExecutor` 虚拟线程 + 提交线程捕获 `TenantContext.Snapshot`；`file_data` 读写：写用 `UpdateWrapper.set`，读用 `JdbcTemplate`（H2 BLOB 的 MyBatis 自动映射失败修复）；逐行进度更新；导入逐行校验（名称必填、编号唯一含已删、类型/级别/来源枚举、邮箱格式、负责人启用等）→ `crm_import_error`（row_no 为含表头行号）；导出同列表筛选、17 列、SXSSF、≤50000 行；`GET /crm/jobs/{id}/download` 返回 xlsx（仅 export+SUCCESS；Content-Disposition attachment/no-store）。
+- **审批联动**：`CrmApprovalService.submit`：商机须可见+OPEN+无 RUNNING 审批；标准 formData（opportunityId/opportunityName/customerId/customerName/amount/discountRate/contractNo/contractAmount/remark）+ request.formData 覆盖；variables（opportunityId/customerId/ownerId/deptId/amount/discountRate）；`WorkflowEngineService.start(defKey, businessKey=CRM-OPP-{id}-{snowflake}, businessType=CRM_OPPORTUNITY, title, formData, variables, formKey, formVersion)`；写 `crm_opportunity_approval` 并回写商机 approvalStatus/instanceId/discount/contract 列；`CrmApprovalEventListener` `@EventListener(WorkflowEvent)`（INSTANCE_APPROVED/REJECTED/CANCELED）→ 回写审批行 & 商机 approvalStatus（仅在 instance 为最新时）。表单校验失败 400 原样返回且事务回滚。
+- **跨模块**：IAM `UserDirectoryService` 新增 `displayNames/deptNames/existsDept/listActiveUsers/listActiveDepts`（+ `UserBrief`/`DeptBrief`）；CRM 通过 service 调用；审批通过 workflow service/event；不跨模块查表。`AuditLogAspect.isIgnoredArgument` 增加 `MultipartFile`（避免审计参数序列化报错）。
+
+### 前端
+
+- `types/crm.ts`、`api/crm.ts`、`views/crm/useCrmOptions.ts`；`views/crm/customer/index.vue`（SearchForm 高级筛选 + ProTable + 新增/编辑 dialog + 分配/转移 dialog（dept 默认留空/新负责人部门）+ 批量分配/转移/删除 + 导入 dialog（模板下载 + 文件选择）+ 导出 + 详情抽屉：基本信息/联系人/商机/转移历史/跟进时间线/快速新增跟进）；`views/crm/contact/index.vue`（CRUD + 性别/主联系人）；`views/crm/followup/index.vue`（CRUD + 客户关联联系人）；`views/crm/opportunity/index.vue`（筛选/CRUD/阶段 dialog/审批 dialog：defKey/formKey/版本/折扣/合同/附加 formData JSON/详情抽屉：阶段时间线+审批记录+跟进）；`views/crm/opportunity/board.vue`（6 列看板 + 原生 HTML5 拖拽 → `moveOpportunityStage`，无 stage 权限不可拖）；`views/crm/job/index.vue`（`?jobId` 当前任务进度卡 + 任务列表 + 错误明细 dialog 分页 + 下载，PENDING/RUNNING 1.2s 轮询）。
+- 复用 ProTable/SearchForm/DictSelect/DictTag/ConfirmDelete/v-auth/notifySuccess/saveBlob/formatDateTime；字典 `crm_*` + `workflow_status` + `gender`；无新前端依赖；动态菜单 1135/1136 新页面自动路由。
+- 前端测试：`views/crm/__tests__/CustomerView.spec.ts` (3)、`OpportunityBoard.spec.ts` (3，含 drag 调 API 与权限禁用)、`JobCenter.spec.ts` (3，错误明细/下载)；→ 18 files / 79 tests。
+
+### 测试与验收证据
+
+- 后端新增 7（总 **102**）：`Stage10CrmIntegrationTests` —— 客户 CRUD/高级筛选/排序/分页/审计/跨租户；DEPT/SELF/ALL 数据范围 + 子表范围；分配/转移历史/批量/权限；联系人+跟进时间线+lastContactAt/nextFollowAt；看板/阶段流转/终态/阶段日志/金额排序/无 stage 权限 403；异步导入（2 成功 5 失败+错误明细）/导出 xlsx 下载/任务权限/坏文件/缺表头/CSV 400；表单+审批联动（$form 条件两分支、FORM_FIELD、APPROVED/REJECTED、缺必填 400、RUNNING 忙碌 400）。
+- 前端新增 9（总 **18 files / 79 tests**）。
+- 真实 API E2E **75/75**（setup V10/权限 132/菜单 140/字典；F1 数据范围/权限/跨租户；F2 审计/分配/批量/联系人/跟进；F3 看板/阶段；F4/F5 导入导出/错误明细/63 个 RUNNING 进度快照；F6 审批联动）。UI smoke **27/27**（RID `1LXANX`，18 张 PNG：客户列表/新增/分配/详情时间线/导入 dialog/任务进度/错误明细/联系人/商机列表/新增/看板拖拽前后/审批 dialog/审批通过/商机详情/跟进/任务中心；`nativeDrag=true`；导出下载 xlsx 核对 3 行；0 pageerror/0 5xx）。
+- 验收修复真实缺陷：① 分配 dialog 预填旧部门 → 分配后部门不跟新负责人（前端改为默认空，后端按新负责人部门推导）；② H2 BLOB `byte[]` MyBatis 映射 BLOB→TINYINT 失败 → `JdbcTemplate` 读 file_data；③ AuditLogAspect 序列化 MultipartFile 警告 → 忽略。其余为 E2E 脚本/测试断言修正（见报告 §5）。
+- 文档：`docs/stage10-crm.md`（V10/schema/数据范围/接口/高级筛选/导入导出/审批联动/前端/边界）、`docs/stage10-acceptance.md`、`docs/permission-matrix.md` §12（+ 权限 132/菜单 140 计数、§6 crm 22 权限）、`docs/STATE.md`、`README.md`、`frontend/README.md`。
+
+### 关键文件（Stage 10）
+
+- 迁移：`backend/admin-api/src/main/resources/db/migration/V10__crm_business.sql`
+- 后端：`module-crm/src/main/java/com/enterprise/platform/crm/**`（`config`、`controller`×6、`service`×10（含 `CrmSupport`/`CrmScopeSupport`/`CrmViews`/`CrmExcelSupport`/`CrmApprovalEventListener`）、`entity`×10（`BaseCrmEntity`）/`mapper`×9/`dto/CrmDtos`）
+- IAM/common 增量：`module-iam/.../rbac/service/UserDirectoryService.java`（displayNames/deptNames/existsDept/listActiveUsers/listActiveDepts）、`common/.../audit/AuditLogAspect.java`（忽略 MultipartFile）
+- 测试：`backend/admin-api/src/test/java/com/enterprise/platform/admin/Stage10CrmIntegrationTests.java`；`test-schema.sql`（完整 CRM 表 + V10 + 22 crm 权限/role1）
+- 前端：`frontend/src/types/crm.ts`、`api/crm.ts`、`views/crm/useCrmOptions.ts`、`views/crm/{customer,contact,followup,opportunity,opportunity/board,job}/index.vue`、`views/crm/__tests__/{CustomerView,OpportunityBoard,JobCenter}.spec.ts`
+- 证据：`docs/evidence/stage10/`（`e2e-summary.json/md`、`ui-summary.json/md`、18 张 PNG、`crm-ui-export.xlsx`）
+
+### 本地验收残留（仅 data / 未手改 schema；8080/5173 已停）
+
+- Flyway version=10 success=1；权限 **132**（crm 22）、有效菜单 **140**；role1 权限 132/菜单 140；crm 菜单 25；6 个新 crm 字典类型（+21 data）。V1–V9 文件 `git diff` 为空。
+- `crm_customer` 151（含已删/Stage4 demo 旧数据）、`crm_contact` 10、`crm_opportunity` 16、`crm_follow_up` 12、`crm_customer_transfer` 17、`crm_opportunity_stage_log` 6、`crm_opportunity_approval` 4、`crm_async_job` 12（import SUCCESS 6、FAILED 2；export SUCCESS 4）、`crm_import_error` 13；E2E 用户 29、`S10_*` 角色 21、`S10*` 部门 13；审计 module=crm 116 行（15 action）。
+- 失败重跑 RID：API E2E `1LSNLX`/`1LSTLH`/`1LT0GK` → 最终 **`1LTH7O`**；UI `1LVL8K`/`1LVYB9`/`1LWAV4`/`1LWMXH` → 最终 **`1LXANX`**。最终证据以 `1LTH7O` / `1LXANX` 为准。
+- 未手工改库：仅 Flyway V10 + API/UI 数据；另 §验收修复②的 H2 驱动读取方式改动；验收后 Redis `auth:*` 已清、8080/5173 已停；临时脚本 `/tmp/s10-e2e-acceptance.cjs`、`/tmp/s10-ui-smoke.cjs` 未提交。
 
 ## Stage 9 交付记录
 

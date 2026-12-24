@@ -1,0 +1,1551 @@
+{
+  "stage": "stage10",
+  "rid": "1LTH7O",
+  "at": "2026-12-24T13:35:31.799Z",
+  "startedAt": "2026-12-24T13:35:22.980Z",
+  "total": 75,
+  "passed": 75,
+  "failed": 0,
+  "checks": [
+    {
+      "item": "setup",
+      "name": "Flyway current version is 10 success=1",
+      "passed": true,
+      "evidence": {
+        "flyway": "10:1"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "crm_opportunity has V10 columns",
+      "passed": true,
+      "evidence": {
+        "columns": [
+          "dept_id",
+          "discount_rate",
+          "contract_no",
+          "contract_amount",
+          "approval_status",
+          "approval_instance_id"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "V10 CRM tables exist",
+      "passed": true,
+      "evidence": {
+        "tables": [
+          "crm_async_job",
+          "crm_customer_transfer",
+          "crm_import_error",
+          "crm_opportunity_approval",
+          "crm_opportunity_stage_log"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "CRM permissions = 22 (18 V4 + 4 V10)",
+      "passed": true,
+      "evidence": {
+        "permCount": 22
+      }
+    },
+    {
+      "item": "setup",
+      "name": "four new CRM capability permissions exist",
+      "passed": true,
+      "evidence": {
+        "newPerms": [
+          "crm:customer:import",
+          "crm:customer:transfer",
+          "crm:opportunity:stage",
+          "crm:opportunity:approval"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "six new CRM menu nodes exist (board/job/import/transfer/stage/approval)",
+      "passed": true,
+      "evidence": {
+        "newMenus": [
+          "1135:商机看板",
+          "1136:任务中心",
+          "1137:导入",
+          "1138:转移",
+          "1139:阶段流转",
+          "1140:发起审批"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "effective menu = 140 = role1 menu, permissions = 132",
+      "passed": true,
+      "evidence": {
+        "menuEffective": 140,
+        "role1Menu": 140,
+        "totalPerm": 132
+      }
+    },
+    {
+      "item": "setup",
+      "name": "six new CRM dictionary types are seeded",
+      "passed": true,
+      "evidence": {
+        "dictTypes": [
+          "crm_customer_source",
+          "crm_customer_status",
+          "crm_customer_type",
+          "crm_follow_type",
+          "crm_job_status",
+          "crm_opportunity_status"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "admin /auth/me carries 22 crm permissions and board/job menus",
+      "passed": true,
+      "evidence": {
+        "customerPerms": 22,
+        "hasBoardMenu": true,
+        "hasJobMenu": true
+      }
+    },
+    {
+      "item": "F1",
+      "name": "admin creates customers with derived dept from owner",
+      "passed": true,
+      "evidence": {
+        "c1Dept": "2136093382271725570",
+        "c2Dept": "2136093382347223042"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "admin creates opportunities with dept derived from owner",
+      "passed": true,
+      "evidence": {
+        "o1Dept": "2136093382271725570",
+        "o2Dept": "2136093382347223042"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "DEPT scope customer list sees only own department row",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "names": [
+          "S101LTH7O 客户甲"
+        ]
+      }
+    },
+    {
+      "item": "F1",
+      "name": "DEPT scope opportunity list sees only own department row",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "names": [
+          "S101LTH7O 商机甲"
+        ]
+      }
+    },
+    {
+      "item": "F1",
+      "name": "DEPT user cannot read out-of-scope customer/opportunity by id",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F1",
+      "name": "SELF scope customer list sees only rows they created",
+      "passed": true,
+      "evidence": {
+        "total": 1
+      }
+    },
+    {
+      "item": "F1",
+      "name": "SELF scope opportunity list sees only rows they created",
+      "passed": true,
+      "evidence": {
+        "total": 1
+      }
+    },
+    {
+      "item": "F1",
+      "name": "SELF user gets 404 reading admin-created rows",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F1",
+      "name": "admin (ALL) sees all three customers and opportunities",
+      "passed": true,
+      "evidence": {
+        "customers": 3
+      }
+    },
+    {
+      "item": "F1",
+      "name": "customer:list-only role can view customers but cannot create or list opportunities",
+      "passed": true,
+      "evidence": {
+        "readListTotal": 3
+      }
+    },
+    {
+      "item": "F1",
+      "name": "user without CRM permissions gets 403 on customer list and create",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F1",
+      "name": "cross-tenant customer row invisible in list and 404 by id",
+      "passed": true,
+      "evidence": {
+        "crossId": "1798119325980100001"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "customer update persists changed shortName/remark",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F2",
+      "name": "owner change through plain update is rejected (must use assign/transfer)",
+      "passed": true,
+      "evidence": {
+        "message": "负责人变更请使用客户分配/转移接口"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "assign changes owner/dept and syncs opportunity owner/dept",
+      "passed": true,
+      "evidence": {
+        "ownerId": "2136093384444375041",
+        "deptId": "2136093382347223042"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "assign writes a transfer history row (ASSIGN, from ownerA/deptA to ownerB/deptB, reason)",
+      "passed": true,
+      "evidence": {
+        "transfers": [
+          {
+            "id": "2136093393004949505",
+            "customerId": "2136093392723931138",
+            "transferType": "ASSIGN",
+            "fromOwnerId": "2136093383983001602",
+            "fromOwnerName": "1lth7o_ownera",
+            "toOwnerId": "2136093384444375041",
+            "toOwnerName": "1lth7o_ownerb",
+            "fromDeptId": "2136093382271725570",
+            "fromDeptName": "S101LTH7O-一部",
+            "toDeptId": "2136093382347223042",
+            "toDeptName": "S101LTH7O-二部",
+            "reason": "E2E 轮岗分配",
+            "createdBy": "1",
+            "createdByName": "超级管理员",
+            "createdAt": "2026-12-24 21:35:26.246"
+          }
+        ]
+      }
+    },
+    {
+      "item": "F2",
+      "name": "transfer records a TRANSFER history row and updates dept",
+      "passed": true,
+      "evidence": {
+        "transfers": [
+          "TRANSFER",
+          "ASSIGN"
+        ]
+      }
+    },
+    {
+      "item": "F2",
+      "name": "batch assign returns successCount=2 and no failures",
+      "passed": true,
+      "evidence": {
+        "batch": {
+          "successCount": 2,
+          "failures": []
+        }
+      }
+    },
+    {
+      "item": "F2",
+      "name": "batch delete deletes visible rows and reports missing id as failure",
+      "passed": true,
+      "evidence": {
+        "batchDel": {
+          "successCount": 1,
+          "failures": 1
+        }
+      }
+    },
+    {
+      "item": "F2",
+      "name": "customer:list-only user gets 403 on delete",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F2",
+      "name": "contact CRUD under customer; only one primary kept (newest becomes primary)",
+      "passed": true,
+      "evidence": {
+        "total": 2,
+        "primaryCount": 1
+      }
+    },
+    {
+      "item": "F2",
+      "name": "contact of another (visible) customer can be created but cannot be switched",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "item": "F2",
+      "name": "follow-up create fills followUser; timeline ordered desc and paged",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "item": "F2",
+      "name": "follow-up create updates customer.lastContactAt and detail embeds timeline/contacts",
+      "passed": true,
+      "evidence": {
+        "lastContactAt": "2026-12-24 21:35:26.497",
+        "followUps": 3,
+        "contacts": 2
+      }
+    },
+    {
+      "item": "F2",
+      "name": "follow-up with opportunity syncs nextFollowAt on the opportunity",
+      "passed": true,
+      "evidence": {
+        "nextFollowAt": "2027-03-01 09:30:00.000"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "invalid followType is rejected with 400",
+      "passed": true,
+      "evidence": {
+        "message": "跟进方式不合法：CARRIER_PIGEON（可选 PHONE/WECHAT/EMAIL/VISIT/OTHER）"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "timeline contains newest-first follow-ups with names",
+      "passed": true,
+      "evidence": {
+        "total": 3
+      }
+    },
+    {
+      "item": "F2",
+      "name": "audit records for CRM writes (create/update/assign/transfer/batch/contact/followup) exist",
+      "passed": true,
+      "evidence": {
+        "auditBefore": 51,
+        "auditAfter": 68,
+        "actions": {
+          "customer-create": 15,
+          "opportunity-create": 12,
+          "customer-update": 6,
+          "customer-assign": 3,
+          "customer-transfer": 3,
+          "customer-batch-assign": 3,
+          "customer-batch-delete": 3,
+          "contact-create": 9,
+          "contact-update": 3,
+          "followup-create": 11
+        }
+      }
+    },
+    {
+      "item": "F3",
+      "name": "board groups opportunities by 6 stages with counts and amount sums",
+      "passed": true,
+      "evidence": {
+        "leadCount": 4,
+        "leadAmount": 43000,
+        "totalCount": 4,
+        "totalAmount": 43000
+      }
+    },
+    {
+      "item": "F3",
+      "name": "stage move LEAD→QUALIFIED keeps OPEN and sets default winRate 30",
+      "passed": true,
+      "evidence": {
+        "stage": "QUALIFIED",
+        "status": "OPEN",
+        "winRate": 30
+      }
+    },
+    {
+      "item": "F3",
+      "name": "stage move to WON syncs status=WON and winRate=100",
+      "passed": true,
+      "evidence": {
+        "stage": "WON",
+        "status": "WON",
+        "winRate": 100
+      }
+    },
+    {
+      "item": "F3",
+      "name": "stage log rows recorded (LEAD→QUALIFIED, QUALIFIED→WON) with operator",
+      "passed": true,
+      "evidence": {
+        "logs": [
+          "LEAD>QUALIFIED",
+          "QUALIFIED>WON"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "terminal WON opportunity cannot change stage (400)",
+      "passed": true,
+      "evidence": {
+        "message": "已结束的商机（WON/LOST）不可再变更阶段"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "creating an opportunity directly in terminal stage is rejected",
+      "passed": true,
+      "evidence": {
+        "message": "新建商机的阶段不能为终态（WON/LOST）"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "stage change through generic update is rejected (must use stage endpoint)",
+      "passed": true,
+      "evidence": {
+        "message": "商机阶段变更请使用阶段流转接口"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "board reflects moved stage counts (LEAD 3, WON 1 with O1 item)",
+      "passed": true,
+      "evidence": {
+        "lead": 3,
+        "won": 1,
+        "wonSum": 10000
+      }
+    },
+    {
+      "item": "F3",
+      "name": "advanced filter amountMin/amountMax returns only O2 (20000)",
+      "passed": true,
+      "evidence": {
+        "total": 1
+      }
+    },
+    {
+      "item": "F3",
+      "name": "sortBy amount desc orders O2(20000), O1(10000), O3(8000), selfOpp(5000)",
+      "passed": true,
+      "evidence": {
+        "names": [
+          "S101LTH7O 商机乙",
+          "S101LTH7O 商机甲",
+          "S101LTH7O 批量商机",
+          "S101LTH7O 本人商机"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "user without crm:opportunity:stage gets 403 on stage move",
+      "passed": true,
+      "evidence": {
+        "status": 403
+      }
+    },
+    {
+      "item": "F4",
+      "name": "import template downloads as xlsx with 客户名称 header and guide sheet",
+      "passed": true,
+      "evidence": {
+        "templateRow0": [
+          "客户名称",
+          "客户编号",
+          "客户类型",
+          "所属行业",
+          "客户级别",
+          "客户来源",
+          "联系电话",
+          "邮箱",
+          "网站",
+          "联系地址",
+          "负责人ID",
+          "备注"
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "import upload returns an async job (PENDING/RUNNING) with fileName",
+      "passed": true,
+      "evidence": {
+        "jobId": "2136093399422234626"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "small import job SUCCESS: total 7, processed 7, success 2, failed 5, progress 100",
+      "passed": true,
+      "evidence": {
+        "total": 7,
+        "processed": 7,
+        "success": 2,
+        "failed": 5,
+        "progress": 100
+      }
+    },
+    {
+      "item": "F4",
+      "name": "import imported 2 valid customers",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F4",
+      "name": "imported row parsed types/level/source and auto customerNo",
+      "passed": true,
+      "evidence": {
+        "parsed": {
+          "customerType": 2,
+          "level": "B",
+          "source": "REFERRAL",
+          "customerNo": "CUS-2136093399824887809"
+        }
+      }
+    },
+    {
+      "item": "F4",
+      "name": "error detail has 5 rows with row numbers 3..7 and messages",
+      "passed": true,
+      "evidence": {
+        "3": "客户名称不能为空",
+        "4": "客户编号已存在：S101LTH7O-IMP-1",
+        "5": "邮箱格式不正确",
+        "6": "客户级别不合法：X（可选 A/B/C）",
+        "7": "负责人不存在或未启用：99999999"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "error detail exposes fieldName and rawRow summary",
+      "passed": true,
+      "evidence": {
+        "field": "客户编号",
+        "rawRow": "S101LTH7O 重复编号 | S101LTH7O-IMP-1 | 企业"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "unparseable xlsx leads to FAILED job with explicit errorMessage",
+      "passed": true,
+      "evidence": {
+        "errorMessage": "无法解析 Excel 文件，请下载最新模板并以 .xlsx 格式上传"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "missing required header leads to FAILED job (缺少必需列)",
+      "passed": true,
+      "evidence": {
+        "errorMessage": "导入模板不正确：缺少必需列「客户名称」"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "non-xlsx upload is rejected synchronously with 400",
+      "passed": true,
+      "evidence": {
+        "message": "仅支持 .xlsx 格式的 Excel 文件"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "large async import job reaches SUCCESS with 120/120 processed and progress=100",
+      "passed": true,
+      "evidence": {
+        "total": 120,
+        "processed": 120,
+        "success": 120,
+        "progress": 100,
+        "snapshots": 63
+      }
+    },
+    {
+      "item": "F5",
+      "name": "job progress snapshots show async processing state (or at least PENDING/RUNNING→SUCCESS sequence)",
+      "passed": true,
+      "evidence": {
+        "snapshots": [
+          "RUNNING:0",
+          "RUNNING:0",
+          "RUNNING:1",
+          "RUNNING:3",
+          "RUNNING:5",
+          "RUNNING:6",
+          "RUNNING:8",
+          "RUNNING:10",
+          "RUNNING:11",
+          "RUNNING:13",
+          "RUNNING:15",
+          "RUNNING:15",
+          "RUNNING:17",
+          "RUNNING:19",
+          "RUNNING:20",
+          "RUNNING:22",
+          "RUNNING:23",
+          "RUNNING:25",
+          "RUNNING:26",
+          "RUNNING:28",
+          "RUNNING:30",
+          "RUNNING:31",
+          "RUNNING:33",
+          "RUNNING:35",
+          "RUNNING:36",
+          "RUNNING:38",
+          "RUNNING:40",
+          "RUNNING:42",
+          "RUNNING:43",
+          "RUNNING:45",
+          "RUNNING:47",
+          "RUNNING:49",
+          "RUNNING:50",
+          "RUNNING:52",
+          "RUNNING:54",
+          "RUNNING:55",
+          "RUNNING:57",
+          "RUNNING:59",
+          "RUNNING:60",
+          "RUNNING:62",
+          "RUNNING:64",
+          "RUNNING:65",
+          "RUNNING:67",
+          "RUNNING:68",
+          "RUNNING:70",
+          "RUNNING:71",
+          "RUNNING:74",
+          "RUNNING:75",
+          "RUNNING:76",
+          "RUNNING:78",
+          "RUNNING:80",
+          "RUNNING:82",
+          "RUNNING:84",
+          "RUNNING:85",
+          "RUNNING:87",
+          "RUNNING:89",
+          "RUNNING:90",
+          "RUNNING:92",
+          "RUNNING:93",
+          "RUNNING:95",
+          "RUNNING:96",
+          "RUNNING:98",
+          "SUCCESS:100"
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "export job SUCCESS with totalRows == current TAG customer count and progress 100",
+      "passed": true,
+      "evidence": {
+        "totalRows": 127,
+        "listTotal": 127,
+        "progress": 100
+      }
+    },
+    {
+      "item": "F4",
+      "name": "export download returns xlsx with header + one row per exported customer",
+      "passed": true,
+      "evidence": {
+        "rowCount": 128,
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "disposition": "attachment; filename=\"crm-customers-2136093410595860481.xlsx\""
+      }
+    },
+    {
+      "item": "F4",
+      "name": "exported rows contain imported + existing customers",
+      "passed": true,
+      "evidence": {
+        "sample": [
+          "S101LTH7O 批量导入120",
+          "S101LTH7O 批量导入119",
+          "S101LTH7O 批量导入118",
+          "S101LTH7O 批量导入117"
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "customer:list-only user gets 403 on import template, export, jobs and download",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F4",
+      "name": "import-only user can list jobs/template but gets 403 downloading an export file",
+      "passed": true,
+      "evidence": {
+        "importUserId": "2136093413137608705"
+      }
+    },
+    {
+      "item": "F6",
+      "name": "approval submit via formKey+businessKey starts workflow and returns RUNNING",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "data": {
+          "instanceId": "2136093414689501185",
+          "businessKey": "CRM-OPP-2136093390689693697-2136093414597226497",
+          "status": "RUNNING"
+        }
+      }
+    },
+    {
+      "item": "F6",
+      "name": "opportunity approval fields written back (approvalStatus RUNNING, instance id, discount/contract)",
+      "passed": true,
+      "evidence": {
+        "approvalStatus": "RUNNING",
+        "contractNo": "S101LTH7O-HT-001"
+      }
+    },
+    {
+      "item": "F6",
+      "name": "workflow instance carries CRM businessType/businessKey, bound form schema and $form condition branch (normal node)",
+      "passed": true,
+      "evidence": {
+        "nodes": [
+          "start:APPROVED",
+          "gate:APPROVED",
+          "normal:RUNNING"
+        ]
+      }
+    },
+    {
+      "item": "F6",
+      "name": "FORM_FIELD approver resolved pending task to admin (form field value)",
+      "passed": true,
+      "evidence": {
+        "assigneeType": "FORM_FIELD",
+        "assigneeId": "1"
+      }
+    },
+    {
+      "item": "F6",
+      "name": "approve task writes APPROVED back to CRM approval + opportunity",
+      "passed": true,
+      "evidence": {
+        "approvalStatus": "APPROVED",
+        "approvalRow": "APPROVED"
+      }
+    },
+    {
+      "item": "F6",
+      "name": "form validation failure returns 400 with 表单校验失败 message and no new approval",
+      "passed": true,
+      "evidence": {
+        "message": "表单校验失败：合同编号不能为空"
+      }
+    },
+    {
+      "item": "F6",
+      "name": "high discount (35>20) takes the $form.discountRate condition branch (highDiscount node)",
+      "passed": true,
+      "evidence": {
+        "nodes": [
+          "start:APPROVED",
+          "gate:APPROVED",
+          "highDiscount:RUNNING"
+        ]
+      }
+    },
+    {
+      "item": "F6",
+      "name": "submitting while an approval is RUNNING is rejected with 400",
+      "passed": true,
+      "evidence": {
+        "message": "该商机已有审批中的申请，请等待处理完成"
+      }
+    },
+    {
+      "item": "F6",
+      "name": "reject task writes REJECTED back to CRM approval + opportunity; both approvals visible",
+      "passed": true,
+      "evidence": {
+        "approvalStatus": "REJECTED",
+        "statuses": [
+          "REJECTED",
+          "APPROVED"
+        ]
+      }
+    },
+    {
+      "item": "F6",
+      "name": "opportunity:list-only user can read approvals but gets 403 submitting one",
+      "passed": true,
+      "evidence": null
+    }
+  ],
+  "evidence": {
+    "startedAt": "2026-12-24T13:35:22.980Z",
+    "authMe": {
+      "customerPerms": 22,
+      "hasBoardMenu": true,
+      "hasJobMenu": true
+    },
+    "setup": {
+      "flyway": "10:1",
+      "permCount": 22,
+      "totalPerm": 132,
+      "menuEffective": 140,
+      "role1Menu": 140,
+      "newMenus": [
+        "1135:商机看板",
+        "1136:任务中心",
+        "1137:导入",
+        "1138:转移",
+        "1139:阶段流转",
+        "1140:发起审批"
+      ],
+      "dictTypes": [
+        "crm_customer_source",
+        "crm_customer_status",
+        "crm_customer_type",
+        "crm_follow_type",
+        "crm_job_status",
+        "crm_opportunity_status"
+      ],
+      "rid": "1LTH7O"
+    },
+    "actors": {
+      "deptA": "2136093382271725570",
+      "deptB": "2136093382347223042",
+      "roleIds": {
+        "selfRole": "2136093382783430657",
+        "deptRole": "2136093382997340161",
+        "readRole": "2136093383211249665",
+        "oppReadRole": "2136093383399993346",
+        "noPermRole": "2136093383509045250"
+      },
+      "ownerA": "2136093383983001602",
+      "ownerB": "2136093384444375041",
+      "selfUserId": "2136093384914137089",
+      "deptUserId": "2136093385362927617",
+      "readUserId": "2136093385803329537",
+      "oppReadUserId": "2136093386260508673",
+      "noPermUserId": "2136093386709299202",
+      "adminId": "1"
+    },
+    "scope": {
+      "deptCustomerTotal": 1,
+      "deptOppTotal": 1,
+      "selfCustomerTotal": 1,
+      "selfOppTotal": 1,
+      "adminCustomerTotal": 3
+    },
+    "crossTenantId": "1798119325980100001",
+    "audit": {
+      "auditBefore": 51,
+      "auditAfter": 68,
+      "actions": {
+        "customer-create": 15,
+        "opportunity-create": 12,
+        "customer-update": 6,
+        "customer-assign": 3,
+        "customer-transfer": 3,
+        "customer-batch-assign": 3,
+        "customer-batch-delete": 3,
+        "contact-create": 9,
+        "contact-update": 3,
+        "followup-create": 11
+      },
+      "sample": [
+        "customer-create|1|/crm/customers",
+        "customer-create|1|/crm/customers",
+        "customer-create|1|/crm/customers"
+      ]
+    },
+    "board": {
+      "before": {
+        "totalCount": 4,
+        "totalAmount": 43000,
+        "stages": [
+          {
+            "stage": "LEAD",
+            "count": 4,
+            "amountSum": 43000
+          },
+          {
+            "stage": "QUALIFIED",
+            "count": 0,
+            "amountSum": 0
+          },
+          {
+            "stage": "PROPOSAL",
+            "count": 0,
+            "amountSum": 0
+          },
+          {
+            "stage": "NEGOTIATION",
+            "count": 0,
+            "amountSum": 0
+          },
+          {
+            "stage": "WON",
+            "count": 0,
+            "amountSum": 0
+          },
+          {
+            "stage": "LOST",
+            "count": 0,
+            "amountSum": 0
+          }
+        ]
+      },
+      "after": {
+        "totalCount": 4,
+        "totalAmount": 43000,
+        "stages": [
+          {
+            "stage": "LEAD",
+            "count": 3,
+            "amountSum": 33000
+          },
+          {
+            "stage": "QUALIFIED",
+            "count": 0,
+            "amountSum": 0
+          },
+          {
+            "stage": "PROPOSAL",
+            "count": 0,
+            "amountSum": 0
+          },
+          {
+            "stage": "NEGOTIATION",
+            "count": 0,
+            "amountSum": 0
+          },
+          {
+            "stage": "WON",
+            "count": 1,
+            "amountSum": 10000
+          },
+          {
+            "stage": "LOST",
+            "count": 0,
+            "amountSum": 0
+          }
+        ]
+      }
+    },
+    "stageFlow": {
+      "o1": [
+        "LEAD→QUALIFIED→WON"
+      ],
+      "logs": [
+        {
+          "from": "LEAD",
+          "to": "QUALIFIED",
+          "remark": "E2E 阶段推进"
+        },
+        {
+          "from": "QUALIFIED",
+          "to": "WON",
+          "remark": "E2E 签约赢单"
+        }
+      ],
+      "terminalRejected": "已结束的商机（WON/LOST）不可再变更阶段"
+    },
+    "import": {
+      "job": {
+        "id": "2136093399422234626",
+        "status": "SUCCESS",
+        "totalRows": 7,
+        "processedRows": 7,
+        "successRows": 2,
+        "failedRows": 5,
+        "progress": 100
+      },
+      "errors": [
+        {
+          "rowNo": 3,
+          "fieldName": "客户名称",
+          "message": "客户名称不能为空"
+        },
+        {
+          "rowNo": 4,
+          "fieldName": "客户编号",
+          "message": "客户编号已存在：S101LTH7O-IMP-1"
+        },
+        {
+          "rowNo": 5,
+          "fieldName": "邮箱",
+          "message": "邮箱格式不正确"
+        },
+        {
+          "rowNo": 6,
+          "fieldName": "客户级别",
+          "message": "客户级别不合法：X（可选 A/B/C）"
+        },
+        {
+          "rowNo": 7,
+          "fieldName": "负责人ID",
+          "message": "负责人不存在或未启用：99999999"
+        }
+      ],
+      "snapshots": [
+        {
+          "status": "RUNNING",
+          "progress": 0,
+          "processedRows": 0,
+          "totalRows": 0,
+          "atMs": 9
+        },
+        {
+          "status": "RUNNING",
+          "progress": 57,
+          "processedRows": 4,
+          "totalRows": 7,
+          "atMs": 70
+        },
+        {
+          "status": "SUCCESS",
+          "progress": 100,
+          "processedRows": 7,
+          "totalRows": 7,
+          "atMs": 102
+        }
+      ]
+    },
+    "progress": {
+      "snapshots": [
+        {
+          "status": "RUNNING",
+          "progress": 0,
+          "processedRows": 0,
+          "totalRows": 0,
+          "atMs": 13
+        },
+        {
+          "status": "RUNNING",
+          "progress": 0,
+          "processedRows": 1,
+          "totalRows": 120,
+          "atMs": 41
+        },
+        {
+          "status": "RUNNING",
+          "progress": 1,
+          "processedRows": 2,
+          "totalRows": 120,
+          "atMs": 78
+        },
+        {
+          "status": "RUNNING",
+          "progress": 3,
+          "processedRows": 4,
+          "totalRows": 120,
+          "atMs": 108
+        },
+        {
+          "status": "RUNNING",
+          "progress": 5,
+          "processedRows": 6,
+          "totalRows": 120,
+          "atMs": 138
+        },
+        {
+          "status": "RUNNING",
+          "progress": 6,
+          "processedRows": 8,
+          "totalRows": 120,
+          "atMs": 169
+        },
+        {
+          "status": "RUNNING",
+          "progress": 8,
+          "processedRows": 10,
+          "totalRows": 120,
+          "atMs": 199
+        },
+        {
+          "status": "RUNNING",
+          "progress": 10,
+          "processedRows": 12,
+          "totalRows": 120,
+          "atMs": 227
+        },
+        {
+          "status": "RUNNING",
+          "progress": 11,
+          "processedRows": 14,
+          "totalRows": 120,
+          "atMs": 258
+        },
+        {
+          "status": "RUNNING",
+          "progress": 13,
+          "processedRows": 16,
+          "totalRows": 120,
+          "atMs": 286
+        },
+        {
+          "status": "RUNNING",
+          "progress": 15,
+          "processedRows": 18,
+          "totalRows": 120,
+          "atMs": 317
+        },
+        {
+          "status": "RUNNING",
+          "progress": 15,
+          "processedRows": 19,
+          "totalRows": 120,
+          "atMs": 348
+        },
+        {
+          "status": "RUNNING",
+          "progress": 17,
+          "processedRows": 21,
+          "totalRows": 120,
+          "atMs": 378
+        },
+        {
+          "status": "RUNNING",
+          "progress": 19,
+          "processedRows": 23,
+          "totalRows": 120,
+          "atMs": 408
+        },
+        {
+          "status": "RUNNING",
+          "progress": 20,
+          "processedRows": 25,
+          "totalRows": 120,
+          "atMs": 439
+        },
+        {
+          "status": "RUNNING",
+          "progress": 22,
+          "processedRows": 27,
+          "totalRows": 120,
+          "atMs": 475
+        },
+        {
+          "status": "RUNNING",
+          "progress": 23,
+          "processedRows": 28,
+          "totalRows": 120,
+          "atMs": 510
+        },
+        {
+          "status": "RUNNING",
+          "progress": 25,
+          "processedRows": 30,
+          "totalRows": 120,
+          "atMs": 537
+        },
+        {
+          "status": "RUNNING",
+          "progress": 26,
+          "processedRows": 32,
+          "totalRows": 120,
+          "atMs": 567
+        },
+        {
+          "status": "RUNNING",
+          "progress": 28,
+          "processedRows": 34,
+          "totalRows": 120,
+          "atMs": 595
+        },
+        {
+          "status": "RUNNING",
+          "progress": 30,
+          "processedRows": 36,
+          "totalRows": 120,
+          "atMs": 624
+        },
+        {
+          "status": "RUNNING",
+          "progress": 31,
+          "processedRows": 38,
+          "totalRows": 120,
+          "atMs": 654
+        },
+        {
+          "status": "RUNNING",
+          "progress": 33,
+          "processedRows": 40,
+          "totalRows": 120,
+          "atMs": 684
+        },
+        {
+          "status": "RUNNING",
+          "progress": 35,
+          "processedRows": 43,
+          "totalRows": 120,
+          "atMs": 718
+        },
+        {
+          "status": "RUNNING",
+          "progress": 36,
+          "processedRows": 44,
+          "totalRows": 120,
+          "atMs": 749
+        },
+        {
+          "status": "RUNNING",
+          "progress": 38,
+          "processedRows": 46,
+          "totalRows": 120,
+          "atMs": 777
+        },
+        {
+          "status": "RUNNING",
+          "progress": 40,
+          "processedRows": 48,
+          "totalRows": 120,
+          "atMs": 806
+        },
+        {
+          "status": "RUNNING",
+          "progress": 42,
+          "processedRows": 51,
+          "totalRows": 120,
+          "atMs": 835
+        },
+        {
+          "status": "RUNNING",
+          "progress": 43,
+          "processedRows": 52,
+          "totalRows": 120,
+          "atMs": 867
+        },
+        {
+          "status": "RUNNING",
+          "progress": 45,
+          "processedRows": 54,
+          "totalRows": 120,
+          "atMs": 895
+        },
+        {
+          "status": "RUNNING",
+          "progress": 47,
+          "processedRows": 57,
+          "totalRows": 120,
+          "atMs": 925
+        },
+        {
+          "status": "RUNNING",
+          "progress": 49,
+          "processedRows": 59,
+          "totalRows": 120,
+          "atMs": 955
+        },
+        {
+          "status": "RUNNING",
+          "progress": 50,
+          "processedRows": 61,
+          "totalRows": 120,
+          "atMs": 985
+        },
+        {
+          "status": "RUNNING",
+          "progress": 52,
+          "processedRows": 63,
+          "totalRows": 120,
+          "atMs": 1014
+        },
+        {
+          "status": "RUNNING",
+          "progress": 54,
+          "processedRows": 65,
+          "totalRows": 120,
+          "atMs": 1044
+        },
+        {
+          "status": "RUNNING",
+          "progress": 55,
+          "processedRows": 67,
+          "totalRows": 120,
+          "atMs": 1072
+        },
+        {
+          "status": "RUNNING",
+          "progress": 57,
+          "processedRows": 69,
+          "totalRows": 120,
+          "atMs": 1102
+        },
+        {
+          "status": "RUNNING",
+          "progress": 59,
+          "processedRows": 71,
+          "totalRows": 120,
+          "atMs": 1132
+        },
+        {
+          "status": "RUNNING",
+          "progress": 60,
+          "processedRows": 72,
+          "totalRows": 120,
+          "atMs": 1165
+        },
+        {
+          "status": "RUNNING",
+          "progress": 62,
+          "processedRows": 75,
+          "totalRows": 120,
+          "atMs": 1194
+        },
+        {
+          "status": "RUNNING",
+          "progress": 64,
+          "processedRows": 77,
+          "totalRows": 120,
+          "atMs": 1228
+        },
+        {
+          "status": "RUNNING",
+          "progress": 65,
+          "processedRows": 79,
+          "totalRows": 120,
+          "atMs": 1259
+        },
+        {
+          "status": "RUNNING",
+          "progress": 67,
+          "processedRows": 81,
+          "totalRows": 120,
+          "atMs": 1290
+        },
+        {
+          "status": "RUNNING",
+          "progress": 68,
+          "processedRows": 82,
+          "totalRows": 120,
+          "atMs": 1318
+        },
+        {
+          "status": "RUNNING",
+          "progress": 70,
+          "processedRows": 84,
+          "totalRows": 120,
+          "atMs": 1346
+        },
+        {
+          "status": "RUNNING",
+          "progress": 71,
+          "processedRows": 86,
+          "totalRows": 120,
+          "atMs": 1374
+        },
+        {
+          "status": "RUNNING",
+          "progress": 74,
+          "processedRows": 89,
+          "totalRows": 120,
+          "atMs": 1402
+        },
+        {
+          "status": "RUNNING",
+          "progress": 75,
+          "processedRows": 91,
+          "totalRows": 120,
+          "atMs": 1439
+        },
+        {
+          "status": "RUNNING",
+          "progress": 76,
+          "processedRows": 92,
+          "totalRows": 120,
+          "atMs": 1479
+        },
+        {
+          "status": "RUNNING",
+          "progress": 78,
+          "processedRows": 94,
+          "totalRows": 120,
+          "atMs": 1509
+        },
+        {
+          "status": "RUNNING",
+          "progress": 80,
+          "processedRows": 96,
+          "totalRows": 120,
+          "atMs": 1537
+        },
+        {
+          "status": "RUNNING",
+          "progress": 82,
+          "processedRows": 99,
+          "totalRows": 120,
+          "atMs": 1566
+        },
+        {
+          "status": "RUNNING",
+          "progress": 84,
+          "processedRows": 101,
+          "totalRows": 120,
+          "atMs": 1594
+        },
+        {
+          "status": "RUNNING",
+          "progress": 85,
+          "processedRows": 103,
+          "totalRows": 120,
+          "atMs": 1623
+        },
+        {
+          "status": "RUNNING",
+          "progress": 87,
+          "processedRows": 105,
+          "totalRows": 120,
+          "atMs": 1650
+        },
+        {
+          "status": "RUNNING",
+          "progress": 89,
+          "processedRows": 107,
+          "totalRows": 120,
+          "atMs": 1680
+        },
+        {
+          "status": "RUNNING",
+          "progress": 90,
+          "processedRows": 109,
+          "totalRows": 120,
+          "atMs": 1706
+        },
+        {
+          "status": "RUNNING",
+          "progress": 92,
+          "processedRows": 111,
+          "totalRows": 120,
+          "atMs": 1739
+        },
+        {
+          "status": "RUNNING",
+          "progress": 93,
+          "processedRows": 112,
+          "totalRows": 120,
+          "atMs": 1772
+        },
+        {
+          "status": "RUNNING",
+          "progress": 95,
+          "processedRows": 114,
+          "totalRows": 120,
+          "atMs": 1797
+        },
+        {
+          "status": "RUNNING",
+          "progress": 96,
+          "processedRows": 116,
+          "totalRows": 120,
+          "atMs": 1825
+        },
+        {
+          "status": "RUNNING",
+          "progress": 98,
+          "processedRows": 118,
+          "totalRows": 120,
+          "atMs": 1852
+        },
+        {
+          "status": "SUCCESS",
+          "progress": 100,
+          "processedRows": 120,
+          "totalRows": 120,
+          "atMs": 1879
+        }
+      ],
+      "sawIntermediate": true
+    },
+    "export": {
+      "jobId": "2136093410595860481",
+      "rows": 127,
+      "fileRows": 128,
+      "header": [
+        "客户编号",
+        "客户名称",
+        "客户简称",
+        "客户类型",
+        "所属行业",
+        "客户级别",
+        "客户来源",
+        "联系电话",
+        "邮箱",
+        "网站",
+        "联系地址",
+        "负责人",
+        "部门",
+        "状态",
+        "最后联系时间",
+        "备注",
+        "创建时间"
+      ],
+      "sample": [
+        "S101LTH7O 批量导入120",
+        "S101LTH7O 批量导入119",
+        "S101LTH7O 批量导入118"
+      ]
+    },
+    "approval": {
+      "formKey": "s10_1lth7o_contract",
+      "defKey": "s10_1lth7o_contract_flow",
+      "instance1": "2136093414689501185",
+      "instance2": "2136093415780020226",
+      "firstBranch": "normal",
+      "secondBranch": "highDiscount",
+      "statuses": [
+        {
+          "status": "REJECTED",
+          "contractNo": "S101LTH7O-HT-002",
+          "discountRate": 35
+        },
+        {
+          "status": "APPROVED",
+          "contractNo": "S101LTH7O-HT-001",
+          "discountRate": 15
+        }
+      ],
+      "invalidMessage": "表单校验失败：合同编号不能为空",
+      "busyMessage": "该商机已有审批中的申请，请等待处理完成"
+    },
+    "checksPassed": 75
+  }
+}

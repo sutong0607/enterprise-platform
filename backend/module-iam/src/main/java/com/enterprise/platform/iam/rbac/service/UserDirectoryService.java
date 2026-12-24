@@ -10,7 +10,11 @@ import com.enterprise.platform.iam.rbac.mapper.RbacRelationMapper;
 import com.enterprise.platform.iam.rbac.mapper.SysDeptMapper;
 import com.enterprise.platform.iam.rbac.mapper.SysRoleMapper;
 import com.enterprise.platform.iam.rbac.mapper.SysUserMapper;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 
 /**
@@ -108,6 +112,88 @@ public class UserDirectoryService {
     }
     return user.getUsername();
   }
+
+  /** Batch display names for CRM owner selectors/lists (no cross-module table access). */
+  public Map<Long, String> displayNames(Collection<Long> userIds) {
+    if (userIds == null || userIds.isEmpty()) {
+      return Map.of();
+    }
+    List<Long> ids = userIds.stream().filter(Objects::nonNull).distinct().toList();
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    Map<Long, String> out = new LinkedHashMap<>();
+    for (SysUserEntity user :
+        userMapper.selectList(
+            new QueryWrapper<SysUserEntity>().eq("tenant_id", tenantId()).in("id", ids))) {
+      out.put(user.getId(), nameOf(user));
+    }
+    return out;
+  }
+
+  /** Batch department names for CRM list enrichment. */
+  public Map<Long, String> deptNames(Collection<Long> deptIds) {
+    if (deptIds == null || deptIds.isEmpty()) {
+      return Map.of();
+    }
+    List<Long> ids = deptIds.stream().filter(Objects::nonNull).distinct().toList();
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    Map<Long, String> out = new LinkedHashMap<>();
+    for (SysDeptEntity dept :
+        deptMapper.selectList(
+            new QueryWrapper<SysDeptEntity>().eq("tenant_id", tenantId()).in("id", ids))) {
+      out.put(dept.getId(), dept.getDeptName());
+    }
+    return out;
+  }
+
+  /** True when the department exists in the current tenant. */
+  public boolean existsDept(long deptId) {
+    SysDeptEntity dept = deptMapper.selectById(deptId);
+    return dept != null;
+  }
+
+  /** Enabled users of the current tenant for CRM owner/assignee pickers. */
+  public List<UserBrief> listActiveUsers() {
+    return userMapper
+        .selectList(
+            new QueryWrapper<SysUserEntity>()
+                .eq("tenant_id", tenantId())
+                .eq("status", 1)
+                .orderByAsc("id"))
+        .stream()
+        .map(u -> new UserBrief(u.getId(), nameOf(u), u.getDeptId()))
+        .toList();
+  }
+
+  /** Enabled departments of the current tenant for CRM dept pickers. */
+  public List<DeptBrief> listActiveDepts() {
+    return deptMapper
+        .selectList(
+            new QueryWrapper<SysDeptEntity>()
+                .eq("tenant_id", tenantId())
+                .eq("status", 1)
+                .orderByAsc("sort_no", "id"))
+        .stream()
+        .map(d -> new DeptBrief(d.getId(), d.getDeptName(), d.getParentId()))
+        .toList();
+  }
+
+  private String nameOf(SysUserEntity user) {
+    if (user.getNickname() != null && !user.getNickname().isBlank()) {
+      return user.getNickname();
+    }
+    if (user.getRealName() != null && !user.getRealName().isBlank()) {
+      return user.getRealName();
+    }
+    return user.getUsername();
+  }
+
+  public record UserBrief(Long id, String name, Long deptId) {}
+
+  public record DeptBrief(Long id, String name, Long parentId) {}
 
   private long tenantId() {
     Long tenantId = TenantContext.getTenantId();
