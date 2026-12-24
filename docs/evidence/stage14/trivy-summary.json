@@ -1,0 +1,17 @@
+{
+  "stage": "stage-14",
+  "kind": "trivy-fs",
+  "generatedAt": "2026-12-25T01:29:51+0800",
+  "image": "aquasec/trivy:0.62.1",
+  "scanners": [
+    "vuln",
+    "secret"
+  ],
+  "severity": "HIGH,CRITICAL",
+  "ignoreUnfixed": true,
+  "languageFilesScanned": 19,
+  "highCriticalVulnerabilities": 0,
+  "secrets": 0,
+  "passed": true,
+  "note": "Scan excludes node_modules/dist/target/docs evidence; scoped to repository dependency manifests/lockfiles (pnpm-lock, pom.xml, etc.). Image scanning stays in CI pipeline (Stage 13 docker job)."
+}

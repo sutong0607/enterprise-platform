@@ -41,10 +41,13 @@ public class DictAdminService {
 
   private final SysDictTypeMapper typeMapper;
   private final SysDictDataMapper dataMapper;
+  private final DictOptionCache optionCache;
 
-  public DictAdminService(SysDictTypeMapper typeMapper, SysDictDataMapper dataMapper) {
+  public DictAdminService(
+      SysDictTypeMapper typeMapper, SysDictDataMapper dataMapper, DictOptionCache optionCache) {
     this.typeMapper = typeMapper;
     this.dataMapper = dataMapper;
+    this.optionCache = optionCache;
   }
 
   // ---------------------------------------------------------------- dictionary types
@@ -138,6 +141,7 @@ public class DictAdminService {
       throw new BusinessException(ErrorCode.PARAM_ERROR, "该字典类型下存在字典数据，不能删除");
     }
     typeMapper.deleteById(current.getId());
+    optionCache.evictAll(tenantId);
   }
 
   // ---------------------------------------------------------------- dictionary data
@@ -184,16 +188,20 @@ public class DictAdminService {
     if (type == null) {
       return List.of();
     }
-    return dataMapper
-        .selectList(
-            new QueryWrapper<SysDictDataEntity>()
-                .eq("tenant_id", tenantId)
-                .eq("dict_type", type)
-                .eq("status", 1)
-                .orderByAsc("sort_no", "id"))
-        .stream()
-        .map(this::toDataView)
-        .toList();
+    return optionCache.get(
+        tenantId,
+        type,
+        () ->
+            dataMapper
+                .selectList(
+                    new QueryWrapper<SysDictDataEntity>()
+                        .eq("tenant_id", tenantId)
+                        .eq("dict_type", type)
+                        .eq("status", 1)
+                        .orderByAsc("sort_no", "id"))
+                .stream()
+                .map(this::toDataView)
+                .toList());
   }
 
   @Transactional
@@ -220,6 +228,7 @@ public class DictAdminService {
     } catch (DuplicateKeyException ex) {
       throw new BusinessException(ErrorCode.PARAM_ERROR, "该字典类型下字典值已存在");
     }
+    optionCache.evict(tenantId, dictType);
     return toDataView(entity);
   }
 
@@ -227,6 +236,7 @@ public class DictAdminService {
   public DictDataView updateData(long id, DataSaveRequest request) {
     long tenantId = AdminQuerySupport.tenantId();
     SysDictDataEntity current = requireData(tenantId, id);
+    String previousType = current.getDictType();
     String dictType = request.dictType().trim();
     requireTypeByCode(tenantId, dictType);
     String dictValue = request.dictValue().trim();
@@ -253,13 +263,17 @@ public class DictAdminService {
     } catch (DuplicateKeyException ex) {
       throw new BusinessException(ErrorCode.PARAM_ERROR, "该字典类型下字典值已存在");
     }
+    optionCache.evict(tenantId, previousType);
+    optionCache.evict(tenantId, dictType);
     return toDataView(current);
   }
 
   @Transactional
   public void deleteData(long id) {
-    SysDictDataEntity current = requireData(AdminQuerySupport.tenantId(), id);
+    long tenantId = AdminQuerySupport.tenantId();
+    SysDictDataEntity current = requireData(tenantId, id);
     dataMapper.deleteById(current.getId());
+    optionCache.evict(tenantId, current.getDictType());
   }
 
   // ---------------------------------------------------------------- helpers

@@ -3,6 +3,8 @@ package com.enterprise.platform.iam.service;
 import com.enterprise.platform.iam.config.SecurityProperties;
 import com.enterprise.platform.iam.mapper.IamAuthMapper;
 import com.enterprise.platform.iam.store.AuthStore;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
@@ -20,14 +22,32 @@ public class PermissionService {
   private final AuthStore authStore;
   private final Duration cacheTtl;
 
+  /** L1 local cache in front of the Redis permission store (permission codes are hot). */
+  private final Cache<String, List<String>> localPermissions;
+
   public PermissionService(
       IamAuthMapper authMapper, AuthStore authStore, SecurityProperties properties) {
     this.authMapper = authMapper;
     this.authStore = authStore;
     this.cacheTtl = Duration.ofSeconds(properties.permissionCacheSeconds());
+    // Short L1 TTL bounds cross-instance staleness after a role change; writes on this instance
+    // invalidate L1 + Redis immediately (see evictUserPermissions).
+    long l1Seconds = Math.max(5L, Math.min(30L, properties.permissionCacheSeconds()));
+    this.localPermissions =
+        Caffeine.newBuilder()
+            .maximumSize(10_000)
+            .expireAfterWrite(Duration.ofSeconds(l1Seconds))
+            .build();
   }
 
   public List<String> permissions(long tenantId, long userId) {
+    String localKey = tenantId + ":" + userId;
+    List<String> cached = localPermissions.get(localKey, k -> loadPermissions(tenantId, userId));
+    return cached == null ? List.of() : cached;
+  }
+
+  /** Loader used by Caffeine.get: single-flight per key (cache stampede / 击穿 protection). */
+  private List<String> loadPermissions(long tenantId, long userId) {
     List<String> cached = authStore.getCachedPermissions(tenantId, userId);
     if (cached != null) {
       return cached;
@@ -65,6 +85,7 @@ public class PermissionService {
    * request reload permissions from sys_user_role → sys_role_permission → sys_permission.
    */
   public void evictUserPermissions(long tenantId, long userId) {
+    localPermissions.invalidate(tenantId + ":" + userId);
     authStore.evictPermissions(tenantId, userId);
   }
 

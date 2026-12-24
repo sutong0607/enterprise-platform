@@ -6,10 +6,39 @@ spring:
     default: dev
   jackson:
     time-zone: Asia/Shanghai
+  # Stage 14: virtual threads for MVC request handling (JDK 21+); graceful shutdown budget.
+  threads:
+    virtual:
+      enabled: ${VIRTUAL_THREADS_ENABLED:true}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  # Stage 14 tuned Hikari pool (hot-path concurrency without exhausting MySQL connections).
+  datasource:
+    hikari:
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}
+      minimum-idle: ${HIKARI_MIN_IDLE:5}
+      connection-timeout: ${HIKARI_CONNECTION_TIMEOUT_MS:3000}
+      validation-timeout: 2000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 20000
+  data:
+    redis:
+      timeout: ${REDIS_TIMEOUT_MS:2000}
+      connect-timeout: 2000
 
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  # Connection-level budgets (paired with the client 15s axios timeout and report SQL timeout).
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+    max-connections: 8192
+    accept-count: 200
+    connection-timeout: 20s
+    keep-alive-timeout: 20s
 
 info:
   app:
@@ -54,6 +83,9 @@ platform:
     # MyBatis statements slower than this are counted in platform_db_slow_queries_total and logged.
     slow-sql-threshold-ms: ${SLOW_SQL_THRESHOLD_MS:500}
   security:
+    # Stage 14: at-rest field encryption key for sensitive personal fields (AES-256-GCM);
+    # blank falls back to the JWT secret (local/test only) — set FIELD_ENCRYPTION_KEY in production.
+    field-key: ${FIELD_ENCRYPTION_KEY:}
     jwt:
       # At least 32 bytes; injected from the local .env, never committed there.
       secret: ${JWT_SECRET}

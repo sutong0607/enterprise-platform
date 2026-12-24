@@ -39,7 +39,7 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Stage 13: real-infrastructure integration test on MySQL 8.4 (Flyway V1..V13) + Redis 7.
+ * Stage 13: real-infrastructure integration test on MySQL 8.4 (Flyway V1..V14) + Redis 7.
  *
  * <p>By default Testcontainers starts both services (Docker required; the class is skipped when
  * neither Docker nor external services are available). For CI service containers or a local
@@ -152,13 +152,19 @@ class Stage13TestcontainersIT {
   @Test
   @EnabledIf("servicesAvailable")
   void flywayMigratesMysqlAndRedisIsReachable() {
-    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("13");
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("14");
     assertThat(flyway.info().current().getState().isApplied()).isTrue();
     assertThat(jdbcTemplate.queryForObject("SELECT VERSION()", String.class)).startsWith("8.4");
     assertThat(jdbcTemplate.queryForObject("SELECT DATABASE()", String.class))
         .isEqualTo("enterprise_platform_it");
     for (String table :
-        List.of("billing_plan", "kb_doc", "report_dashboard", "crm_customer", "form_instance")) {
+        List.of(
+            "billing_plan",
+            "kb_doc",
+            "report_dashboard",
+            "crm_customer",
+            "form_instance",
+            "sys_tenant_archive")) {
       assertThat(
               jdbcTemplate.queryForObject(
                   "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?",
@@ -169,7 +175,7 @@ class Stage13TestcontainersIT {
     }
     assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM sys_permission", Integer.class))
         .isEqualTo(178);
-    assertThat(flyway.info().applied()).hasSize(13);
+    assertThat(flyway.info().applied()).hasSize(14);
 
     assertThat(redisTemplate.getConnectionFactory().getConnection().ping()).isEqualTo("PONG");
     redisTemplate.opsForValue().set("stage13:it:ping", "pong", Duration.ofMinutes(1));

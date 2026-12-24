@@ -1,0 +1,180 @@
+{
+  "stage": "stage-14",
+  "generatedAt": "2026-12-25T01:33:47+0800",
+  "branch": "stage-14",
+  "constraints": {
+    "flywayLatest": "V14",
+    "frozenMigrations": "V1-V13",
+    "newDDL": "V14__perf_indexes.sql (indexes + sys_tenant_archive + mobile widen)",
+    "springCloudAdded": false,
+    "xxlJobAdded": false,
+    "dataScopeChanged": false,
+    "bcryptCostUnchanged": true
+  },
+  "baseline": {
+    "backendTests": 127,
+    "frontendTestFiles": 33,
+    "frontendTests": 145,
+    "integrationTests": 6,
+    "e2eTests": 7
+  },
+  "final": {
+    "backendTests": 138,
+    "frontendTestFiles": 34,
+    "frontendTests": 149,
+    "integrationTests": 6,
+    "e2eTests": 7,
+    "stage14NewTests": 11,
+    "flywayLatest": 14
+  },
+  "gates": [
+    {
+      "name": "backend lint + unit tests + JaCoCo aggregate (`mvn -B -ntp verify`)",
+      "status": "passed",
+      "detail": "Tests run: 138, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS"
+    },
+    {
+      "name": "backend coverage gate (core line coverage >= 70%)",
+      "status": "passed",
+      "detail": {
+        "common": 88.27,
+        "iam": 89,
+        "permission": "n/a",
+        "workflow": 90.79,
+        "form": 80.76,
+        "crm": 88.48,
+        "billing": 84.96
+      },
+      "evidence": "backend-coverage.json"
+    },
+    {
+      "name": "frontend lint / format:check / build",
+      "status": "passed"
+    },
+    {
+      "name": "frontend test:coverage",
+      "status": "passed",
+      "detail": {
+        "testFiles": 34,
+        "tests": 149,
+        "linesPct": 79.87,
+        "statementsPct": 77.22,
+        "branchesPct": 66.8,
+        "functionsPct": 80.46
+      },
+      "evidence": "frontend-coverage-summary.json"
+    },
+    {
+      "name": "Stage14 security/data-protection/rate-limit/cache tests",
+      "status": "passed",
+      "detail": {
+        "classes": {
+          "Stage14SecurityIntegrationTests": 5,
+          "Stage14CacheUnitTests": 3,
+          "Stage14RateLimitIntegrationTests": 1,
+          "Stage14DataProtectionTests": 2
+        },
+        "passed": 11,
+        "total": 11
+      },
+      "evidence": "security-summary.json"
+    },
+    {
+      "name": "Testcontainers integration (MySQL 8.4 + Redis 7, Flyway V14)",
+      "status": "passed",
+      "detail": {
+        "tests": 6,
+        "passed": 6
+      },
+      "evidence": "integration-summary.json"
+    },
+    {
+      "name": "Playwright E2E (real stack, new frontend/back-end)",
+      "status": "passed",
+      "detail": {
+        "rid": "E14E2E",
+        "tests": 7,
+        "passed": 7
+      }
+    },
+    {
+      "name": "k6 load profile (6 scenarios; P95 targets, error <0.5%)",
+      "status": "passed",
+      "detail": {
+        "beforeP95Ms": 28.56,
+        "afterWarmP95Ms": 41.57,
+        "errorRate": 0,
+        "loginP95Ms": 153.43
+      },
+      "evidence": "perf-summary.json"
+    },
+    {
+      "name": "V14 migration + index/EXPLAIN after",
+      "status": "passed",
+      "detail": {
+        "flyway": "14/1",
+        "filesortEliminated": [
+          "billing_bill_list",
+          "wf_task_todo"
+        ],
+        "indexCounts": {
+          "wf_task": 6,
+          "billing_bill": 5,
+          "sys_menu": 5
+        }
+      },
+      "evidence": "slow-sql-before.json / slow-sql-after.json"
+    },
+    {
+      "name": "cache protection unit tests (single-flight, negative cache, L1 hit, eviction)",
+      "status": "passed",
+      "detail": "Stage14CacheUnitTests 3/3"
+    },
+    {
+      "name": "frontend bundle optimization",
+      "status": "passed",
+      "detail": {
+        "entryJsReductionPct": 48.0,
+        "entryCssReductionPct": 64.0
+      },
+      "evidence": "bundle-summary.json"
+    },
+    {
+      "name": "Lighthouse desktop (LCP<=2500ms, CLS<=0.1)",
+      "status": "passed",
+      "detail": {
+        "performance": 100,
+        "lcpMs": 511.2,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "evidence": "lighthouse-summary.json"
+    },
+    {
+      "name": "INP lab via Playwright event timing",
+      "status": "passed",
+      "detail": {
+        "inpMs": 32,
+        "lcpMs": 168,
+        "cls": 0,
+        "rating": {
+          "lcp": "good",
+          "cls": "good",
+          "inp": "good"
+        }
+      },
+      "evidence": "web-vitals-lab.json"
+    },
+    {
+      "name": "Trivy fs dependency/secret scan (HIGH,CRITICAL)",
+      "status": "passed",
+      "detail": {
+        "vulns": 0,
+        "secrets": 0,
+        "languageFiles": 19
+      },
+      "evidence": "trivy-summary.json"
+    }
+  ],
+  "allPassed": true
+}

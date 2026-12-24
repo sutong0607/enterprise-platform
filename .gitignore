@@ -42,3 +42,7 @@ test-results/
 deploy/nginx/certs/*.pem
 deploy/nginx/certs/*.key
 deploy/nginx/certs/*.crt
+perf/captchas.json
+
+# Stage 14 perf run artifacts (final evidence lives in docs/evidence/stage14/)
+perf/results/

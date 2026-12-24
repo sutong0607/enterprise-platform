@@ -1,6 +1,7 @@
 package com.enterprise.platform.iam.rbac.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.enterprise.platform.common.crypto.FieldCipher;
 import com.enterprise.platform.common.exception.BusinessException;
 import com.enterprise.platform.common.exception.ErrorCode;
 import com.enterprise.platform.iam.datascope.DataScope;
@@ -38,6 +39,7 @@ public class UserAdminService {
   private final RbacRelationMapper relationMapper;
   private final PasswordEncoder passwordEncoder;
   private final PermissionService permissionService;
+  private final FieldCipher fieldCipher;
 
   public UserAdminService(
       SysUserMapper userMapper,
@@ -46,7 +48,8 @@ public class UserAdminService {
       SysDeptMapper deptMapper,
       RbacRelationMapper relationMapper,
       PasswordEncoder passwordEncoder,
-      PermissionService permissionService) {
+      PermissionService permissionService,
+      FieldCipher fieldCipher) {
     this.userMapper = userMapper;
     this.userRoleMapper = userRoleMapper;
     this.roleMapper = roleMapper;
@@ -54,6 +57,7 @@ public class UserAdminService {
     this.relationMapper = relationMapper;
     this.passwordEncoder = passwordEncoder;
     this.permissionService = permissionService;
+    this.fieldCipher = fieldCipher;
   }
 
   /**
@@ -103,7 +107,7 @@ public class UserAdminService {
     user.setNickname(request.nickname() == null ? username : request.nickname());
     user.setRealName(request.realName());
     user.setDeptId(request.deptId() == null ? 0L : request.deptId());
-    user.setMobile(request.mobile());
+    user.setMobile(fieldCipher.encrypt(request.mobile()));
     user.setEmail(request.email());
     user.setGender(request.gender() == null ? 0 : request.gender());
     user.setAvatar(request.avatar());
@@ -139,7 +143,7 @@ public class UserAdminService {
       user.setRealName(request.realName());
     }
     if (request.mobile() != null) {
-      user.setMobile(request.mobile());
+      user.setMobile(fieldCipher.encrypt(request.mobile()));
     }
     if (request.email() != null) {
       user.setEmail(request.email());
@@ -274,7 +278,7 @@ public class UserAdminService {
         user.getNickname(),
         user.getRealName(),
         user.getDeptId(),
-        user.getMobile(),
+        fieldCipher.decrypt(user.getMobile()),
         user.getEmail(),
         user.getGender(),
         user.getAvatar(),

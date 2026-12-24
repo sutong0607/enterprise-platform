@@ -1,0 +1,1219 @@
+{
+ "stage": "stage-14",
+ "kind": "slow-sql-before",
+ "generatedAt": "2026-12-25T01:06:17+0800",
+ "slowLog": [
+  {
+   "sql": "SELECT DISTINCT m.id, m.parent_id, m.menu_name, m.menu_type, m.route_path, m.component_path, m.icon, m.permission_code, m.sort_no, m.visible FROM sys_menu m JOIN sys_role_menu rm O",
+   "count": 12,
+   "sumMs": 1345.39,
+   "avgMs": 112.12,
+   "maxMs": 245.28,
+   "rowsExamined": 5928
+  },
+  {
+   "sql": "SELECT id, tenant_id, username, password, nickname, real_name, dept_id, mobile, email, avatar, status FROM sys_user WHERE tenant_id = ? AND id = ? AND deleted = ?",
+   "count": 8,
+   "sumMs": 592.93,
+   "avgMs": 74.12,
+   "maxMs": 95.04,
+   "rowsExamined": 8
+  },
+  {
+   "sql": "SELECT id, username, password, nickname, real_name, dept_id, mobile, email, gender, avatar, status, remark, tenant_id, created_by, created_at, updated_by, updated_at, deleted, vers",
+   "count": 5,
+   "sumMs": 487.51,
+   "avgMs": 97.5,
+   "maxMs": 153.81,
+   "rowsExamined": 9
+  },
+  {
+   "sql": "SELECT id, customer_no, customer_name, short_name, customer_type, industry, customer_level, customer_source, phone, email, website, address, owner_id, dept_id, status, last_contact",
+   "count": 3,
+   "sumMs": 379.1,
+   "avgMs": 126.37,
+   "maxMs": 235.63,
+   "rowsExamined": 639
+  },
+  {
+   "sql": "SELECT id, bill_id, item_type, metric_code, metric_name, quantity, unit_price, amount, description, sort_no, tenant_id, created_by, created_at, updated_by, updated_at, deleted, ver",
+   "count": 4,
+   "sumMs": 343.54,
+   "avgMs": 85.88,
+   "maxMs": 143.17,
+   "rowsExamined": 6
+  },
+  {
+   "sql": "SELECT COUNT(*) AS total FROM wf_task t JOIN wf_instance i ON i.id = t.instance_id AND i.tenant_id = t.tenant_id AND i.deleted = ? AND i.tenant_id = ? WHERE t.tenant_id = ? AND t.d",
+   "count": 2,
+   "sumMs": 295.6,
+   "avgMs": 147.8,
+   "maxMs": 242.9,
+   "rowsExamined": 20
+  },
+  {
+   "sql": "SELECT DISTINCT r.role_code FROM sys_role r JOIN sys_user_role ur ON ur.role_id = r.id AND ur.deleted = ? WHERE ur.user_id = ? AND ur.tenant_id = ? AND r.tenant_id = ? AND r.delete",
+   "count": 3,
+   "sumMs": 256.12,
+   "avgMs": 85.37,
+   "maxMs": 127.1,
+   "rowsExamined": 9
+  },
+  {
+   "sql": "INSERT INTO sys_audit_log (id, tenant_id, trace_id, user_id, username, module, resource, action, http_method, request_uri, request_params, success, error_msg, ip, user_agent, durat",
+   "count": 1,
+   "sumMs": 251.1,
+   "avgMs": 251.1,
+   "maxMs": 251.1,
+   "rowsExamined": 0
+  },
+  {
+   "sql": "SELECT t.id, t.tenant_id, t.instance_id, t.node_exec_id, t.def_id, t.node_key, t.node_name, t.task_name, t.assignee_id, t.assignee_type, t.candidate_json, t.approve_mode, t.approve",
+   "count": 2,
+   "sumMs": 204.39,
+   "avgMs": 102.19,
+   "maxMs": 141.65,
+   "rowsExamined": 30
+  },
+  {
+   "sql": "SELECT id, user_id, role_id, tenant_id, created_by, created_at, updated_by, updated_at, deleted, version FROM sys_user_role WHERE deleted = ? AND (tenant_id = ? AND user_id = ?) AN",
+   "count": 1,
+   "sumMs": 126.54,
+   "avgMs": 126.54,
+   "maxMs": 126.54,
+   "rowsExamined": 1
+  },
+  {
+   "sql": "SELECT id, bill_no, subscription_id, plan_id, plan_name, period_start, period_end, currency, subtotal, total_amount, paid_amount, status, generated_at, due_at, paid_at, remark, ten",
+   "count": 1,
+   "sumMs": 125.99,
+   "avgMs": 125.99,
+   "maxMs": 125.99,
+   "rowsExamined": 16
+  },
+  {
+   "sql": "SET sql_select_limit=DEFAULT",
+   "count": 1,
+   "sumMs": 115.66,
+   "avgMs": 115.66,
+   "maxMs": 115.66,
+   "rowsExamined": 0
+  },
+  {
+   "sql": "SELECT id, def_id, def_key, def_version, business_key, business_type, title, status, current_node_key, current_node_name, form_data, variables_json, form_key, form_version, form_in",
+   "count": 1,
+   "sumMs": 110.81,
+   "avgMs": 110.81,
+   "maxMs": 110.81,
+   "rowsExamined": 5
+  },
+  {
+   "sql": "SELECT id, tenant_id FROM open_webhook_delivery WHERE deleted = ? AND status = '?' AND next_retry_at IS NOT NULL AND next_retry_at <= CURRENT_TIMESTAMP(?) AND attempts < max_attemp",
+   "count": 1,
+   "sumMs": 101.33,
+   "avgMs": 101.33,
+   "maxMs": 101.33,
+   "rowsExamined": 0
+  },
+  {
+   "sql": "SELECT id, dataset_id, role_id, rule_type, row_column, filter_expr, hidden_columns, tenant_id, created_by, created_at, updated_by, updated_at, deleted, version FROM report_access_r",
+   "count": 1,
+   "sumMs": 67.21,
+   "avgMs": 67.21,
+   "maxMs": 67.21,
+   "rowsExamined": 0
+  },
+  {
+   "sql": "SELECT c.customer_no, c.customer_name, c.dept_id FROM crm_customer c WHERE c.tenant_id = ? ORDER BY c.customer_no",
+   "count": 1,
+   "sumMs": 61.8,
+   "avgMs": 61.8,
+   "maxMs": 61.8,
+   "rowsExamined": 386
+  },
+  {
+   "sql": "SELECT COUNT(*) AS total FROM billing_bill WHERE deleted = ? AND (tenant_id = ?) AND tenant_id = ?",
+   "count": 1,
+   "sumMs": 53.1,
+   "avgMs": 53.1,
+   "maxMs": 53.1,
+   "rowsExamined": 8
+  }
+ ],
+ "explain": {
+  "menus_me": {
+   "sql": "SELECT DISTINCT m.id, m.parent_id, m.menu_name, m.menu_type, m.route_path, m.component_path, m.icon, m.permission_code, m.sort_no, m.visible FROM sys_menu m JOIN sys_role_menu rm ON rm.menu_id = m.id AND rm.deleted = 0 JOIN sys_user_role ur ON ur.role_id = rm.role_id AND ur.deleted = 0 JOIN sys_role r ON r.id = ur.role_id AND r.deleted = 0 AND r.status = 1 WHERE ur.user_id = 1 AND m.tenant_id = 1 AND rm.tenant_id = 1 AND ur.tenant_id = 1 AND r.tenant_id = 1 AND m.deleted = 0 AND m.status = 1 ORDER BY m.sort_no, m.id",
+   "summary": {
+    "hasSort": true,
+    "sortOperations": [
+     "Sort: m.sort_no, m.id"
+    ],
+    "hasTemporaryTable": true,
+    "operations": [
+     {
+      "operation": "Sort: m.sort_no, m.id",
+      "accessType": "sort",
+      "index": null,
+      "estimatedRows": null,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Table scan on <temporary>",
+      "accessType": "table",
+      "index": null,
+      "estimatedRows": 0.0005277777986394035,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Temporary table with deduplication",
+      "accessType": "materialize",
+      "index": null,
+      "estimatedRows": 0.0005277777986394035,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Nested loop inner join",
+      "accessType": "join",
+      "index": null,
+      "estimatedRows": 0.0005277777986394035,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Nested loop inner join",
+      "accessType": "join",
+      "index": null,
+      "estimatedRows": 0.010555555815498031,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Nested loop inner join",
+      "accessType": "join",
+      "index": null,
+      "estimatedRows": 0.005000000149011613,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: (ur.deleted = 0)",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.10000000149011612,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index lookup on ur using uk_user_role (tenant_id = 1, user_id = 1)",
+      "accessType": "index",
+      "index": "uk_user_role",
+      "estimatedRows": 1.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: ((r.`status` = 1) and (r.deleted = 0) and (r.tenant_id = 1))",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.05000000074505806,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Single-row index lookup on r using PRIMARY (id = ur.role_id)",
+      "accessType": "index",
+      "index": "PRIMARY",
+      "estimatedRows": 1.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: (rm.deleted = 0)",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 2.1111111001835923,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index lookup on rm using uk_role_menu (tenant_id = 1, role_id = ur.role_id)",
+      "accessType": "index",
+      "index": "uk_role_menu",
+      "estimatedRows": 21.11111068725586,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: ((m.`status` = 1) and (m.deleted = 0) and (m.tenant_id = 1))",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.05000000074505806,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Single-row index lookup on m using PRIMARY (id = rm.menu_id)",
+      "accessType": "index",
+      "index": "PRIMARY",
+      "estimatedRows": 1.0,
+      "rowsExamined": null
+     }
+    ]
+   },
+   "plan": {
+    "query": "/* select#1 */ select distinct `m`.`id` AS `id`,`m`.`parent_id` AS `parent_id`,`m`.`menu_name` AS `menu_name`,`m`.`menu_type` AS `menu_type`,`m`.`route_path` AS `route_path`,`m`.`component_path` AS `component_path`,`m`.`icon` AS `icon`,`m`.`permission_code` AS `permission_code`,`m`.`sort_no` AS `sort_no`,`m`.`visible` AS `visible` from `enterprise_platform`.`sys_menu` `m` join `enterprise_platform`.`sys_role_menu` `rm` join `enterprise_platform`.`sys_user_role` `ur` join `enterprise_platform`.`sys_role` `r` where ((`rm`.`deleted` = 0) and (`m`.`id` = `rm`.`menu_id`) and (`ur`.`deleted` = 0) and (`r`.`status` = 1) and (`r`.`deleted` = 0) and (`r`.`id` = `ur`.`role_id`) and (`rm`.`role_id` = `ur`.`role_id`) and (`m`.`status` = 1) and (`m`.`deleted` = 0) and (`r`.`tenant_id` = 1) and (`ur`.`tenant_id` = 1) and (`rm`.`tenant_id` = 1) and (`m`.`tenant_id` = 1) and (`ur`.`user_id` = 1)) order by `m`.`sort_no`,`m`.`id`",
+    "query_plan": {
+     "inputs": [
+      {
+       "inputs": [
+        {
+         "inputs": [
+          {
+           "inputs": [
+            {
+             "inputs": [
+              {
+               "inputs": [
+                {
+                 "inputs": [
+                  {
+                   "alias": "ur",
+                   "covering": false,
+                   "operation": "Index lookup on ur using uk_user_role (tenant_id = 1, user_id = 1)",
+                   "index_name": "uk_user_role",
+                   "table_name": "sys_user_role",
+                   "access_type": "index",
+                   "key_columns": [
+                    "tenant_id",
+                    "user_id"
+                   ],
+                   "schema_name": "enterprise_platform",
+                   "used_columns": [
+                    "id",
+                    "tenant_id",
+                    "user_id",
+                    "role_id",
+                    "deleted"
+                   ],
+                   "estimated_rows": 1.0,
+                   "lookup_condition": "tenant_id = 1, user_id = 1",
+                   "index_access_type": "index_lookup",
+                   "lookup_references": [
+                    "const",
+                    "const"
+                   ],
+                   "estimated_total_cost": 0.2600000001490116
+                  }
+                 ],
+                 "condition": "(ur.deleted = 0)",
+                 "operation": "Filter: (ur.deleted = 0)",
+                 "access_type": "filter",
+                 "estimated_rows": 0.10000000149011612,
+                 "filter_columns": [
+                  "ur.deleted"
+                 ],
+                 "estimated_total_cost": 0.2600000001490116
+                },
+                {
+                 "inputs": [
+                  {
+                   "alias": "r",
+                   "covering": false,
+                   "operation": "Single-row index lookup on r using PRIMARY (id = ur.role_id)",
+                   "index_name": "PRIMARY",
+                   "table_name": "sys_role",
+                   "access_type": "index",
+                   "key_columns": [
+                    "id"
+                   ],
+                   "schema_name": "enterprise_platform",
+                   "used_columns": [
+                    "id",
+                    "tenant_id",
+                    "status",
+                    "deleted"
+                   ],
+                   "estimated_rows": 1.0,
+                   "lookup_condition": "id = ur.role_id",
+                   "index_access_type": "index_lookup",
+                   "lookup_references": [
+                    "enterprise_platform.ur.role_id"
+                   ],
+                   "estimated_total_cost": 0.3
+                  }
+                 ],
+                 "condition": "((r.`status` = 1) and (r.deleted = 0) and (r.tenant_id = 1))",
+                 "operation": "Filter: ((r.`status` = 1) and (r.deleted = 0) and (r.tenant_id = 1))",
+                 "access_type": "filter",
+                 "estimated_rows": 0.05000000074505806,
+                 "filter_columns": [
+                  "r.`status`",
+                  "r.deleted",
+                  "r.tenant_id"
+                 ],
+                 "estimated_total_cost": 0.3
+                }
+               ],
+               "join_type": "inner join",
+               "operation": "Nested loop inner join",
+               "access_type": "join",
+               "estimated_rows": 0.005000000149011613,
+               "join_algorithm": "nested_loop",
+               "estimated_total_cost": 0.2950000006705522
+              },
+              {
+               "inputs": [
+                {
+                 "alias": "rm",
+                 "covering": false,
+                 "operation": "Index lookup on rm using uk_role_menu (tenant_id = 1, role_id = ur.role_id)",
+                 "index_name": "uk_role_menu",
+                 "table_name": "sys_role_menu",
+                 "access_type": "index",
+                 "key_columns": [
+                  "tenant_id",
+                  "role_id"
+                 ],
+                 "schema_name": "enterprise_platform",
+                 "used_columns": [
+                  "id",
+                  "tenant_id",
+                  "role_id",
+                  "menu_id",
+                  "deleted"
+                 ],
+                 "estimated_rows": 21.11111068725586,
+                 "lookup_condition": "tenant_id = 1, role_id = ur.role_id",
+                 "index_access_type": "index_lookup",
+                 "lookup_references": [
+                  "const",
+                  "enterprise_platform.ur.role_id"
+                 ],
+                 "estimated_total_cost": 44.472220745351606
+                }
+               ],
+               "condition": "(rm.deleted = 0)",
+               "operation": "Filter: (rm.deleted = 0)",
+               "access_type": "filter",
+               "estimated_rows": 2.1111111001835923,
+               "filter_columns": [
+                "rm.deleted"
+               ],
+               "estimated_total_cost": 44.472220745351606
+              }
+             ],
+             "join_type": "inner join",
+             "operation": "Nested loop inner join",
+             "access_type": "join",
+             "estimated_rows": 0.010555555815498031,
+             "join_algorithm": "nested_loop",
+             "estimated_total_cost": 0.3168055566640363
+            },
+            {
+             "inputs": [
+              {
+               "alias": "m",
+               "covering": false,
+               "operation": "Single-row index lookup on m using PRIMARY (id = rm.menu_id)",
+               "index_name": "PRIMARY",
+               "table_name": "sys_menu",
+               "access_type": "index",
+               "key_columns": [
+                "id"
+               ],
+               "schema_name": "enterprise_platform",
+               "used_columns": [
+                "id",
+                "tenant_id",
+                "parent_id",
+                "menu_name",
+                "menu_type",
+                "route_path",
+                "component_path",
+                "icon",
+                "permission_code",
+                "sort_no",
+                "visible",
+                "status",
+                "deleted"
+               ],
+               "estimated_rows": 1.0,
+               "lookup_condition": "id = rm.menu_id",
+               "index_access_type": "index_lookup",
+               "lookup_references": [
+                "enterprise_platform.rm.menu_id"
+               ],
+               "estimated_total_cost": 0.723684205919752
+              }
+             ],
+             "condition": "((m.`status` = 1) and (m.deleted = 0) and (m.tenant_id = 1))",
+             "operation": "Filter: ((m.`status` = 1) and (m.deleted = 0) and (m.tenant_id = 1))",
+             "access_type": "filter",
+             "estimated_rows": 0.05000000074505806,
+             "filter_columns": [
+              "m.`status`",
+              "m.deleted",
+              "m.tenant_id"
+             ],
+             "estimated_total_cost": 0.723684205919752
+            }
+           ],
+           "join_type": "inner join",
+           "operation": "Nested loop inner join",
+           "access_type": "join",
+           "estimated_rows": 0.0005277777986394035,
+           "join_algorithm": "nested_loop",
+           "estimated_total_cost": 0.3205000011994606
+          }
+         ],
+         "operation": "Temporary table with deduplication",
+         "temp_table": true,
+         "access_type": "materialize",
+         "deduplication": true,
+         "estimated_rows": 0.0005277777986394035,
+         "estimated_total_cost": 0.3206216089871655,
+         "estimated_first_row_cost": 0.3206216089871655
+        }
+       ],
+       "operation": "Table scan on <temporary>",
+       "table_name": "<temporary>",
+       "access_type": "table",
+       "estimated_rows": 0.0005277777986394035,
+       "estimated_total_cost": 2.8206216089871656,
+       "estimated_first_row_cost": 2.8206216089871656
+      }
+     ],
+     "operation": "Sort: m.sort_no, m.id",
+     "access_type": "sort",
+     "sort_fields": [
+      "m.sort_no",
+      "m.id"
+     ]
+    },
+    "query_type": "select",
+    "json_schema_version": "2.0"
+   }
+  },
+  "wf_task_todo": {
+   "sql": "SELECT t.id, t.tenant_id, t.instance_id, t.node_exec_id, t.def_id, t.node_key, t.node_name, t.task_name, t.assignee_id, t.assignee_type, t.candidate_json, t.approve_mode, t.approve_count, t.required_count, t.status, t.due_at, t.finished_at, t.created_by, t.created_at, t.updated_by, t.updated_at, t.deleted, t.version FROM wf_task t JOIN wf_instance i ON i.id = t.instance_id AND i.tenant_id = t.tenant_id AND i.deleted = 0 WHERE t.tenant_id = 1 AND t.deleted = 0 AND t.assignee_id = 1 AND t.status = 'PENDING' AND i.status = 'RUNNING' ORDER BY t.created_at DESC, t.id DESC LIMIT 20",
+   "summary": {
+    "hasSort": true,
+    "sortOperations": [
+     "Sort row IDs: t.created_at DESC, t.id DESC"
+    ],
+    "hasTemporaryTable": false,
+    "operations": [
+     {
+      "operation": "Limit: 20 row(s)",
+      "accessType": "limit",
+      "index": null,
+      "estimatedRows": 0.2500000037252903,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Nested loop inner join",
+      "accessType": "join",
+      "index": null,
+      "estimatedRows": 0.2500000037252903,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Sort row IDs: t.created_at DESC, t.id DESC",
+      "accessType": "sort",
+      "index": null,
+      "estimatedRows": 5.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: (t.deleted = 0)",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 5.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index lookup on t using idx_wf_task_assignee (tenant_id = 1, assignee_id = 1, status = 'PENDING')",
+      "accessType": "index",
+      "index": "idx_wf_task_assignee",
+      "estimatedRows": 5.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: ((i.deleted = 0) and (i.`status` = 'RUNNING') and (i.tenant_id = 1))",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.05000000074505806,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Single-row index lookup on i using PRIMARY (id = t.instance_id)",
+      "accessType": "index",
+      "index": "PRIMARY",
+      "estimatedRows": 1.0,
+      "rowsExamined": null
+     }
+    ]
+   },
+   "plan": {
+    "query": "/* select#1 */ select `t`.`id` AS `id`,`t`.`tenant_id` AS `tenant_id`,`t`.`instance_id` AS `instance_id`,`t`.`node_exec_id` AS `node_exec_id`,`t`.`def_id` AS `def_id`,`t`.`node_key` AS `node_key`,`t`.`node_name` AS `node_name`,`t`.`task_name` AS `task_name`,`t`.`assignee_id` AS `assignee_id`,`t`.`assignee_type` AS `assignee_type`,`t`.`candidate_json` AS `candidate_json`,`t`.`approve_mode` AS `approve_mode`,`t`.`approve_count` AS `approve_count`,`t`.`required_count` AS `required_count`,`t`.`status` AS `status`,`t`.`due_at` AS `due_at`,`t`.`finished_at` AS `finished_at`,`t`.`created_by` AS `created_by`,`t`.`created_at` AS `created_at`,`t`.`updated_by` AS `updated_by`,`t`.`updated_at` AS `updated_at`,`t`.`deleted` AS `deleted`,`t`.`version` AS `version` from `enterprise_platform`.`wf_task` `t` join `enterprise_platform`.`wf_instance` `i` where ((`i`.`deleted` = 0) and (`i`.`id` = `t`.`instance_id`) and (`i`.`status` = 'RUNNING') and (`t`.`status` = 'PENDING') and (`t`.`assignee_id` = 1) and (`t`.`deleted` = 0) and (`t`.`tenant_id` = 1) and (`i`.`tenant_id` = 1)) order by `t`.`created_at` desc,`t`.`id` desc limit 20",
+    "query_plan": {
+     "limit": 20,
+     "inputs": [
+      {
+       "inputs": [
+        {
+         "inputs": [
+          {
+           "inputs": [
+            {
+             "alias": "t",
+             "covering": false,
+             "operation": "Index lookup on t using idx_wf_task_assignee (tenant_id = 1, assignee_id = 1, status = 'PENDING')",
+             "index_name": "idx_wf_task_assignee",
+             "table_name": "wf_task",
+             "access_type": "index",
+             "key_columns": [
+              "tenant_id",
+              "assignee_id",
+              "status"
+             ],
+             "schema_name": "enterprise_platform",
+             "used_columns": [
+              "id",
+              "tenant_id",
+              "instance_id",
+              "node_exec_id",
+              "def_id",
+              "node_key",
+              "node_name",
+              "task_name",
+              "assignee_id",
+              "assignee_type",
+              "candidate_json",
+              "approve_mode",
+              "approve_count",
+              "required_count",
+              "status",
+              "due_at",
+              "finished_at",
+              "created_by",
+              "created_at",
+              "updated_by",
+              "updated_at",
+              "deleted",
+              "version"
+             ],
+             "estimated_rows": 5.0,
+             "lookup_condition": "tenant_id = 1, assignee_id = 1, status = 'PENDING'",
+             "index_access_type": "index_lookup",
+             "lookup_references": [
+              "const",
+              "const",
+              "const"
+             ],
+             "estimated_total_cost": 1.300000000745058
+            }
+           ],
+           "condition": "(t.deleted = 0)",
+           "operation": "Filter: (t.deleted = 0)",
+           "access_type": "filter",
+           "estimated_rows": 5.0,
+           "filter_columns": [
+            "t.deleted"
+           ],
+           "estimated_total_cost": 1.300000000745058
+          }
+         ],
+         "row_ids": true,
+         "operation": "Sort row IDs: t.created_at DESC, t.id DESC",
+         "access_type": "sort",
+         "sort_fields": [
+          "t.created_at DESC",
+          "t.id DESC"
+         ],
+         "estimated_rows": 5.0,
+         "estimated_total_cost": 1.300000000745058
+        },
+        {
+         "inputs": [
+          {
+           "alias": "i",
+           "covering": false,
+           "operation": "Single-row index lookup on i using PRIMARY (id = t.instance_id)",
+           "index_name": "PRIMARY",
+           "table_name": "wf_instance",
+           "access_type": "index",
+           "key_columns": [
+            "id"
+           ],
+           "schema_name": "enterprise_platform",
+           "used_columns": [
+            "id",
+            "tenant_id",
+            "status",
+            "deleted"
+           ],
+           "estimated_rows": 1.0,
+           "lookup_condition": "id = t.instance_id",
+           "index_access_type": "index_lookup",
+           "lookup_references": [
+            "enterprise_platform.t.instance_id"
+           ],
+           "estimated_total_cost": 0.26
+          }
+         ],
+         "condition": "((i.deleted = 0) and (i.`status` = 'RUNNING') and (i.tenant_id = 1))",
+         "operation": "Filter: ((i.deleted = 0) and (i.`status` = 'RUNNING') and (i.tenant_id = 1))",
+         "access_type": "filter",
+         "estimated_rows": 0.05000000074505806,
+         "filter_columns": [
+          "i.`status`",
+          "i.deleted",
+          "i.tenant_id"
+         ],
+         "estimated_total_cost": 0.26
+        }
+       ],
+       "join_type": "inner join",
+       "operation": "Nested loop inner join",
+       "access_type": "join",
+       "estimated_rows": 0.2500000037252903,
+       "join_algorithm": "nested_loop",
+       "estimated_total_cost": 1.9250000026077032
+      }
+     ],
+     "operation": "Limit: 20 row(s)",
+     "access_type": "limit",
+     "limit_offset": 0,
+     "estimated_rows": 0.2500000037252903,
+     "estimated_total_cost": 1.9250000026077032
+    },
+    "query_type": "select",
+    "json_schema_version": "2.0"
+   }
+  },
+  "wf_task_todo_count": {
+   "sql": "SELECT COUNT(*) AS total FROM wf_task t JOIN wf_instance i ON i.id = t.instance_id AND i.tenant_id = t.tenant_id AND i.deleted = 0 AND i.tenant_id = 1 WHERE t.tenant_id = 1 AND t.deleted = 0 AND t.assignee_id = 1 AND t.status = 'PENDING' AND i.status = 'RUNNING' AND t.tenant_id = 1",
+   "summary": {
+    "hasSort": false,
+    "sortOperations": [],
+    "hasTemporaryTable": false,
+    "operations": [
+     {
+      "operation": "Aggregate: count(0)",
+      "accessType": "aggregate",
+      "index": null,
+      "estimatedRows": 1.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Nested loop inner join",
+      "accessType": "join",
+      "index": null,
+      "estimatedRows": 0.025000000745058065,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: (t.deleted = 0)",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.5000000074505806,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index lookup on t using idx_wf_task_assignee (tenant_id = 1, assignee_id = 1, status = 'PENDING')",
+      "accessType": "index",
+      "index": "idx_wf_task_assignee",
+      "estimatedRows": 5.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: ((i.deleted = 0) and (i.`status` = 'RUNNING') and (i.tenant_id = 1))",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.05000000074505806,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Single-row index lookup on i using PRIMARY (id = t.instance_id)",
+      "accessType": "index",
+      "index": "PRIMARY",
+      "estimatedRows": 1.0,
+      "rowsExamined": null
+     }
+    ]
+   },
+   "plan": {
+    "query": "/* select#1 */ select count(0) AS `total` from `enterprise_platform`.`wf_task` `t` join `enterprise_platform`.`wf_instance` `i` where ((`i`.`deleted` = 0) and (`i`.`id` = `t`.`instance_id`) and (`i`.`status` = 'RUNNING') and (`t`.`status` = 'PENDING') and (`t`.`assignee_id` = 1) and (`t`.`deleted` = 0) and (`t`.`tenant_id` = 1) and (`i`.`tenant_id` = 1))",
+    "query_plan": {
+     "inputs": [
+      {
+       "inputs": [
+        {
+         "inputs": [
+          {
+           "alias": "t",
+           "covering": false,
+           "operation": "Index lookup on t using idx_wf_task_assignee (tenant_id = 1, assignee_id = 1, status = 'PENDING')",
+           "index_name": "idx_wf_task_assignee",
+           "table_name": "wf_task",
+           "access_type": "index",
+           "key_columns": [
+            "tenant_id",
+            "assignee_id",
+            "status"
+           ],
+           "schema_name": "enterprise_platform",
+           "used_columns": [
+            "tenant_id",
+            "instance_id",
+            "assignee_id",
+            "status",
+            "deleted"
+           ],
+           "estimated_rows": 5.0,
+           "lookup_condition": "tenant_id = 1, assignee_id = 1, status = 'PENDING'",
+           "index_access_type": "index_lookup",
+           "lookup_references": [
+            "const",
+            "const",
+            "const"
+           ],
+           "estimated_total_cost": 1.300000000745058
+          }
+         ],
+         "condition": "(t.deleted = 0)",
+         "operation": "Filter: (t.deleted = 0)",
+         "access_type": "filter",
+         "estimated_rows": 0.5000000074505806,
+         "filter_columns": [
+          "t.deleted"
+         ],
+         "estimated_total_cost": 1.300000000745058
+        },
+        {
+         "inputs": [
+          {
+           "alias": "i",
+           "covering": false,
+           "operation": "Single-row index lookup on i using PRIMARY (id = t.instance_id)",
+           "index_name": "PRIMARY",
+           "table_name": "wf_instance",
+           "access_type": "index",
+           "key_columns": [
+            "id"
+           ],
+           "schema_name": "enterprise_platform",
+           "used_columns": [
+            "id",
+            "tenant_id",
+            "status",
+            "deleted"
+           ],
+           "estimated_rows": 1.0,
+           "lookup_condition": "id = t.instance_id",
+           "index_access_type": "index_lookup",
+           "lookup_references": [
+            "enterprise_platform.t.instance_id"
+           ],
+           "estimated_total_cost": 0.26
+          }
+         ],
+         "condition": "((i.deleted = 0) and (i.`status` = 'RUNNING') and (i.tenant_id = 1))",
+         "operation": "Filter: ((i.deleted = 0) and (i.`status` = 'RUNNING') and (i.tenant_id = 1))",
+         "access_type": "filter",
+         "estimated_rows": 0.05000000074505806,
+         "filter_columns": [
+          "i.`status`",
+          "i.deleted",
+          "i.tenant_id"
+         ],
+         "estimated_total_cost": 0.26
+        }
+       ],
+       "join_type": "inner join",
+       "operation": "Nested loop inner join",
+       "access_type": "join",
+       "estimated_rows": 0.025000000745058065,
+       "join_algorithm": "nested_loop",
+       "estimated_total_cost": 1.4750000033527613
+      }
+     ],
+     "functions": [
+      "count(0)"
+     ],
+     "operation": "Aggregate: count(0)",
+     "access_type": "aggregate",
+     "estimated_rows": 1.0,
+     "estimated_total_cost": 1.480760372188028
+    },
+    "query_type": "select",
+    "json_schema_version": "2.0"
+   }
+  },
+  "billing_bill_list": {
+   "sql": "SELECT id, bill_no, subscription_id, plan_id, plan_name, period_start, period_end, currency, subtotal, total_amount, paid_amount, status, generated_at, due_at, paid_at, remark, tenant_id, created_by, created_at, updated_by, updated_at, deleted, version FROM billing_bill WHERE deleted = 0 AND (tenant_id = 1) AND tenant_id = 1 ORDER BY id DESC LIMIT 20",
+   "summary": {
+    "hasSort": true,
+    "sortOperations": [
+     "Sort: billing_bill.id DESC, limit input to 20 row(s) per chunk"
+    ],
+    "hasTemporaryTable": false,
+    "operations": [
+     {
+      "operation": "Limit: 20 row(s)",
+      "accessType": "limit",
+      "index": null,
+      "estimatedRows": 8.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Sort: billing_bill.id DESC, limit input to 20 row(s) per chunk",
+      "accessType": "sort",
+      "index": null,
+      "estimatedRows": 8.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: (billing_bill.deleted = 0)",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 8.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index lookup on billing_bill using uk_billing_bill_no (tenant_id = 1)",
+      "accessType": "index",
+      "index": "uk_billing_bill_no",
+      "estimatedRows": 8.0,
+      "rowsExamined": null
+     }
+    ]
+   },
+   "plan": {
+    "query": "/* select#1 */ select `enterprise_platform`.`billing_bill`.`id` AS `id`,`enterprise_platform`.`billing_bill`.`bill_no` AS `bill_no`,`enterprise_platform`.`billing_bill`.`subscription_id` AS `subscription_id`,`enterprise_platform`.`billing_bill`.`plan_id` AS `plan_id`,`enterprise_platform`.`billing_bill`.`plan_name` AS `plan_name`,`enterprise_platform`.`billing_bill`.`period_start` AS `period_start`,`enterprise_platform`.`billing_bill`.`period_end` AS `period_end`,`enterprise_platform`.`billing_bill`.`currency` AS `currency`,`enterprise_platform`.`billing_bill`.`subtotal` AS `subtotal`,`enterprise_platform`.`billing_bill`.`total_amount` AS `total_amount`,`enterprise_platform`.`billing_bill`.`paid_amount` AS `paid_amount`,`enterprise_platform`.`billing_bill`.`status` AS `status`,`enterprise_platform`.`billing_bill`.`generated_at` AS `generated_at`,`enterprise_platform`.`billing_bill`.`due_at` AS `due_at`,`enterprise_platform`.`billing_bill`.`paid_at` AS `paid_at`,`enterprise_platform`.`billing_bill`.`remark` AS `remark`,`enterprise_platform`.`billing_bill`.`tenant_id` AS `tenant_id`,`enterprise_platform`.`billing_bill`.`created_by` AS `created_by`,`enterprise_platform`.`billing_bill`.`created_at` AS `created_at`,`enterprise_platform`.`billing_bill`.`updated_by` AS `updated_by`,`enterprise_platform`.`billing_bill`.`updated_at` AS `updated_at`,`enterprise_platform`.`billing_bill`.`deleted` AS `deleted`,`enterprise_platform`.`billing_bill`.`version` AS `version` from `enterprise_platform`.`billing_bill` where ((`enterprise_platform`.`billing_bill`.`tenant_id` = 1) and (`enterprise_platform`.`billing_bill`.`deleted` = 0)) order by `enterprise_platform`.`billing_bill`.`id` desc limit 20",
+    "query_plan": {
+     "limit": 20,
+     "inputs": [
+      {
+       "inputs": [
+        {
+         "inputs": [
+          {
+           "covering": false,
+           "operation": "Index lookup on billing_bill using uk_billing_bill_no (tenant_id = 1)",
+           "index_name": "uk_billing_bill_no",
+           "table_name": "billing_bill",
+           "access_type": "index",
+           "key_columns": [
+            "tenant_id"
+           ],
+           "schema_name": "enterprise_platform",
+           "used_columns": [
+            "id",
+            "tenant_id",
+            "bill_no",
+            "subscription_id",
+            "plan_id",
+            "plan_name",
+            "period_start",
+            "period_end",
+            "currency",
+            "subtotal",
+            "total_amount",
+            "paid_amount",
+            "status",
+            "generated_at",
+            "due_at",
+            "paid_at",
+            "remark",
+            "created_by",
+            "created_at",
+            "updated_by",
+            "updated_at",
+            "deleted",
+            "version"
+           ],
+           "estimated_rows": 8.0,
+           "lookup_condition": "tenant_id = 1",
+           "index_access_type": "index_lookup",
+           "lookup_references": [
+            "const"
+           ],
+           "estimated_total_cost": 0.5888888895511627
+          }
+         ],
+         "condition": "(billing_bill.deleted = 0)",
+         "operation": "Filter: (billing_bill.deleted = 0)",
+         "access_type": "filter",
+         "estimated_rows": 8.0,
+         "filter_columns": [
+          "enterprise_platform.billing_bill.deleted"
+         ],
+         "estimated_total_cost": 0.5888888895511627
+        }
+       ],
+       "operation": "Sort: billing_bill.id DESC, limit input to 20 row(s) per chunk",
+       "access_type": "sort",
+       "sort_fields": [
+        "billing_bill.id DESC"
+       ],
+       "estimated_rows": 8.0,
+       "per_chunk_limit": 20,
+       "estimated_total_cost": 0.5888888895511627
+      }
+     ],
+     "operation": "Limit: 20 row(s)",
+     "access_type": "limit",
+     "limit_offset": 0,
+     "estimated_rows": 8.0,
+     "estimated_total_cost": 0.5888888895511627
+    },
+    "query_type": "select",
+    "json_schema_version": "2.0"
+   }
+  },
+  "billing_bill_count": {
+   "sql": "SELECT COUNT(*) AS total FROM billing_bill WHERE deleted = 0 AND (tenant_id = 1) AND tenant_id = 1",
+   "summary": {
+    "hasSort": false,
+    "sortOperations": [],
+    "hasTemporaryTable": false,
+    "operations": [
+     {
+      "operation": "Aggregate: count(0)",
+      "accessType": "aggregate",
+      "index": null,
+      "estimatedRows": 1.0,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: (billing_bill.deleted = 0)",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.8888888955116272,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index lookup on billing_bill using uk_billing_bill_no (tenant_id = 1)",
+      "accessType": "index",
+      "index": "uk_billing_bill_no",
+      "estimatedRows": 8.0,
+      "rowsExamined": null
+     }
+    ]
+   },
+   "plan": {
+    "query": "/* select#1 */ select count(0) AS `total` from `enterprise_platform`.`billing_bill` where ((`enterprise_platform`.`billing_bill`.`tenant_id` = 1) and (`enterprise_platform`.`billing_bill`.`deleted` = 0))",
+    "query_plan": {
+     "inputs": [
+      {
+       "inputs": [
+        {
+         "covering": false,
+         "operation": "Index lookup on billing_bill using uk_billing_bill_no (tenant_id = 1)",
+         "index_name": "uk_billing_bill_no",
+         "table_name": "billing_bill",
+         "access_type": "index",
+         "key_columns": [
+          "tenant_id"
+         ],
+         "schema_name": "enterprise_platform",
+         "used_columns": [
+          "tenant_id",
+          "deleted"
+         ],
+         "estimated_rows": 8.0,
+         "lookup_condition": "tenant_id = 1",
+         "index_access_type": "index_lookup",
+         "lookup_references": [
+          "const"
+         ],
+         "estimated_total_cost": 0.5888888895511627
+        }
+       ],
+       "condition": "(billing_bill.deleted = 0)",
+       "operation": "Filter: (billing_bill.deleted = 0)",
+       "access_type": "filter",
+       "estimated_rows": 0.8888888955116272,
+       "filter_columns": [
+        "enterprise_platform.billing_bill.deleted"
+       ],
+       "estimated_total_cost": 0.5888888895511627
+      }
+     ],
+     "functions": [
+      "count(0)"
+     ],
+     "operation": "Aggregate: count(0)",
+     "access_type": "aggregate",
+     "estimated_rows": 1.0,
+     "estimated_total_cost": 0.7937019991160538
+    },
+    "query_type": "select",
+    "json_schema_version": "2.0"
+   }
+  },
+  "billing_bill_item_by_bill": {
+   "sql": "SELECT id, bill_id, item_type, metric_code, metric_name, quantity, unit_price, amount, description, sort_no, tenant_id, created_by, created_at, updated_by, updated_at, deleted, version FROM billing_bill_item WHERE deleted = 0 AND (tenant_id = 1 AND bill_id = 2136143246787543042) AND tenant_id = 1 ORDER BY sort_no ASC, id ASC",
+   "summary": {
+    "hasSort": false,
+    "sortOperations": [],
+    "hasTemporaryTable": false,
+    "operations": [
+     {
+      "operation": "Filter: (billing_bill_item.deleted = 0)",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 0.20000000298023224,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index lookup on billing_bill_item using idx_billing_bill_item_bill (tenant_id = 1, bill_id = 2136143246787543042)",
+      "accessType": "index",
+      "index": "idx_billing_bill_item_bill",
+      "estimatedRows": 2.0,
+      "rowsExamined": null
+     }
+    ]
+   },
+   "plan": {
+    "query": "/* select#1 */ select `enterprise_platform`.`billing_bill_item`.`id` AS `id`,`enterprise_platform`.`billing_bill_item`.`bill_id` AS `bill_id`,`enterprise_platform`.`billing_bill_item`.`item_type` AS `item_type`,`enterprise_platform`.`billing_bill_item`.`metric_code` AS `metric_code`,`enterprise_platform`.`billing_bill_item`.`metric_name` AS `metric_name`,`enterprise_platform`.`billing_bill_item`.`quantity` AS `quantity`,`enterprise_platform`.`billing_bill_item`.`unit_price` AS `unit_price`,`enterprise_platform`.`billing_bill_item`.`amount` AS `amount`,`enterprise_platform`.`billing_bill_item`.`description` AS `description`,`enterprise_platform`.`billing_bill_item`.`sort_no` AS `sort_no`,`enterprise_platform`.`billing_bill_item`.`tenant_id` AS `tenant_id`,`enterprise_platform`.`billing_bill_item`.`created_by` AS `created_by`,`enterprise_platform`.`billing_bill_item`.`created_at` AS `created_at`,`enterprise_platform`.`billing_bill_item`.`updated_by` AS `updated_by`,`enterprise_platform`.`billing_bill_item`.`updated_at` AS `updated_at`,`enterprise_platform`.`billing_bill_item`.`deleted` AS `deleted`,`enterprise_platform`.`billing_bill_item`.`version` AS `version` from `enterprise_platform`.`billing_bill_item` where ((`enterprise_platform`.`billing_bill_item`.`bill_id` = 2136143246787543042) and (`enterprise_platform`.`billing_bill_item`.`tenant_id` = 1) and (`enterprise_platform`.`billing_bill_item`.`deleted` = 0)) order by `enterprise_platform`.`billing_bill_item`.`sort_no`,`enterprise_platform`.`billing_bill_item`.`id`",
+    "query_plan": {
+     "inputs": [
+      {
+       "covering": false,
+       "operation": "Index lookup on billing_bill_item using idx_billing_bill_item_bill (tenant_id = 1, bill_id = 2136143246787543042)",
+       "index_name": "idx_billing_bill_item_bill",
+       "table_name": "billing_bill_item",
+       "access_type": "index",
+       "key_columns": [
+        "tenant_id",
+        "bill_id"
+       ],
+       "schema_name": "enterprise_platform",
+       "used_columns": [
+        "id",
+        "tenant_id",
+        "bill_id",
+        "item_type",
+        "metric_code",
+        "metric_name",
+        "quantity",
+        "unit_price",
+        "amount",
+        "description",
+        "sort_no",
+        "created_by",
+        "created_at",
+        "updated_by",
+        "updated_at",
+        "deleted",
+        "version"
+       ],
+       "estimated_rows": 2.0,
+       "lookup_condition": "tenant_id = 1, bill_id = 2136143246787543042",
+       "index_access_type": "index_lookup",
+       "lookup_references": [
+        "const",
+        "const"
+       ],
+       "estimated_total_cost": 0.5200000002980232
+      }
+     ],
+     "condition": "(billing_bill_item.deleted = 0)",
+     "operation": "Filter: (billing_bill_item.deleted = 0)",
+     "access_type": "filter",
+     "estimated_rows": 0.20000000298023224,
+     "filter_columns": [
+      "enterprise_platform.billing_bill_item.deleted"
+     ],
+     "estimated_total_cost": 0.5200000002980232
+    },
+    "query_type": "select",
+    "json_schema_version": "2.0"
+   }
+  },
+  "crm_customer_list": {
+   "sql": "SELECT id, customer_no, customer_name, short_name, customer_type, industry, customer_level, customer_source, phone, email, website, address, owner_id, dept_id, status, last_contact_at FROM crm_customer WHERE deleted = 0 AND (tenant_id = 1) AND tenant_id = 1 ORDER BY id DESC LIMIT 20",
+   "summary": {
+    "hasSort": false,
+    "sortOperations": [],
+    "hasTemporaryTable": false,
+    "operations": [
+     {
+      "operation": "Limit: 20 row(s)",
+      "accessType": "limit",
+      "index": null,
+      "estimatedRows": 2.0000000298023224,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Filter: ((crm_customer.tenant_id = 1) and (crm_customer.deleted = 0))",
+      "accessType": "filter",
+      "index": null,
+      "estimatedRows": 2.0000000298023224,
+      "rowsExamined": null
+     },
+     {
+      "operation": "Index scan on crm_customer using PRIMARY (reverse)",
+      "accessType": "index",
+      "index": "PRIMARY",
+      "estimatedRows": 20.0,
+      "rowsExamined": null
+     }
+    ]
+   },
+   "plan": {
+    "query": "/* select#1 */ select `enterprise_platform`.`crm_customer`.`id` AS `id`,`enterprise_platform`.`crm_customer`.`customer_no` AS `customer_no`,`enterprise_platform`.`crm_customer`.`customer_name` AS `customer_name`,`enterprise_platform`.`crm_customer`.`short_name` AS `short_name`,`enterprise_platform`.`crm_customer`.`customer_type` AS `customer_type`,`enterprise_platform`.`crm_customer`.`industry` AS `industry`,`enterprise_platform`.`crm_customer`.`customer_level` AS `customer_level`,`enterprise_platform`.`crm_customer`.`customer_source` AS `customer_source`,`enterprise_platform`.`crm_customer`.`phone` AS `phone`,`enterprise_platform`.`crm_customer`.`email` AS `email`,`enterprise_platform`.`crm_customer`.`website` AS `website`,`enterprise_platform`.`crm_customer`.`address` AS `address`,`enterprise_platform`.`crm_customer`.`owner_id` AS `owner_id`,`enterprise_platform`.`crm_customer`.`dept_id` AS `dept_id`,`enterprise_platform`.`crm_customer`.`status` AS `status`,`enterprise_platform`.`crm_customer`.`last_contact_at` AS `last_contact_at` from `enterprise_platform`.`crm_customer` where ((`enterprise_platform`.`crm_customer`.`tenant_id` = 1) and (`enterprise_platform`.`crm_customer`.`deleted` = 0)) order by `enterprise_platform`.`crm_customer`.`id` desc limit 20",
+    "query_plan": {
+     "limit": 20,
+     "inputs": [
+      {
+       "inputs": [
+        {
+         "reverse": true,
+         "covering": false,
+         "operation": "Index scan on crm_customer using PRIMARY (reverse)",
+         "index_name": "PRIMARY",
+         "table_name": "crm_customer",
+         "access_type": "index",
+         "schema_name": "enterprise_platform",
+         "used_columns": [
+          "id",
+          "tenant_id",
+          "customer_no",
+          "customer_name",
+          "short_name",
+          "customer_type",
+          "industry",
+          "customer_level",
+          "customer_source",
+          "phone",
+          "email",
+          "website",
+          "address",
+          "owner_id",
+          "dept_id",
+          "status",
+          "last_contact_at",
+          "deleted"
+         ],
+         "estimated_rows": 20.0,
+         "index_access_type": "index_scan",
+         "estimated_total_cost": 1.9243523289348177
+        }
+       ],
+       "condition": "((crm_customer.tenant_id = 1) and (crm_customer.deleted = 0))",
+       "operation": "Filter: ((crm_customer.tenant_id = 1) and (crm_customer.deleted = 0))",
+       "access_type": "filter",
+       "estimated_rows": 2.0000000298023224,
+       "filter_columns": [
+        "enterprise_platform.crm_customer.deleted",
+        "enterprise_platform.crm_customer.tenant_id"
+       ],
+       "estimated_total_cost": 1.9243523289348177
+      }
+     ],
+     "operation": "Limit: 20 row(s)",
+     "access_type": "limit",
+     "limit_offset": 0,
+     "estimated_rows": 2.0000000298023224,
+     "estimated_total_cost": 1.9243523289348177
+    },
+    "query_type": "select",
+    "json_schema_version": "2.0"
+   }
+  }
+ }
+}

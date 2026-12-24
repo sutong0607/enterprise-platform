@@ -42,3 +42,20 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+platform:
+  cache:
+    # Stage 14: dictionary option L2 cache in Redis (H2 test profile keeps it off).
+    dict-redis-enabled: true
+  security:
+    log-retention:
+      enabled: ${LOG_RETENTION_ENABLED:true}
+      audit-days: ${LOG_RETENTION_AUDIT_DAYS:180}
+      login-days: ${LOG_RETENTION_LOGIN_DAYS:90}
+      cron: ${LOG_RETENTION_CRON:0 30 3 * * *}
+      batch-size: ${LOG_RETENTION_BATCH_SIZE:5000}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      captcha-per-minute: ${RATE_LIMIT_CAPTCHA_PER_MINUTE:120}
+      login-per-minute: ${RATE_LIMIT_LOGIN_PER_MINUTE:60}
+      callback-per-minute: ${RATE_LIMIT_CALLBACK_PER_MINUTE:120}

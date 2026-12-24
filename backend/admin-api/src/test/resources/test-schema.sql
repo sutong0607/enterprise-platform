@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS sys_tenant_archive;
 DROP TABLE IF EXISTS billing_plan;
 DROP TABLE IF EXISTS billing_plan_quota;
 DROP TABLE IF EXISTS billing_subscription;
@@ -185,7 +186,7 @@ CREATE TABLE sys_user (
   nickname VARCHAR(64) NOT NULL DEFAULT '',
   real_name VARCHAR(64),
   dept_id BIGINT NOT NULL DEFAULT 0,
-  mobile VARCHAR(32),
+  mobile VARCHAR(255),
   email VARCHAR(128),
   gender TINYINT NOT NULL DEFAULT 0,
   avatar VARCHAR(512),
@@ -1819,3 +1820,28 @@ INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted)
 (318, 1, 1, 318, 0),
 (319, 1, 1, 319, 0),
 (320, 1, 1, 320, 0);
+
+-- Stage 14: tenant destruction archive (H2 test mirror of V14).
+CREATE TABLE sys_tenant_archive (
+  id BIGINT NOT NULL,
+  tenant_id BIGINT NOT NULL,
+  tenant_code VARCHAR(64) NOT NULL,
+  tenant_name VARCHAR(128) NOT NULL,
+  table_counts_json LONGTEXT,
+  archive_json LONGTEXT,
+  status VARCHAR(16) NOT NULL DEFAULT 'ARCHIVED',
+  reason VARCHAR(500),
+  created_by BIGINT NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL,
+  updated_by BIGINT NOT NULL DEFAULT 0,
+  updated_at DATETIME(3) NOT NULL,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  version INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id)
+);
+
+-- Stage 14: tenant destruction permission (production has system:tenant:delete id 5005).
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(998, 1, 'system:tenant:delete', '租户销毁', 'system', 'tenant', 'delete', 1, 0);
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(998, 1, 1, 998, 0);
