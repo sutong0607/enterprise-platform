@@ -9,6 +9,7 @@ import { setAuthAdapter } from './api/http'
 import { vAuth } from './directives/auth'
 import router, { handleSessionExpired } from './router'
 import { useAuthStore } from './stores/auth'
+import { initMonitoring } from './utils/monitoring'
 import './style.css'
 
 const app = createApp(App)
@@ -29,4 +30,6 @@ setAuthAdapter({
 })
 
 app.use(router)
+// Sentry + Web Vitals are inactive when VITE_SENTRY_DSN is not set.
+initMonitoring(app)
 app.mount('#app')

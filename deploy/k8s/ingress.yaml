@@ -1,0 +1,29 @@
+# All traffic enters through the frontend Nginx pod: it serves the SPA and reverse-proxies
+# /api (prefix stripped) and /ws to the in-cluster `backend:8080` Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: enterprise-platform
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 64m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '120'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '120'
+    # TLS: use cert-manager or provide an existing TLS secret.
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - platform.example.com
+      secretName: enterprise-platform-tls
+  rules:
+    - host: platform.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

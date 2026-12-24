@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-25（Asia/Shanghai）
-> 当前阶段：Stage 12 ✅（12-1 搜索/开放平台/知识库 + 12-2 计费）；下一步：Stage 13 · 测试/CI/CD/可观测/部署
+> 当前阶段：Stage 13 ✅（工程化与上线：测试 / CI/CD / 可观测 / 部署）；下一步：Stage 14 · 性能与安全加固（未开始，等用户明确指令）
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -22,8 +22,33 @@
 | Stage 10 | CRM 业务模块 | ✅ |
 | Stage 11 | 报表与数据看板 | ✅ |
 | Stage 12 | 搜索/开放平台/计费 | 搜索/开放平台/知识库 ✅（12-1）· 计费 ✅（12-2） |
-| Stage 13 | 测试/CI/CD/可观测/部署 | ⬜ |
+| Stage 13 | 测试/CI/CD/可观测/部署 | ✅ |
 | Stage 14 | 性能与安全加固 | ⬜ |
+
+## Stage 13 交付记录：工程化与上线 ✅
+
+### 结论
+
+- **验收：PASS（A–G 全达标）**；证据汇总 `docs/evidence/stage13/gates.json`（16 项门禁 `allPassed=true`）；报告 [`docs/stage13-acceptance.md`](./docs/stage13-acceptance.md)、设计与操作 [`docs/stage13-cicd-observability.md`](./docs/stage13-cicd-observability.md)、上线/回滚清单 [`docs/stage13-release-checklist.md`](./docs/stage13-release-checklist.md)。
+- **约束**：V1–V13 冻结、**本阶段无新 DDL**（无 V14）；未引 Spring Cloud / XXL-JOB；`@DataScope` 未扩散；生产必须注入 `BILLING_CALLBACK_SECRET`（compose `${VAR:?}` 强制）；`POST /billing/jobs/ensure` 写入部署/上线清单。
+- **门禁最终**：后端 `mvn -B -ntp spotless:check verify` → **127 tests / 0 failures / 0 errors / 0 skipped**（基线 124 + `Stage13ObservabilityUnitTests` 3）；JaCoCo 核心模块行覆盖 **common 89.0% / iam 90.0% / workflow 90.8% / form 80.8% / crm 88.4% / billing 85.0%**（`permission` 空壳 N/A；全后端 84.5%，门禁 ≥70% 通过，`scripts/check-backend-coverage.mjs`）；前端 `pnpm test:coverage` → **33 files / 145 tests**（基线 28/109 保留；+5 files/+36），核心口径 lines **79.76%**、statements 77.08%、branches 66.87%、functions 80.28%；`pnpm lint`/`format:check`/`build` 全 exit 0。
+- **集成（Testcontainers）**：`Stage13TestcontainersIT`（MySQL 8.4 + Redis 7，`@ActiveProfiles("it")`，`-Pit` failsafe）→ **6/6 PASS**：Flyway V1..V13(`applied=13`、权限 178、MySQL 8.4、Redis)、认证（Redis 验证码/登录/me/refresh）、多租户+数据权限、工作流+表单、计费幂等（用量/账单/发票 PDF/支付/回调重放/伪造签名 403/ledger 单条）、traceId→audit DB。无 Docker 时 `@EnabledIf` 整类跳过；`IT_MYSQL_URL`/`IT_MYSQL_USER`/`IT_MYSQL_PASSWORD`/`IT_REDIS_HOST`/`IT_REDIS_PORT`/`IT_REDIS_PASSWORD` 可指外部门服务；**CI 用 service containers（mysql:8.4 + redis:7）**；默认 `mvn test` 不变（仍 H2 127 单测，不碰 Docker）。
+- **E2E（Playwright，`e2e/`）**：7 条主流程 spec，真实栈 **7/7 PASS**（RID `E13FN2`，15.5s）——`auth`（UI 验证码登录 + 无权限 403/管理员 200）、`ui-smoke`（9 个关键页面 0 pageerror/0 5xx + 截图）、`workflow-form`、`crm-report`、`tenant-isolation`（MySQL 第二租户 fixture）、`billing`（**套餐→订阅→用量→账单→发票→支付回调→退款** + 幂等 + 伪造签名 403）；`billing.spec.ts` 开头取消租户遗留 ACTIVE/PENDING 订阅以可重复；root `pnpm e2e` / `pnpm e2e:ui`；环境变量 `E2E_*`（见 `e2e/README.md`）。证据 `e2e-summary.json`/`e2e-results.json`/`ui-main-pages.png`。
+- **CI/CD**：`ci.yml` 统一流水线（删旧 backend.yml/frontend.yml）：`backend`（Spotless + 127 单测 + JaCoCo aggregate + 覆盖率门禁）→ `frontend`（lint/format/test:coverage/build）→ `integration`（service containers）→ `docker`（`backend/Dockerfile` 多阶段 maven→JRE21 非 root；`frontend/Dockerfile` node→nginx 1.27；Trivy CRITICAL 门禁 + HIGH 报告；main 推 GHCR sha/latest）→ `e2e`（仅 workflow_dispatch + run_e2e=true；service mysql/redis + `FILE_STORAGE=memory`）。**本地验证**：两镜像 `docker build` 成功（backend 613MB / frontend 80.4MB）；`docker compose -f docker-compose.prod.yml config -q`（base/+tls/--profile monitoring）exit 0（必填密钥缺失会失败）；`docker-compose.prod.yml`（mysql/redis/minio+init/backend/nginx，卷+健康检查，可选 monitoring profile prometheus v3.1.0+grafana 11.4.0）、`docker-compose.tls.yml`；**`ci.yml` 未在真实 GitHub 远端起跑（YAML 已校验）**；Trivy 仅配置在 CI（本地未装）。
+- **Nginx**：`deploy/nginx/nginx.conf` + `snippets/` + `conf.d/enterprise-http.conf` + `https.conf.template` + `certs/README.md`；实测（构建镜像+本机后端）：安全头 5 项、SPA 回退 200、`/api/auth/captcha` 反代 200、`/assets/*` immutable+gzip、边缘 `/actuator/**` 404、JSON access log `trace_id`；TLS 自签实测 443 200 + 80→443 301 + HTTPS SPA 200（`nginx-tls-check.json` 4/4）。
+- **可观测**：Actuator+Micrometer+Prometheus（`micrometer-registry-prometheus`，`/actuator/prometheus` 实测 615+ 行，`http_server_requests_seconds_*`/`hikaricp_*`/`jvm_*`/`logback_events_total`）+ 自定义 `platform_jobs_enabled`/`platform_jobs_backlog`/`platform_jobs_failures_recent`/`platform_billing_callback_failures`/`platform_db_slow_queries_total`（MyBatis `Executor` 插件，`SLOW_SQL_THRESHOLD_MS` 默认 500ms）；traceId 贯穿（Nginx map → `TraceIdFilter` 接受 `X-Trace-Id` 或 W3C `traceparent` → MDC → response header + `Result.traceId` + `sys_audit_log.trace_id` → ECS JSON 顶层 `traceId`；同线程 JDBC/Redis 日志继承）；实测 `observability.json` **11/11** + `slow-sql-probe.json`（控锁 5s → `updateById` 4.2s → counter=1 + WARN 带 `S13TRACE0005`）；`application-prod.yml` ECS 结构化 JSON（`LOG_FORMAT=ecs`，`TraceIdFilter: DEBUG` 访问行）+ datasource/redis/flyway 环境变量配置（原 prod 缺 datasource 不能启动 → 已修）；prod profile 实测 `prod-profile.json` 5/5（readiness/liveness 200、prometheus 200、api-docs 404、ECS 日志含 traceId）；Grafana 看板 15 panel + provisioning（未在真实 Grafana 渲染）；告警 10 条（`alerts.yml`）+ promtool 单测（`alert-tests.yml`，6 条核心 firing）**SUCCESS**；Sentry `@sentry/vue@11.29.0`（DSN 为空完全禁用，`monitoring.ts` + 单测）、自研 Web Vitals（LCP/CLS/INP/TTFB，beacon + Sentry `captureMessage`，4 单测）、Source Map（仅 DSN 设置时 hidden；`sentry-cli sourcemaps upload` 文档 + CI secrets）。
+- **回滚/备份演练**：**7/7 PASS**（`rollback-drill.json`/`.md`）：真实 MySQL 全库 mysqldump（1.5MB/66 表）→ API 写模拟坏发布（+1 套餐/审计）→ 恢复 → 行数回基线、演练数据消失、Flyway 13/13/无失败、health 200 + `/auth/captcha` 200，恢复 0.98s；app 账号无 `RELOAD/FLUSH_TABLES/SUPER` → dump 用 `--skip-lock-tables --no-tablespaces --set-gtid-purged=OFF`，restore 过滤 binlog/GTID 行 + `--binary-mode`（生产用 DBA `--single-transaction`，写入清单）。
+- **发现并修复的真实问题**：① `application-prod.yml` 缺 datasource/redis/flyway → prod 无法启动（补）；② 健康探针全局开启破坏 `AdminApiApplicationTests.healthEndpointIsUp`（断言无 `groups`）→ 探针移到 prod profile；③ Nginx map 正则 `{8,64}` 未加引号 → emerg（加引号）；`/assets/` 重复 Cache-Control（去掉 `expires 1y`）；④ 前端新测试 `vue-tsc` 类型错误（`AuditLogQuery.keyword`/`FormOption.children`/Sentry v11 无 `sendDefaultPii`）→ 修正，build 通过；⑤ prod 下 trace 访问行原为 DEBUG 不输出 → prod 该 logger 设 DEBUG；⑥ 回滚演练权限边界 → 调整命令并写入清单。
+- **已知边界（如实）**：GitHub Actions 未在真实远端跑（首推后确认首轮）；Trivy 本地未执行（CI）；Grafana 未真实渲染；K8s 模板未真实集群 apply、Helm 未提供（可选）；未引 OTel SDK/Collector（按“至少 traceId 贯穿”）；E2E `auth` UI 在并发 `mvn verify` 高负载时曾 1 次超时（空载重跑 7/7）；覆盖率不含页面视图（E2E 覆盖）；本地 E2E/探针只写测试数据（`E13*`/`S13*`），对 Stage 12 数据取消了遗留 ACTIVE 订阅并新增 E2E 数据（仅数据，未改 schema）；验收结束已停 8080/5173/8081、删除 `s13-nginx` 容器、清理 Redis 验证码键、未提交 `.env`/证书/备份 dump（`/tmp`）。
+
+### 关键文件（Stage 13）
+
+- 构建/CI：`.github/workflows/ci.yml`；`scripts/check-backend-coverage.mjs`；`backend/pom.xml`（JaCoCo 0.8.13）；`backend/admin-api/pom.xml`（micrometer-registry-prometheus、testcontainers 2.0.5、jacoco report-aggregate、`it` profile failsafe）；`frontend/vitest.config.ts`（coverage 核心口径+阈值）、`frontend/package.json`、`frontend/vite.config.ts`。
+- 后端：`admin-api/.../observability/{PlatformMetrics,SlowSqlMetricsInterceptor}.java`、`admin-api/.../config/ObservabilityConfig.java`；`common/.../web/TraceIdFilter.java`（traceparent）；`module-iam/.../config/SecurityConfig.java`（actuator health/info/prometheus 放行）；`application.yml` / `application-prod.yml`（prometheus、metrics、probes（prod）、ECS JSON、prod datasource/redis/flyway）；测试 `Stage13TestcontainersIT.java`、`Stage13ObservabilityUnitTests.java`、`src/test/resources/application-it.yml`。
+- 前端：`src/utils/{monitoring,webVitals}.ts`、`src/main.ts`；单测 `src/api/__tests__/apiModules.spec.ts`、`src/utils/__tests__/{formSchema,utils,webVitals}.spec.ts`、`src/stores/__tests__/uiStores.spec.ts`。
+- E2E：`e2e/package.json`、`e2e/playwright.config.ts`、`e2e/playwright.config.ts`、`e2e/support/api.ts`、`e2e/specs/{auth,ui-smoke,workflow-form,crm-report,tenant-isolation,billing}.spec.ts`、`e2e/README.md`。
+- 部署/监控：`backend/Dockerfile`+`.dockerignore`、`frontend/Dockerfile`、根 `.dockerignore`；`docker-compose.prod.yml`、`docker-compose.tls.yml`；`deploy/nginx/**`；`deploy/k8s/**`；`deploy/monitoring/{prometheus.yml,alerts.yml,alert-tests.yml}`、`deploy/monitoring/grafana/{dashboards/enterprise-platform.json,provisioning/**}`。
+- 文档/证据：`docs/stage13-acceptance.md`、`docs/stage13-cicd-observability.md`、`docs/stage13-release-checklist.md`；`docs/evidence/stage13/{gates.json,backend-coverage.json,frontend-coverage-summary.json,integration-summary.json,e2e-summary.json,e2e-results.json,e2e-final.log,ui-main-pages.png,observability.json,slow-sql-probe.json,prod-profile.json,nginx-tls-check.json,alerts-promtool.log,rollback-drill.json,rollback-drill.md}`；`.env.example`、`README.md`、`e2e/README.md`、`deploy/k8s/README.md`、`deploy/nginx/certs/README.md`。
 
 ## 技术栈（唯一口径见 AGENTS.md）
 
@@ -168,16 +193,13 @@
   audit 60、notification 6、`sys_job` billing 2（status=0 disabled，验收后停）。tenant2 fixture 3 行（99101/99102/99103，跨租户 404 验证）。
   Redis `billing:cb:nonce:*` 已清；8080/5173 已停；验收脚本 `/tmp/s12b-*.cjs` 未提交；证据不含回调密钥。详见 acceptance §5。
 
-## 下一步：Stage 13 · 测试/CI/CD/可观测/部署（High；等用户明确指令）
+## 下一步：Stage 14 · 性能与安全加固（Max；等用户明确指令）
 
-Stage 12 全部完成（12-1 + 12-2 ✅，tag `stage-12-done` 代表 Stage 12 全部完成）。**Stage 13 未开始，等用户下一条指令**；从干净 `main` 新建分支（建议 `stage-13`）。准备项：
-1. **覆盖率 ≥70%**：后端 JaCoCo（行/分支覆盖，排除 DTO/entity 合理口径）/前端 vitest coverage；输出覆盖率报告与缺口清单，保持 124 tests / 28 files / 109 tests 全绿。
-2. **Testcontainers 集成测试**：MySQL 8.4 + Redis 7（+ MinIO 可选）真实容器集成；可复用现有 H2/真实 MySQL E2E 结论，不要删既有测试。
-3. **Playwright E2E 主流程**：登录→CRM/审批/报表→搜索/开放平台/知识库→**计费（套餐→订阅→用量→账单→发票→支付回调→退款）** 全链路；可复用 `/tmp/s12b-e2e-acceptance.cjs`、`/tmp/s12b-ui-smoke.cjs` 思路（脚本入 `e2e/` 并纳入 CI）。计费回调签名 fixtures 需生成 HMAC（密钥走 CI secret，不入库）。
-4. **CI**：lint → 单测 → 集成（Testcontainers）→ 镜像构建 → 安全扫描（依赖/镜像/secret）；**CD**：compose 生产模板（可选 K8s），不引 Spring Cloud/XXL-JOB。
-5. **可观测**：Actuator + Micrometer + Prometheus + OTel/结构化日志 + Grafana 看板 + 告警（错误率/延迟/调度失败/账单生成/支付回调失败/配额拒绝）；Sentry/Web Vitals 前端监控可选。
-6. **Nginx**：HTTPS、gzip、静态缓存、SPA 回退、`/api` 反代、安全头；上线清单（Flyway 备份/回滚、灰度、健康检查、密钥注入）。
-7. **Stage 12-2 遗留注意**：`POST /billing/jobs/ensure` 需管理员在真实环境调用一次（默认 cron `0 */5 * * * *` / `0 5 0 * * *`，本次验收用临时 `*/5 * * * * *` + poll 1s 只用于验证）；生产必须注入 `BILLING_CALLBACK_SECRET`（默认值仅本地）；V1–V13 冻结，Stage 13 新 DDL 从 **V14+** 开始；`@DataScope` 仍只用于既有 CRM/用户列表，不扩散。
+Stage 13 全部完成（tag `stage-13-done`；Stage 0–12 的 tag 保留）。**Stage 14 未开始，等用户明确指令**；从干净 `main` 新建分支（建议 `stage-14`）。准备项（详见 `docs/STAGES.md` Stage 14）：
+1. k6/JMeter 压测（登录/列表/报表/计费/搜索热点）+ EXPLAIN 慢 SQL 与索引优化、多级缓存、虚拟线程/线程池调优、前端首屏。
+2. 安全专项：SQL 注入/XSS/CSRF/越权/敏感字段加密脱敏/CSP/限流/依赖扫描；数据保护（注销销毁/导出审计/日志留存）；基线报告；Lighthouse LCP/INP/CLS。
+3. 约束不变：不引 Spring Cloud / XXL-JOB；`@DataScope` 不扩散；**V1–V13 冻结（Stage 13 无新 DDL）；如 Stage 14 需 DDL，只可新增 V14+**；生产 `BILLING_CALLBACK_SECRET` 必须注入、计费上线需 `POST /billing/jobs/ensure`。
+4. Stage 13 留待后续/CI 确认：GitHub Actions 首推真实 run、Trivy 扫描结果、Grafana 真实渲染、K8s 可选模板真实 apply、OTel SDK/Collector（如需要，接入点 `micrometer-tracing-bridge-otel` + OTLP，MDC traceId 可映射）。
 
 ## Stage 11 交付记录
 

@@ -20,14 +20,23 @@ management:
   endpoints:
     web:
       exposure:
-        # Expose only the health endpoint; no env, heapdump or other actuator endpoints.
-        include: health
+        # Stage 13: health + Prometheus scrape + info. No env/heapdump/beans endpoints.
+        include: health,info,prometheus
   endpoint:
     health:
       show-details: never
-      # Boot 4 enables the liveness/readiness groups by default; keep /actuator/health minimal.
       probes:
+        # Enabled in the prod profile only (application-prod.yml) so the H2 test contract
+        # that /actuator/health has no groups stays intact.
         enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,3s
 
 springdoc:
   api-docs:
@@ -41,6 +50,9 @@ springdoc:
   show-actuator: false
 
 platform:
+  observability:
+    # MyBatis statements slower than this are counted in platform_db_slow_queries_total and logged.
+    slow-sql-threshold-ms: ${SLOW_SQL_THRESHOLD_MS:500}
   security:
     jwt:
       # At least 32 bytes; injected from the local .env, never committed there.

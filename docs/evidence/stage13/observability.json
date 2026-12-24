@@ -1,0 +1,88 @@
+{
+  "stage": "stage-13",
+  "kind": "observability-probe",
+  "generatedAt": "2026-12-25T00:48:54+0800",
+  "checks": {
+    "nginx_spa_and_api_proxy": {
+      "captchaStatus": 200,
+      "captchaCode": 0,
+      "traceHeader": "S13TRACE0001",
+      "traceBody": "S13TRACE0001",
+      "passed": true
+    },
+    "login_via_nginx": {
+      "status": 200,
+      "traceHeader": "S13TRACE0002",
+      "traceBody": "S13TRACE0002",
+      "passed": true
+    },
+    "write_response_trace": {
+      "status": 200,
+      "code": 0,
+      "traceHeader": "S13TRACE0003",
+      "traceBody": "S13TRACE0003",
+      "planCode": "S13TRCPLAN0934",
+      "passed": true
+    },
+    "audit_row_trace_id": {
+      "count": 2,
+      "module": "billing",
+      "passed": true
+    },
+    "backend_log_trace": {
+      "lines": 38,
+      "sample": "2026-12-25T00:48:54.703+08:00 DEBUG [S13TRACE0003] [http-nio-8080-exec-10] c.e.p.common.web.TraceIdFilter - request completed traceId=S13TRACE0003 method=POST uri=/billing/plans status=200",
+      "passed": true
+    },
+    "slow_sql_warn_with_trace": {
+      "passed": true,
+      "slowLinesWithTrace": 1,
+      "sample": "2026-12-25T00:49:16.601+08:00 WARN  [S13TRACE0005] [http-nio-8080-exec-8] c.e.p.a.o.SlowSqlMetricsInterceptor - slow sql detected elapsedMs=4130 thresholdMs=500 statement=com.enterprise.platform.billing.mapper.BillingPlanMapper.updateById traceId=S13TRACE0005",
+      "note": "controlled row lock (5s) on billing_plan made BillingPlanMapper.updateById take 4.2s; see slow-sql-probe.json"
+    },
+    "prometheus_custom_metrics": {
+      "slowSql": [
+        "platform_db_slow_queries_total{application=\"enterprise-admin-api\"} 0.0"
+      ],
+      "jobsEnabled": [
+        "platform_jobs_enabled{application=\"enterprise-admin-api\"} 5.0"
+      ],
+      "slowSqlCount": 0.0,
+      "passed": true,
+      "slowSqlCountAtProbe": 1.0
+    },
+    "nginx_access_log_json_trace": {
+      "lines": 2,
+      "sample": "{\"time\":\"2026-12-24T16:48:54+00:00\",\"remote_addr\":\"192.168.65.1\",\"method\":\"POST\",\"uri\":\"/api/billing/plans\",\"status\":200,\"request_time\":0.052,\"upstream_response_time\":\"0.050\",\"trace_id\":\"S13TRACE0003\",\"request_id\":\"311de240730cac69ef0c8e6c8105a0c7\",\"upstream\":\"192.168.65.254:8080\"}",
+      "passed": true
+    },
+    "nginx_actuator_blocked": {
+      "status": 404,
+      "passed": true
+    },
+    "nginx_security_headers": {
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "geolocation=(), microphone=(), camera=()",
+        "content-security-policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss: https://*.sentry.io https://*.ingest.sentry.io; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+      },
+      "passed": true
+    },
+    "nginx_spa_fallback": {
+      "status": 200,
+      "passed": true
+    }
+  },
+  "env": {
+    "slowSqlThresholdMs": 1,
+    "profile": "dev",
+    "backend": "HTTP 8080",
+    "edge": "nginx container :8088"
+  },
+  "allPassed": true,
+  "passedCount": 11,
+  "totalChecks": 11,
+  "metricProbe": "slow-sql-probe.json"
+}

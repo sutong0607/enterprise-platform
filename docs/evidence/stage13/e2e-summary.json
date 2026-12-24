@@ -1,0 +1,67 @@
+{
+  "stage": "stage-13",
+  "kind": "playwright-e2e",
+  "rid": "E13FN2",
+  "generatedAt": "2026-12-25T00:53:57+0800",
+  "passed": 7,
+  "failed": 0,
+  "total": 7,
+  "specs": [
+    {
+      "title": "管理员通过真实登录页（图形验证码）登录并进入计费页面",
+      "file": "auth.spec.ts",
+      "ok": true,
+      "durationMs": 2637
+    },
+    {
+      "title": "无权限角色被后端 403 拒绝，管理员仍可访问计费接口",
+      "file": "auth.spec.ts",
+      "ok": true,
+      "durationMs": 529
+    },
+    {
+      "title": "套餐 → 订阅 → 用量 → 账单 → 发票 → 支付回调 → 退款（幂等）",
+      "file": "billing.spec.ts",
+      "ok": true,
+      "durationMs": 634
+    },
+    {
+      "title": "创建客户 → 数据集参数查询 → 看板发布 → 查看返回客户数据",
+      "file": "crm-report.spec.ts",
+      "ok": true,
+      "durationMs": 347
+    },
+    {
+      "title": "租户 1 管理员不可见/不可读租户 2 用户；tenantCode 登录进入租户 2",
+      "file": "tenant-isolation.spec.ts",
+      "ok": true,
+      "durationMs": 408
+    },
+    {
+      "title": "登录后可打开 CRM / 流程 / 表单 / 报表 / 计费页面且无 5xx",
+      "file": "ui-smoke.spec.ts",
+      "ok": true,
+      "durationMs": 9310
+    },
+    {
+      "title": "表单定义发布 → 表单校验拦截 → 发起审批 → 审批通过",
+      "file": "workflow-form.spec.ts",
+      "ok": true,
+      "durationMs": 261
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-24T16:53:27.635Z",
+    "duration": 15530.42,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "env": {
+    "web": "http://127.0.0.1:5173",
+    "api": "http://127.0.0.1:8080",
+    "mysql": "127.0.0.1",
+    "redis": "127.0.0.1"
+  }
+}

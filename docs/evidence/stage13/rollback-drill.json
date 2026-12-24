@@ -1,0 +1,100 @@
+{
+  "stage": "stage-13",
+  "kind": "backup-restore-rollback-drill",
+  "generatedAt": "2026-12-25T00:55:17+0800",
+  "steps": [
+    {
+      "name": "baseline captured",
+      "passed": true,
+      "flyway": "13:13:0"
+    },
+    {
+      "name": "mysqldump backup created",
+      "passed": true,
+      "backupBytes": 1435305,
+      "sha256": "f492b34549b404eaa1fe21d82c5aabd550f66ea41c67a68a60d96f92c64611d5"
+    },
+    {
+      "name": "simulated release write (bad release)",
+      "passed": true,
+      "planCode": "S13RBDRILL1317",
+      "planDelta": 1
+    },
+    {
+      "name": "database restore from backup",
+      "passed": true,
+      "restoreSeconds": 0.98,
+      "stderr": null
+    },
+    {
+      "name": "rollback restores data to baseline (drill plan removed)",
+      "passed": true,
+      "counts": {
+        "sys_user": 124,
+        "sys_audit_log": 1002,
+        "crm_customer": 193,
+        "billing_plan": 17,
+        "billing_subscription": 11,
+        "sys_job": 10
+      }
+    },
+    {
+      "name": "Flyway history intact after restore (13 applied, 13 latest, no failure)",
+      "passed": true,
+      "flywayBefore": "13:13:0",
+      "flywayAfter": "13:13:0"
+    },
+    {
+      "name": "application healthy and serving after restore",
+      "passed": true,
+      "health": 200,
+      "publicApiStatus": 200
+    }
+  ],
+  "baseline": {
+    "counts": {
+      "sys_user": 124,
+      "sys_audit_log": 1002,
+      "crm_customer": 193,
+      "billing_plan": 17,
+      "billing_subscription": 11,
+      "sys_job": 10
+    },
+    "flyway": "13:13:0",
+    "health": 200
+  },
+  "backup": {
+    "path": "/tmp/s13-rollback-drill-backup.sql.gz",
+    "bytes": 214902,
+    "sha256": "d6024e4d6a8dda1000a01cb183d798c603478eba078f9268b23eeede53fff9ef"
+  },
+  "simulatedRelease": {
+    "planCode": "S13RBDRILL1317",
+    "status": 200,
+    "countsAfterWrite": {
+      "sys_user": 124,
+      "sys_audit_log": 1003,
+      "crm_customer": 193,
+      "billing_plan": 18,
+      "billing_subscription": 11,
+      "sys_job": 10
+    }
+  },
+  "afterRestore": {
+    "counts": {
+      "sys_user": 124,
+      "sys_audit_log": 1002,
+      "crm_customer": 193,
+      "billing_plan": 17,
+      "billing_subscription": 11,
+      "sys_job": 10
+    },
+    "flyway": "13:13:0",
+    "health": 200,
+    "restoreSeconds": 0.98
+  },
+  "allPassed": true,
+  "passedCount": 7,
+  "totalSteps": 7,
+  "note": "Real local MySQL 8.x DB full mysqldump (+gzip) -> API write simulating a release -> gunzip | mysql restore -> baseline row counts equal, drill plan removed, flyway_schema_history unchanged (13/13/success), app health 200. Dump file kept only in /tmp (not committed; contains platform data hashes)."
+}

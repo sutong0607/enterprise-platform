@@ -1,0 +1,103 @@
+# Stage 13 alert rules: error rate, P99 latency, DB slow queries, job/queue backlog,
+# billing callback failures, backend availability and connection pool saturation.
+groups:
+  - name: enterprise-platform-availability
+    rules:
+      - alert: BackendDown
+        expr: up{job="enterprise-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.instance }} 后端不可达'
+          description: 'Prometheus 连续 1 分钟无法抓取 /actuator/prometheus；检查 backend 容器与 healthcheck。'
+
+      - alert: BackendHighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="enterprise-backend",status=~"5.."}[5m]))
+            /
+          clamp_min(sum(rate(http_server_requests_seconds_count{job="enterprise-backend"}[5m])), 1e-9)
+            > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: '后端 5xx 错误率超过 5%'
+          description: '5 分钟窗口 5xx 占比 {{ $value | humanizePercentage }}；查看后端日志与 traceId。'
+
+      - alert: Http5xxResponses
+        expr: sum(increase(http_server_requests_seconds_count{job="enterprise-backend",status=~"5.."}[5m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: '5 分钟窗口出现 5xx 响应'
+          description: '最近 5 分钟共 {{ $value }} 次 5xx；请结合 Grafana 的 uri/status 下钻。'
+
+      - alert: BackendP99LatencyHigh
+        expr: |
+          histogram_quantile(0.99,
+            sum by (le) (rate(http_server_requests_seconds_bucket{job="enterprise-backend"}[5m])))
+            > 1.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: '后端 P99 延迟 > 1.5s'
+          description: 'P99 延迟 {{ $value | humanizeDuration }}（阈值 1.5s），持续 5 分钟。'
+
+      - alert: SlowSqlQueriesDetected
+        expr: increase(platform_db_slow_queries_total{job="enterprise-backend"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: '检测到慢 SQL（MyBatis 语句超过 SLOW_SQL_THRESHOLD_MS）'
+          description: '5 分钟内慢 SQL 计数增加 {{ $value }}；在日志中搜索 "slow sql detected"（含 traceId）。'
+
+      - alert: DbConnectionPoolSaturated
+        expr: sum(hikaricp_connections_pending{job="enterprise-backend"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: '数据库连接池出现等待（疑似慢 SQL/连接泄漏）'
+          description: 'Hikari pending 连接持续 5 分钟 > 0；检查慢查询与连接池配置。'
+
+  - name: enterprise-platform-jobs-billing
+    rules:
+      - alert: ScheduledJobBacklog
+        expr: platform_jobs_backlog{job="enterprise-backend"} > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: '调度任务积压（到期未执行）'
+          description: 'sys_job 中已启用且 next_run_at <= NOW() 的任务 {{ $value }} 个，持续 5 分钟；检查 JobScheduler 与 JOB_POLL_INTERVAL_MS。'
+
+      - alert: ScheduledJobFailedRecently
+        expr: platform_jobs_failures_recent{job="enterprise-backend"} > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: '最近 1 小时存在失败的调度任务'
+          description: '近 1 小时 sys_job_log success=0 的记录 {{ $value }} 条；查看 sys_job_log / traceId。'
+
+      - alert: BillingCallbackFailures
+        expr: platform_billing_callback_failures{job="enterprise-backend"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: '计费支付回调失败/被拒'
+          description: '最近 1 小时 billing_payment_callback_log 中 FAILED/REJECTED 共 {{ $value }} 条；核对签名、时间戳、nonce 与 BILLING_CALLBACK_SECRET。'
+
+      - alert: BillingCallbackNoTraffic
+        expr: sum(increase(http_server_requests_seconds_count{job="enterprise-backend",uri="/billing/public/payment-callback"}[24h])) == 0
+        for: 24h
+        labels:
+          severity: info
+        annotations:
+          summary: '24 小时未收到支付回调流量'
+          description: '若生产有支付通道却 24h 无回调，检查通道配置与公开回调地址（/billing/public/payment-callback）。'

@@ -9,6 +9,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [vue()],
+    build: {
+      // Hidden source maps are only emitted when Sentry is configured (uploaded by CI with
+      // sentry-cli; see docs/stage13-observability.md). Otherwise no source maps ship.
+      sourcemap: env.VITE_SENTRY_DSN ? 'hidden' : false,
+    },
     server: {
       port: 5173,
       proxy: {

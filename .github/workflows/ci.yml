@@ -1,0 +1,382 @@
+name: CI · Stage 13 pipeline
+
+# lint → unit tests (+coverage gate) → integration (MySQL 8.4 + Redis 7 via service containers)
+# → docker build → security scan (Trivy) → optional E2E (manual workflow_dispatch only).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: 'Run the optional Playwright E2E job against a real MySQL/Redis/backend/Vite stack'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: '21'
+  NODE_VERSION: '24'
+  PNPM_VERSION: '12.25.1'
+
+jobs:
+  backend:
+    name: Backend lint · unit tests · coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Lint Java (Spotless)
+        run: mvn -B -ntp spotless:check
+
+      - name: Unit tests + JaCoCo aggregate report
+        run: mvn -B -ntp verify
+
+      - name: Coverage gate (core modules ≥ 70% lines)
+        working-directory: .
+        run: node scripts/check-backend-coverage.mjs
+
+      - name: Upload backend coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: |
+            backend/admin-api/target/site/jacoco-aggregate/
+            docs/evidence/stage13/backend-coverage.json
+          retention-days: 7
+
+  frontend:
+    name: Frontend lint · format · tests · coverage · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint frontend
+        run: pnpm --filter @enterprise-platform/frontend lint
+
+      - name: Check formatting
+        run: pnpm --filter @enterprise-platform/frontend format:check
+
+      - name: Tests + coverage gate (request layer/store/router/permission/key components ≥ 70%)
+        run: pnpm --filter @enterprise-platform/frontend test:coverage
+
+      - name: Build frontend
+        run: pnpm --filter @enterprise-platform/frontend build
+
+      - name: Upload frontend coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 7
+
+  integration:
+    name: Integration tests · real MySQL 8.4 + Redis 7
+    runs-on: ubuntu-latest
+    needs: [backend]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: enterprise_platform_it
+          MYSQL_USER: app
+          MYSQL_PASSWORD: it_password
+          MYSQL_ROOT_PASSWORD: root_it_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      # CI uses service containers instead of Testcontainers; the same Stage13TestcontainersIT switches
+      # to these external services when IT_MYSQL_URL is set (local dev falls back to Testcontainers).
+      IT_MYSQL_URL: jdbc:mysql://127.0.0.1:3306/enterprise_platform_it?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      IT_MYSQL_USER: app
+      IT_MYSQL_PASSWORD: it_password
+      IT_REDIS_HOST: 127.0.0.1
+      IT_REDIS_PORT: '6379'
+      IT_REDIS_PASSWORD: ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Run real-infrastructure integration tests
+        working-directory: backend
+        run: >-
+          mvn -B -ntp -pl admin-api -am -Pit test-compile failsafe:integration-test failsafe:verify
+          -Dit.test=Stage13TestcontainersIT -Dfailsafe.failIfNoSpecifiedTests=false
+
+      - name: Upload integration test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-reports
+          path: backend/admin-api/target/failsafe-reports/
+          retention-days: 7
+
+  docker:
+    name: Docker build · Trivy security scan
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        run: docker build -t enterprise-platform-backend:ci -f backend/Dockerfile backend
+
+      - name: Build frontend (Nginx static) image
+        run: docker build -t enterprise-platform-frontend:ci -f frontend/Dockerfile .
+
+      - name: Trivy gating scan · filesystem (CRITICAL vulnerabilities/secrets)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          skip-dirs: node_modules,frontend/node_modules,frontend/dist,backend/admin-api/target,docs/evidence,e2e/test-results,e2e/playwright-report
+
+      - name: Trivy gating scan · backend image (CRITICAL)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: enterprise-platform-backend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Trivy gating scan · frontend image (CRITICAL)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: enterprise-platform-frontend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Trivy report · HIGH and CRITICAL (informational, never fails the job)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '0'
+          format: 'table'
+          output: trivy-fs-report.txt
+          skip-dirs: node_modules,frontend/node_modules,frontend/dist,backend/admin-api/target,docs/evidence,e2e/test-results,e2e/playwright-report
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-fs-report.txt
+          retention-days: 7
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish images (main only, sha tag)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          REPO="$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          for name in enterprise-platform-backend:ci enterprise-platform-frontend:ci; do
+            case "$name" in
+              *backend*) target="$REPO/backend" ;;
+              *) target="$REPO/frontend" ;;
+            esac
+            docker tag "$name" "ghcr.io/$target:sha-${GITHUB_SHA::12}"
+            docker tag "$name" "ghcr.io/$target:latest"
+            docker push "ghcr.io/$target:sha-${GITHUB_SHA::12}"
+            docker push "ghcr.io/$target:latest"
+          done
+
+  e2e:
+    name: E2E Playwright (manual / optional)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e == true
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: enterprise_platform
+          MYSQL_USER: app
+          MYSQL_PASSWORD: e2e_password
+          MYSQL_ROOT_PASSWORD: e2e_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_NAME: enterprise_platform
+      DB_USER: app
+      DB_PASSWORD: e2e_password
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: '6379'
+      REDIS_PASSWORD: ''
+      JWT_SECRET: e2e-only-jwt-secret-0123456789abcdef0123456789
+      OPEN_MASTER_KEY: e2e-only-open-master-key-0123456789
+      BILLING_CALLBACK_SECRET: e2e-only-billing-callback-secret-0123456789
+      FILE_STORAGE: memory
+      TEST_ENDPOINTS_ENABLED: 'false'
+      E2E_WEB_URL: http://127.0.0.1:5173
+      E2E_API_URL: http://127.0.0.1:8080
+      E2E_RID: E13CI${{ github.run_number }}
+      E2E_MYSQL_HOST: 127.0.0.1
+      E2E_MYSQL_PORT: '3306'
+      E2E_MYSQL_USER: app
+      E2E_MYSQL_PASSWORD: e2e_password
+      E2E_MYSQL_DATABASE: enterprise_platform
+      E2E_REDIS_HOST: 127.0.0.1
+      E2E_REDIS_PORT: '6379'
+      E2E_REDIS_PASSWORD: ''
+      E2E_BILLING_CALLBACK_SECRET: e2e-only-billing-callback-secret-0123456789
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Build backend jar
+        working-directory: backend
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @enterprise-platform/e2e exec playwright install chromium --with-deps
+
+      - name: Start backend
+        working-directory: backend
+        run: |
+          nohup java -jar admin-api/target/admin-api-0.1.0-SNAPSHOT.jar > /tmp/backend.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8080/actuator/health > /dev/null; then echo "backend up"; exit 0; fi
+            sleep 2
+          done
+          tail -100 /tmp/backend.log
+          exit 1
+
+      - name: Start frontend dev server (Vite /api proxy)
+        run: |
+          nohup pnpm --filter @enterprise-platform/frontend dev --host 127.0.0.1 > /tmp/frontend.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/ > /dev/null; then echo "frontend up"; exit 0; fi
+            sleep 2
+          done
+          tail -60 /tmp/frontend.log
+          exit 1
+
+      - name: Run Playwright E2E (login/permission, tenant, workflow/form, CRM/report, billing)
+        run: pnpm e2e
+
+      - name: Upload Playwright artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            e2e/test-results/
+            e2e/playwright-report/
+          retention-days: 7

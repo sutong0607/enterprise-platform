@@ -1,0 +1,16 @@
+$ pnpm --filter @enterprise-platform/e2e test
+$ playwright test
+
+Running 7 tests using 1 worker
+
+(node:82085) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 specs/auth.spec.ts:16:3 › 主流程 · 登录与权限 › 管理员通过真实登录页（图形验证码）登录并进入计费页面 (2.6s)
+  ✓  2 specs/auth.spec.ts:27:3 › 主流程 · 登录与权限 › 无权限角色被后端 403 拒绝，管理员仍可访问计费接口 (529ms)
+  ✓  3 specs/billing.spec.ts:24:3 › 主流程 · 计费全链路 › 套餐 → 订阅 → 用量 → 账单 → 发票 → 支付回调 → 退款（幂等） (634ms)
+  ✓  4 specs/crm-report.spec.ts:14:3 › 主流程 · CRM 与报表 › 创建客户 → 数据集参数查询 → 看板发布 → 查看返回客户数据 (347ms)
+  ✓  5 specs/tenant-isolation.spec.ts:43:3 › 主流程 · 多租户隔离 › 租户 1 管理员不可见/不可读租户 2 用户；tenantCode 登录进入租户 2 (408ms)
+  ✓  6 specs/ui-smoke.spec.ts:9:3 › 主流程 · 前端关键页面可访问性 › 登录后可打开 CRM / 流程 / 表单 / 报表 / 计费页面且无 5xx (9.3s)
+  ✓  7 specs/workflow-form.spec.ts:14:3 › 主流程 · 表单引擎 + 审批流 › 表单定义发布 → 表单校验拦截 → 发起审批 → 审批通过 (261ms)
+
+  7 passed (15.5s)

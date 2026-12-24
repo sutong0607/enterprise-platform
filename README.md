@@ -1,6 +1,6 @@
 # Enterprise Platform
 
-多租户运营管理平台。**Stage 0（仓库与骨架）… Stage 11（报表与数据看板）与 Stage 12（12-1 搜索 / 开放平台 / 知识库，12-2 计费）已完成**：当前有可运行的后端认证/RBAC/字典/参数/日志/文件/消息/审批流/表单/CRM/报表与看板/统一搜索/开放平台/知识库/轻量调度 API 与 WebSocket 通知、带登录/动态路由/按钮权限/管理页面的 Vue 3 后台（含 X6 流程设计器、简化表单设计器/动态渲染器、CRM 页面/看板、数据集 SQL 编辑器、ECharts 拖拽看板设计器与订阅页、⌘K 全局搜索、开放平台应用/Webhook 管理、Markdown 知识库、计费中心）、V1–V13 数据库迁移与统一的基础设施层；后续阶段见 STAGES，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）… Stage 11（报表与数据看板）与 Stage 12（12-1 搜索 / 开放平台 / 知识库，12-2 计费）与 Stage 13（工程化与上线：测试/CI/CD/可观测/部署）已完成**：当前有可运行的后端认证/RBAC/字典/参数/日志/文件/消息/审批流/表单/CRM/报表与看板/统一搜索/开放平台/知识库/轻量调度 API 与 WebSocket 通知、带登录/动态路由/按钮权限/管理页面的 Vue 3 后台（含 X6 流程设计器、简化表单设计器/动态渲染器、CRM 页面/看板、数据集 SQL 编辑器、ECharts 拖拽看板设计器与订阅页、⌘K 全局搜索、开放平台应用/Webhook 管理、Markdown 知识库、计费中心）、V1–V13 数据库迁移与统一的基础设施层；后续阶段见 STAGES，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
@@ -227,23 +227,31 @@ Access Token 只在 Pinia 内存；Refresh Token 只在 sessionStorage；F5 会�
 登录后“系统管理”下可使用用户/部门/角色/菜单/字典/参数配置/审计日志/登录日志页面（页面菜单与按钮仍由 `/auth/me` 驱动）。
 `/system/users` 列表受 `@DataScope` 约束；其他管理列表仍为 `@PreAuthorize` + tenant 归属校验。
 
-## 验证命令
+## 验证命令（Stage 13）
 
 ```bash
-# 后端格式化门禁 + 测试（124 个测试；H2 test profile，Flyway 在测试中关闭，不依赖外部 Redis；Stage 12-2 新增 5 个集成 + 1 个调度测试）
-mvn -B -ntp -f backend/pom.xml spotless:check test
+# 后端：Spotless 检查 + 单测 127 + JaCoCo 聚合报告（H2 test profile，不依赖外部 Redis）
+mvn -B -ntp -f backend/pom.xml verify
+node scripts/check-backend-coverage.mjs                 # 核心模块行覆盖 ≥70% 门禁（common/iam/workflow/form/crm/billing）
 
-# 前端单测、lint、格式检查、类型检查 + 构建
-pnpm --filter @enterprise-platform/frontend test
+# 后端集成（真实 MySQL 8.4 + Redis 7；Testcontainers 或 IT_* 环境变量；默认 mvn test 不跑）
+mvn -B -ntp -f backend/pom.xml -pl admin-api -am -Pit test-compile failsafe:integration-test failsafe:verify \
+  -Dit.test=Stage13TestcontainersIT -Dfailsafe.failIfNoSpecifiedTests=false
+
+# 前端：单测 33 files / 145 tests + 核心覆盖率门禁（lines≥70%）+ lint / format / 构建
+pnpm --filter @enterprise-platform/frontend test:coverage
 pnpm --filter @enterprise-platform/frontend lint
 pnpm --filter @enterprise-platform/frontend format:check
 pnpm --filter @enterprise-platform/frontend build
+
+# 真实栈 Playwright E2E（先启动 MySQL/Redis/MinIO + 后端 8080 + Vite 5173；见 e2e/README.md）
+pnpm e2e
 ```
 
-CI 由两个独立 workflow 组成：
-
-- [.github/workflows/backend.yml](./.github/workflows/backend.yml)：`mvn spotless:check` + `mvn test`
-- [.github/workflows/frontend.yml](./.github/workflows/frontend.yml)：ESLint + Prettier 检查 + `pnpm test`（Vitest）+ `pnpm build`
+CI/CD 使用统一流水线 [.github/workflows/ci.yml](./.github/workflows/ci.yml)（Stage 13 替代旧 backend.yml/frontend.yml）：
+`backend`（Spotless + 127 单测 + JaCoCo aggregate + 覆盖率门禁）→ `frontend`（lint / format / test:coverage / build）→ `integration`（service containers mysql:8.4 + redis:7）→ `docker`（多阶段镜像构建 + Trivy 安全扫描 + main 推 GHCR）→ `e2e`（仅 `workflow_dispatch` 且 `run_e2e=true` 按需）。
+部署与可观测：`docker-compose.prod.yml`（+ `docker-compose.tls.yml`）、`deploy/nginx/`、`deploy/k8s/`（可选）、`deploy/monitoring/`（Prometheus 告警 + Grafana 看板）；详见
+[docs/stage13-cicd-observability.md](./docs/stage13-cicd-observability.md)、[docs/stage13-release-checklist.md](./docs/stage13-release-checklist.md)、[docs/stage13-acceptance.md](./docs/stage13-acceptance.md)。
 
 ## 自测入口（dev/test）
 
@@ -293,6 +301,7 @@ CI 由两个独立 workflow 组成：
 - Stage 11：V11（`report_dataset`/`report_access_rule`/`report_dashboard`/`report_widget`/`report_subscription`/`report_snapshot`；V4 的 14 个 `report:*` 重命名为 `rpt:*` + 新增 6 个 `rpt:*` 权限（5133–5138）；新菜单 1141–1149）；`module-report` 数据集（SELECT-only 护栏/租户谓词注入/参数绑定/超时/行上限/缓存）、行列权限（ALL/SELF/DEPT 子树/CUSTOM + 隐藏列）、`REPORT_DB_*` 可选只读数据源、ECharts 看板（5 类组件/拖拽设计器/预览/发布/分享/角色可见/缓存）、定时订阅（`sys_job` + `report.subscription` + 快照 + 通知中心）、Excel/PDF 导出；前端 `views/report/*`（数据集/看板设计器/看板浏览/订阅）与 `ReportChart`；后端 **113 tests**（102+11）、前端 **21 files / 88 tests**（18/79+9），真实 API E2E **131/131** + UI smoke **28/28** PASS（13 张截图）；报告 [docs/stage11-acceptance.md](./docs/stage11-acceptance.md)、设计 [docs/stage11-report.md](./docs/stage11-report.md)。
 - Stage 12-1：V12（9 表 `search_document` FULLTEXT ngram / `open_app` / `open_oauth_code` / `open_oauth_token` / `open_webhook` / `open_webhook_delivery` / `kb_space` / `kb_doc` / `kb_doc_version`；新增 20 权限 5139–5158 + 5 菜单，role1 158 权限 / 154 菜单）；`module-search`（SearchEngine / MySQL FULLTEXT + 可选 ES 回退 / after-commit 索引 / `search:global:use` / rebuild / 权限码+数据范围+KB ACL 过滤）；`module-open`（AppKey/Secret AES-GCM、签名+timestamp+nonce 防重放、Redis 限流、OAuth2 授权码、Webhook 签名/重试/日志、公开 /open/docs）；`module-kb`（Markdown 文档树、DRAFT/PUBLISHED、只追加版本+回滚、空间/角色/文档可见性）；前端 `GlobalSearch` + `views/open/{app,webhook}` + `views/kb`；后端 **118 tests**（113+5）、前端 **24 files / 94 tests**（21/88+6），真实 API E2E **68/68** + UI smoke **21/21** PASS（14 张截图）；报告 [docs/stage12a-acceptance.md](./docs/stage12a-acceptance.md)、设计 [docs/stage12a-search-open-kb.md](./docs/stage12a-search-open-kb.md)。
 - Stage 12-2：V13（11 表 `billing_plan`/`billing_plan_quota`/`billing_subscription`/`billing_subscription_quota`/`billing_usage`/`billing_bill`/`billing_bill_item`/`billing_invoice`/`billing_payment`/`billing_payment_callback_log`/`billing_event`；`billing:bill:list` 复用 5114，新增 20 权限 5159–5167、5169–5179，复用/改名菜单 1121 + 新增 10 行 → 权限 178 / 有效菜单 164）；`module-billing` 套餐/订阅状态机/用量配额/账单周期/发票 PDF/支付回调 HMAC+timestamp+nonce+唯一幂等/退款/`billing_event` 流水/审计；后端 **124 tests**（118+6）、前端 **28 files / 109 tests**（24/94+4 files/15），真实 API E2E **58/58** + UI smoke **22/22** PASS（16 张截图）；报告 [docs/stage12b-acceptance.md](./docs/stage12b-acceptance.md)、设计 [docs/stage12b-billing.md](./docs/stage12b-billing.md)。
+- Stage 13：工程化与上线 —— JaCoCo 核心模块行覆盖 **≥70%**（common 89.0% / iam 90.0% / workflow 90.8% / form 80.8% / crm 88.4% / billing 85.0%；全后端 84.5%）、Vitest 核心口径 **lines 79.76%**；后端 **127 tests**、前端 **33 files / 145 tests**（基线 124 / 28 files 109 全保留）；Testcontainers（MySQL 8.4 + Redis 7）集成 **6/6**；Playwright `e2e/` **7/7**（登录/权限、租户隔离、审批流+表单、CRM、报表、计费全链路）；统一 GitHub Actions（lint→单测→集成→镜像→Trivy→E2E 按需）；多阶段 Dockerfile + `docker-compose.prod.yml` + Nginx（HTTPS 模板/gzip/缓存/SPA/反代/安全头）+ 可选 K8s；Actuator + Micrometer + Prometheus `/actuator/prometheus` + 自定义慢 SQL/调度/回调指标 + traceId 贯穿（Nginx→后端→DB/审计→ECS JSON 日志）+ Grafana 15 panel 看板 + 10 条告警（promtool 单测触发）；Sentry（DSN 未配置禁用）/Web Vitals/Source Map 说明；**本阶段无新 DDL**（V1–V13 冻结）。实测：observability 11/11、prod-profile 5/5、Nginx TLS 4/4、备份恢复/回滚演练 7/7。报告 [docs/stage13-acceptance.md](./docs/stage13-acceptance.md)、设计 [docs/stage13-cicd-observability.md](./docs/stage13-cicd-observability.md)、上线清单 [docs/stage13-release-checklist.md](./docs/stage13-release-checklist.md)、证据 `docs/evidence/stage13/`。
 - 当前边界：`@DataScope` 已接入 CRM（客户/商机及子表）与 `/system/users` **list()**，其他管理列表仍是 `@PreAuthorize` + tenant（不做 dataScope）；
   用户/角色/菜单/部门列表仍为后端 List（前端客户端筛选/分页）；`DictSelect`/`DictTag` 页面需 `system:dictdata:list`；
   未命中 componentPath 的菜单（如租户管理、权限点管理等）仍落到 `RoutePlaceholder`；文件/消息的已知边界见 `docs/stage7-acceptance.md` §I；审批流边界（DAG 无结构环/无并行网关、DSL 无函数、设计器不持久化坐标、超时调度单实例轻量、事件为进程内 Spring 事件）见 `docs/stage8-workflow.md` §11。
