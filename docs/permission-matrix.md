@@ -1,6 +1,6 @@
 # 权限矩阵 · Stage 4（RBAC / 组织 / 菜单 / 数据范围）
 
-> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24；Stage 7 更新：2026-12-24；Stage 8 更新：2026-12-24；Stage 9 更新：2026-12-24（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
+> 基准日期：2026-12-23（Asia/Shanghai）；Stage 6 更新：2026-12-24；Stage 7 更新：2026-12-24；Stage 8 更新：2026-12-24；Stage 9 更新：2026-12-24；Stage 11 更新：2026-12-25（Asia/Shanghai）。权限、菜单与角色的**唯一数据库来源**分别是
 > `sys_permission`、`sys_menu` / `sys_role_menu`、`sys_role` / `sys_user_role` / `sys_role_permission`。
 > 本文档是设计基线，不替代数据库。
 >
@@ -29,7 +29,7 @@
 
 | 角色 / 类别 | 来源 | data_scope | 权限点 | 菜单 |
 | --- | --- | --- | --- | --- |
-| `SUPER_ADMIN` | V4 种子 + V6 追加 + V7 追加 + V9 追加 | `1` ALL | 128 / 128 全部权限（含全部 43 个 `system:*`、20 个 `ops:*`、7 个 `form:*`、15 个 `workflow:*`） | 全部 134 个有效菜单节点 |
+| `SUPER_ADMIN` | V4 种子 + V6/V7/V9/V10/V11 追加 | `1` ALL | 138 / 138 全部权限（含 43 个 `system:*`、20 个 `ops:*`、7 个 `form:*`、15 个 `workflow:*`、22 个 `crm:*`、20 个 `rpt:*`） | 全部 149 个有效菜单节点 |
 | 新建角色（不传 dataScope，不配授权） | `POST /system/roles` 默认 | `4` SELF | 0（需显式调用授权接口） | 0（需显式分配菜单） |
 | Stage 4 数据范围验收角色（`S4RT-*_SCOPE_{ALL,DEPT,CHILD,SELF,CUSTOM}`） | 验收 API 创建，仅 demo 登录用 | 1 / 2 / 3 / 4 / 5 | 0（demo 接口仅要求 authenticated）；用于证明结果集差异 | 无需菜单 |
 | Stage 4 授权缓存验收角色（`S4RT-*_GRANT`） | 验收 API 创建 | `4` SELF | 初始 0；grant 后 `system:user:list`，revoke 后回到 0 | 无 |
@@ -145,8 +145,8 @@
   `F` 按钮节点沿用 `permissionCode`（旧契约）并新增 `perms` 别名；`/system/menus` 额外返回 `redirect,status`。
 - 角色分配菜单使用 `PUT /system/roles/{id}/menus` 或 `/assign` 的 `menuIds`；菜单与权限**分别**分配，若只给菜单
   不给 `sys_role_permission` 中对应权限码，带该权限码的菜单/按钮不会出现在 `/auth/me`（已有集成测试覆盖）。
-- `SUPER_ADMIN` 的 **140 个有效菜单 / 132 个权限**来自 V4 种子 + V6/V7/V9/V10 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单；V7 新增 3 个 `ops` 权限与 3 个菜单：1129 通知设置 C、1130/1131 文件恢复/彻底删 F；V9 新增 3 个权限（`form:instance:list`、`form:instance:detail`、`workflow:task:editform`）与 3 个菜单：1132 表单实例 C、1133 详情 F、1134 修改表单 F）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
-  权限成立（`sys_menu` deleted=0 计 140；表内总行 149，另 9 个是 Stage 4–6 验收的软删菜单）。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
+- `SUPER_ADMIN` 的 **149 个有效菜单 / 138 个权限**来自 V4 种子 + V6/V7/V9/V10/V11 追加（V6 新增 4 个 `system:dictdata:*` 权限与 3 个字典项 F 菜单；V7 新增 3 个 `ops` 权限与 3 个菜单：1129 通知设置 C、1130/1131 文件恢复/彻底删 F；V9 新增 3 个权限（`form:instance:list`、`form:instance:detail`、`workflow:task:editform`）与 3 个菜单：1132 表单实例 C、1133 详情 F、1134 修改表单 F；V10 新增 4 个 `crm:*` 权限与 6 个 CRM 菜单；**V11 把 V4 的 14 个 `report:*` 重命名为 `rpt:*`，新增 6 个 `rpt:*` 权限与 9 个报表菜单**）；`/auth/me` 的 role_menu → permission_code 双过滤对它的全量
+  权限成立（`sys_menu` deleted=0 计 149；表内总行 158，另 9 个是 Stage 4–6 验收的软删菜单）。`/system/roles/{id}` 详情返回 `menuIds`、`permissionIds`、`deptIds`，用于前端权限树回显。
 
 ## 5. 缓存失效与租户校验
 
@@ -163,10 +163,10 @@
 - `sys_user` 已有 `UNIQUE (tenant_id, username)`（Stage 1 的 `uk_user_tenant_username`）；本阶段未新增重复约束，
   并在登录查询/测试中按 `(tenant_id, username)` 使用它。
 
-## 6. 完整权限点清单（132 个，按 module）
+## 6. 完整权限点清单（138 个，按 module）
 
 > `SUPER_ADMIN` 拥有下表全部；其他角色只应通过 `/system/roles/{id}/permissions` 显式授予。权限码格式始终
-> `module:resource:action`。Stage 4 基线 118 个；Stage 6 V6 新增 4 个 `system:dictdata:*`（122）；Stage 7 V7 新增 3 个：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`（125）；**Stage 9 V9 新增 3 个：`form:instance:list`、`form:instance:detail`、`workflow:task:editform`（128）**；**Stage 10 V10 新增 4 个 crm 权限：`crm:customer:import`、`crm:customer:transfer`、`crm:opportunity:stage`、`crm:opportunity:approval`（132）**，均授予 `SUPER_ADMIN`。
+> `module:resource:action`。Stage 4 基线 118 个；Stage 6 V6 新增 4 个 `system:dictdata:*`（122）；Stage 7 V7 新增 3 个：`ops:file:restore`、`ops:file:purge`、`ops:notification:settings`（125）；**Stage 9 V9 新增 3 个：`form:instance:list`、`form:instance:detail`、`workflow:task:editform`（128）**；**Stage 10 V10 新增 4 个 crm 权限：`crm:customer:import`、`crm:customer:transfer`、`crm:opportunity:stage`、`crm:opportunity:approval`（132）**；**Stage 11 V11 将 V4 的 14 个 `report:*` 占位码统一重命名为 `rpt:*`，并新增 6 个 `rpt:*` 能力权限（138）**，均授予 `SUPER_ADMIN`。
 
 | module | 数量 | 权限码 |
 | --- | --- | --- |
@@ -177,7 +177,7 @@
 | knowledge | 4 | `knowledge:document:create`, `knowledge:document:delete`, `knowledge:document:list`, `knowledge:document:update` |
 | openplatform | 4 | `openplatform:app:create`, `openplatform:app:delete`, `openplatform:app:list`, `openplatform:app:update` |
 | ops | 20 | `ops:file:delete`, `ops:file:download`, `ops:file:list`, `ops:file:purge`, `ops:file:restore`, `ops:file:upload`, `ops:job:create`, `ops:job:delete`, `ops:job:execute`, `ops:job:list`, `ops:job:log`, `ops:job:update`, `ops:notification:list`, `ops:notification:read`, `ops:notification:send`, `ops:notification:settings`, `ops:template:create`, `ops:template:delete`, `ops:template:list`, `ops:template:update` |
-| report | 14 | `report:dashboard:create`, `report:dashboard:delete`, `report:dashboard:list`, `report:dashboard:share`, `report:dashboard:update`, `report:dataset:create`, `report:dataset:delete`, `report:dataset:execute`, `report:dataset:list`, `report:dataset:update`, `report:subscription:create`, `report:subscription:delete`, `report:subscription:list`, `report:subscription:update` |
+| report | 20 | `rpt:dashboard:create`, `rpt:dashboard:delete`, `rpt:dashboard:list`, `rpt:dashboard:publish`, `rpt:dashboard:share`, `rpt:dashboard:update`, `rpt:dashboard:view`, `rpt:dataset:create`, `rpt:dataset:delete`, `rpt:dataset:execute`, `rpt:dataset:list`, `rpt:dataset:rule`, `rpt:dataset:update`, `rpt:export:excel`, `rpt:export:pdf`, `rpt:subscription:create`, `rpt:subscription:delete`, `rpt:subscription:list`, `rpt:subscription:run`, `rpt:subscription:update` |
 | search | 1 | `search:global:query` |
 | system | 43 | `system:audit:export`, `system:audit:list`, `system:config:create`, `system:config:delete`, `system:config:list`, `system:config:update`, `system:dept:create`, `system:dept:delete`, `system:dept:list`, `system:dept:update`, `system:dict:create`, `system:dict:delete`, `system:dict:list`, `system:dict:update`, `system:dictdata:create`, `system:dictdata:delete`, `system:dictdata:list`, `system:dictdata:update`, `system:loginlog:export`, `system:loginlog:list`, `system:menu:create`, `system:menu:delete`, `system:menu:list`, `system:menu:update`, `system:permission:create`, `system:permission:delete`, `system:permission:list`, `system:permission:update`, `system:role:assign`, `system:role:create`, `system:role:delete`, `system:role:list`, `system:role:update`, `system:tenant:create`, `system:tenant:delete`, `system:tenant:list`, `system:tenant:update`, `system:user:create`, `system:user:delete`, `system:user:export`, `system:user:list`, `system:user:reset`, `system:user:update` |
 | workflow | 15 | `workflow:definition:create`, `workflow:definition:delete`, `workflow:definition:list`, `workflow:definition:publish`, `workflow:definition:update`, `workflow:instance:cancel`, `workflow:instance:list`, `workflow:instance:start`, `workflow:task:addsign`, `workflow:task:approve`, `workflow:task:editform`, `workflow:task:list`, `workflow:task:reject`, `workflow:task:transfer`, `workflow:task:withdraw` |
@@ -303,3 +303,52 @@
 - **`@DataScope` 边界（未扩散）**：新增 AOP 注解仅在 `module-crm`：`CrmCustomerService`（list/get/exportViews/options/create/update/delete/assign/transfer/batch*/transfers）、`CrmOpportunityService`（list/board/get/create/update/delete/moveStage）、`CrmContactService`/`CrmFollowUpService`/`CrmApprovalService` 的相关方法；`crm_opportunity` 新增 `dept_id` 以支持部门范围；联系人/跟进通过 `CrmScopeSupport.applyCustomerScope` 的 IN 子查询跟随所属客户范围；数据范围角色差异见 `docs/stage10-acceptance.md` §1 F1。没有给其他管理列表加 `@DataScope`。
 - **跨模块**：CRM 的负责人/部门校验与名称走 IAM `UserDirectoryService`；审批发起走 `WorkflowEngineService.start`，回写走 `WorkflowEvent` 监听；不跨模块查表。审计 `@AuditLog(module="crm")` 覆盖全部 CRM 写接口。
 - 完整设计/接口/导入导出/审批联动见 [docs/stage10-crm.md](./stage10-crm.md)；验收见 [docs/stage10-acceptance.md](./stage10-acceptance.md)（API E2E 75/75、UI 27/27、后端 102 tests、前端 18 files / 79 tests）。
+
+
+## 13. Stage 11 追加：报表与数据看板（V11 新增 6 权限 / 9 菜单）
+
+- **Flyway V11**（`V11__report_dashboard.sql`，真实 MySQL version=11 success=1；V1–V10 未改）：新表 `report_dataset`、
+  `report_access_rule`、`report_dashboard`、`report_widget`、`report_subscription`、`report_snapshot`（均含 tenant/审计/
+  逻辑删/乐观锁；表索引 ≤2）；无手改库。
+- **权限码标准化**：V4 种子的 14 个 `report:*` 占位权限在 V11 以 `UPDATE sys_permission` / `UPDATE sys_menu` 统一改成
+  **`rpt:*`**（权限 ID 5095–5108、role1 既有授权与菜单元数据不变；`report:*` 已为 0）；**新增 6 个**（5133–5138）：
+  `rpt:dataset:rule`（行列权限配置）、`rpt:dashboard:view`（看板浏览）、`rpt:dashboard:publish`（发布）、
+  `rpt:subscription:run`（立即运行）、`rpt:export:excel`、`rpt:export:pdf`；role1 授 role_permission 133–138。
+- **新菜单 9 个**（1141–1149，role1 role_menu 141–149）：1141 看板设计器 C（hidden `/report/dashboard/design` →
+  `report/dashboard/design`，`rpt:dashboard:list`，父 1100）、1142 看板浏览 C（hidden `/report/dashboard/view` →
+  `report/dashboard/view`，`rpt:dashboard:view`，父 1100）、1143 发布 F（1106，`rpt:dashboard:publish`）、
+  1144/1145 导出 Excel/PDF F（1106，`rpt:export:excel/pdf`）、1146 行列权限 F（1101，`rpt:dataset:rule`）、
+  1147 立即运行 F（1111，`rpt:subscription:run`）、1148/1149 数据集页导出 Excel/PDF F（1101，`rpt:export:*`）。
+- **真实库计数**：`sys_permission` **138**（`rpt:*` 20，其余模块不变）、有效菜单 **149**；role1 权限 138 / 菜单 149；
+  `sys_menu` 表内 158 行（9 个历史软删）；`report:*` 0。
+- **接口权限映射**（全部 `@PreAuthorize` + 显式 tenant；`@DataScope` **未用于 report**，行列权限是 report 自己的
+  `report_access_rule` 语义）：
+
+| 能力 | 权限点 |
+| --- | --- |
+| 数据集列表/详情 `GET /report/datasets`、`/{id}` | `rpt:dataset:list` |
+| 数据集新增 / 修改 / 删除 | `rpt:dataset:create` / `rpt:dataset:update` / `rpt:dataset:delete` |
+| 数据集参数化执行 `POST /report/datasets/{id}/test-run` | `rpt:dataset:execute` |
+| 行列权限配置 `GET/PUT /report/datasets/{id}/rules` | `rpt:dataset:rule` |
+| 看板列表/详情 `GET /report/dashboards`、`/{id}` | `rpt:dashboard:list` |
+| 看板新增 / 修改 / 保存组件 / 删除 | `rpt:dashboard:create` / `update` / `delete` |
+| 发布 / 下线 | `rpt:dashboard:publish` |
+| 分享开关/生成 token | `rpt:dashboard:share` |
+| 可浏览列表 / 浏览（viewer）/ 分享 token 查看 | `hasAnyAuthority('rpt:dashboard:view','rpt:dashboard:list')`（view 还要求 PUBLISHED + 角色可见；share token 跳过角色可见） |
+| 设计预览（含未保存组件 `POST /report/dashboards/preview`） | `hasAnyAuthority('rpt:dashboard:update','rpt:dashboard:create')` |
+| 订阅列表/详情/运行记录 | `rpt:subscription:list` |
+| 订阅新增 / 修改 / 删除 | `rpt:subscription:create` / `update` / `delete` |
+| 立即运行 | `rpt:subscription:run` |
+| 导出 Excel / PDF | `rpt:export:excel` / `rpt:export:pdf` |
+| `/report/options`（角色/用户/数据集/看板 + dataSource） | `hasAnyAuthority('rpt:dataset:list','rpt:dashboard:list','rpt:subscription:list')` |
+
+- **行/列权限**：`report_access_rule` 按 `dataset_id × role_id` 配置 `ALL/SELF/DEPT/CUSTOM`（行过滤 `:currentUserId` /
+  `:userDeptIds` 子树 / CUSTOM 表达式）与 `hidden_columns`；无规则默认放开，有规则但角色未命中 403，命中规则 OR 合并，
+  隐藏列并集。与 `@DataScope`（CRM/用户列表）相互独立，未改任何既有 `@DataScope` 使用点。
+- **跨模块**：订阅调度复用 `module-message` 的 `JobService` / `JobScheduler` / `JobHandler` / `NotificationService`
+  （每条订阅一条 `sys_job`，`invoke_target=report.subscription`，`job_group=REPORT_SUBSCRIPTION`）；用户/角色/部门解析走
+  IAM `UserDirectoryService`（Stage 11 新增 `findRoleIds` / `findActiveUserIdsByRoleId` / `findActiveUserIdsByEmail` /
+  `listActiveRoles`）。`SysJobEntity.nextRunAt` 增加 update strategy ALWAYS（禁用任务时清 `next_run_at` 的真实缺陷修复）。
+- 完整设计（SQL 护栏 / 租户谓词注入 / 只读数据源 / 看板/ECharts / 订阅快照 / 导出）见
+  [docs/stage11-report.md](./stage11-report.md)；验收见 [docs/stage11-acceptance.md](./stage11-acceptance.md)
+  （API E2E **131/131**、UI smoke **28/28**、后端 **113 tests**、前端 **21 files / 88 tests**）。

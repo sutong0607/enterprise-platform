@@ -1,5 +1,7 @@
 package com.enterprise.platform.message.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
@@ -13,7 +15,11 @@ public class SysJobEntity extends BaseMessageEntity {
   private String misfirePolicy;
   private Integer concurrentFlag;
   private Integer status;
+
+  /** Always written on update so disabling a job clears next_run_at. */
+  @TableField(updateStrategy = FieldStrategy.ALWAYS)
   private LocalDateTime nextRunAt;
+
   private LocalDateTime lastRunAt;
   private Integer retryCount;
   private Integer retryIntervalSeconds;

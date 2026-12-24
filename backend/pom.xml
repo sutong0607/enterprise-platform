@@ -31,6 +31,7 @@
     <module>module-workflow</module>
     <module>module-form</module>
     <module>module-crm</module>
+    <module>module-report</module>
     <module>admin-api</module>
   </modules>
 
@@ -80,6 +81,11 @@
       <dependency>
         <groupId>com.enterprise.platform</groupId>
         <artifactId>module-crm</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.enterprise.platform</groupId>
+        <artifactId>module-report</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

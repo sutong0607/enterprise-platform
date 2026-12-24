@@ -1,0 +1,1706 @@
+{
+  "stage": "stage11",
+  "rid": "1O0U3F",
+  "tag": "S11E1O0U3F",
+  "at": "2026-12-24T14:37:20.766Z",
+  "startedAt": "2026-12-24T14:37:05.499Z",
+  "total": 131,
+  "passed": 131,
+  "failed": 0,
+  "checks": [
+    {
+      "item": "setup",
+      "name": "Flyway current version is 11 success=1",
+      "passed": true,
+      "evidence": {
+        "flyway": "11:1"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "six V11 report tables exist",
+      "passed": true,
+      "evidence": {
+        "tables": [
+          "report_access_rule",
+          "report_dashboard",
+          "report_dataset",
+          "report_snapshot",
+          "report_subscription",
+          "report_widget"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "permissions = 138 and rpt capability permissions = 20 (V4 14 renamed + 6 new)",
+      "passed": true,
+      "evidence": {
+        "permCount": 138,
+        "rptPermCount": 20,
+        "reportOld": 0,
+        "rptPerms": [
+          "rpt:dataset:list",
+          "rpt:dataset:create",
+          "rpt:dataset:update",
+          "rpt:dataset:delete",
+          "rpt:dataset:execute",
+          "rpt:dashboard:list",
+          "rpt:dashboard:create",
+          "rpt:dashboard:update",
+          "rpt:dashboard:delete",
+          "rpt:dashboard:share",
+          "rpt:subscription:list",
+          "rpt:subscription:create",
+          "rpt:subscription:update",
+          "rpt:subscription:delete",
+          "rpt:dataset:rule",
+          "rpt:dashboard:view",
+          "rpt:dashboard:publish",
+          "rpt:subscription:run",
+          "rpt:export:excel",
+          "rpt:export:pdf"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "effective menus = role1 menus = 149, role1 permissions = 138",
+      "passed": true,
+      "evidence": {
+        "menuEffective": 149,
+        "role1Menu": 149,
+        "role1Perm": 138
+      }
+    },
+    {
+      "item": "setup",
+      "name": "nine V11 menu nodes exist (designer/viewer + publish/export/rule/run buttons)",
+      "passed": true,
+      "evidence": {
+        "newMenus": [
+          "1141:看板设计器",
+          "1142:看板浏览",
+          "1143:发布",
+          "1144:导出Excel",
+          "1145:导出PDF",
+          "1146:行列权限",
+          "1147:立即运行",
+          "1148:导出Excel",
+          "1149:导出PDF"
+        ]
+      }
+    },
+    {
+      "item": "setup",
+      "name": "SUPER_ADMIN role holds all 20 rpt permissions",
+      "passed": true,
+      "evidence": {
+        "role1Rpt": 20
+      }
+    },
+    {
+      "item": "setup",
+      "name": "admin /auth/me carries 20 rpt permissions and report pages",
+      "passed": true,
+      "evidence": {
+        "myRptCount": 20,
+        "hasDesigner": true,
+        "hasViewer": true
+      }
+    },
+    {
+      "item": "setup",
+      "name": "report datasource is the configured READ-ONLY source (active=report, configured=true)",
+      "passed": true,
+      "evidence": {
+        "active": "report",
+        "configured": true,
+        "url": "jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true",
+        "username": "app"
+      }
+    },
+    {
+      "item": "setup",
+      "name": "backend log identifies the active report datasource",
+      "passed": true,
+      "evidence": {
+        "logLine": "2026-12-24T22:32:10.248+08:00 INFO  [] [main] c.e.p.r.s.ReportDataSourceProvider - Report datasource: report (separate read-only pool, url=jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true, user=a***)"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "dataset created (id/params/fields/timeout/maxRows/cache defaults)",
+      "passed": true,
+      "evidence": {
+        "id": "2136108921815740418",
+        "timeoutSeconds": 15,
+        "maxRows": 1000
+      }
+    },
+    {
+      "item": "F1",
+      "name": "dataset detail returns params + fields + empty rules",
+      "passed": true,
+      "evidence": {
+        "params": [
+          "ownerId:NUMBER:1:false",
+          "namePattern:STRING:null:true"
+        ]
+      }
+    },
+    {
+      "item": "F1",
+      "name": "dataset list search finds the dataset",
+      "passed": true,
+      "evidence": {
+        "total": 1
+      }
+    },
+    {
+      "item": "F1",
+      "name": "parameterised run with default ownerId=1 returns the 2 admin-owned customers",
+      "passed": true,
+      "evidence": {
+        "rowCount": 2,
+        "rows": [
+          "S11E1O0U3F-ADM1",
+          "S11E1O0U3F-ADM2"
+        ]
+      }
+    },
+    {
+      "item": "F1",
+      "name": "result carries columns (label + numeric type), rowCount, maxRows, duration, truncated/cached flags",
+      "passed": true,
+      "evidence": {
+        "columns": [
+          {
+            "name": "customer_no",
+            "label": "客户编号",
+            "type": "STRING"
+          },
+          {
+            "name": "customer_name",
+            "label": "客户名称",
+            "type": "STRING"
+          },
+          {
+            "name": "owner_id",
+            "label": "负责人",
+            "type": "NUMBER"
+          }
+        ],
+        "maxRows": 1000,
+        "durationMs": 0
+      }
+    },
+    {
+      "item": "F1",
+      "name": "explicit ownerId override (bound NUMBER parameter) returns the 3 sales-A customers",
+      "passed": true,
+      "evidence": {
+        "rowCount": 3,
+        "rows": [
+          "S11E1O0U3F-A1",
+          "S11E1O0U3F-A2",
+          "S11E1O0U3F-A3"
+        ]
+      }
+    },
+    {
+      "item": "F1",
+      "name": "missing required parameter namePattern is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "缺少必填参数：客户编号模式"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "NUMBER parameter type mismatch is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "参数值类型不匹配：负责人（NUMBER） -> abc"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "unknown parameter is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "未知参数：unknownKey"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "dataset update persists name/limits/cache",
+      "passed": true,
+      "evidence": {
+        "updated": {
+          "name": "S11E1O0U3F 参数数据集 v2",
+          "timeoutSeconds": 20,
+          "maxRows": 500,
+          "cacheSeconds": 30
+        }
+      }
+    },
+    {
+      "item": "F1",
+      "name": "audit log records dataset-create / dataset-update",
+      "passed": true,
+      "evidence": {
+        "create": 42,
+        "update": 3
+      }
+    },
+    {
+      "item": "F1",
+      "name": "tenant ownership: a dataset moved to tenant 2 is a 404 for tenant 1 admin",
+      "passed": true,
+      "evidence": {
+        "status": 404,
+        "message": "数据集不存在或无权访问"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "deleted dataset returns 404",
+      "passed": true,
+      "evidence": {
+        "status": 404,
+        "message": "数据集不存在或无权访问"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "no-permission user cannot create a dataset (403)",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "无访问权限"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "no-permission user cannot test-run a dataset (403)",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "无访问权限"
+      }
+    },
+    {
+      "item": "F1",
+      "name": "dataset-level controls verified (CRUD, parameter binding, defaults, required/type/unknown, audit, tenant 404)",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F2",
+      "name": "multi-statement / stacked DDL is rejected (semicolon)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 只允许单条语句，禁止分号和多语句"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "SQL comment is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 不允许包含注释"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "block comment is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 不允许包含注释"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "DML DELETE is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 仅允许只读 SELECT，禁止的关键字/函数：DELETE"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "DML UPDATE is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 仅允许只读 SELECT，禁止的关键字/函数：UPDATE"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "UNION is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 仅允许只读 SELECT，禁止的关键字/函数：UNION"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "sub-query is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 只允许一条平铺 SELECT，不支持子查询/UNION/WITH"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "sensitive table (sys_user) is denied",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "数据表禁止用于报表查询（敏感/系统表白名单外）：sys_user"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "denied system table (sys_tenant) is denied",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "数据表禁止用于报表查询（敏感/系统表白名单外）：sys_tenant"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "table outside the prefix whitelist is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "数据表不在允许的表前缀白名单中：unknown_table（允许前缀：crm_, sys_）"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "string interpolation ${} is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "不允许在 SQL 中使用 ${} 字符串拼接，请改用 :参数名 占位符绑定"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "dangerous function SLEEP is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 仅允许只读 SELECT，禁止的关键字/函数：SLEEP"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "undeclared named parameter is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 使用了未定义参数：:notDeclared"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "SELECT without FROM is rejected",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SELECT 必须包含 FROM 数据表"
+      }
+    },
+    {
+      "item": "F2",
+      "name": "SQL injection payload in a bound parameter returns 0 rows (parameter is never concatenated)",
+      "passed": true,
+      "evidence": {
+        "rowCount": 0
+      }
+    },
+    {
+      "item": "F2",
+      "name": "the same dataset returns the exact match for a normal parameter value",
+      "passed": true,
+      "evidence": {
+        "rowCount": 1
+      }
+    },
+    {
+      "item": "F2",
+      "name": "tenant_id predicate is injected for every table: OR 1=1 cannot leak tenant 2 rows",
+      "passed": true,
+      "evidence": {
+        "rowCount": 172,
+        "t1Count": 172,
+        "t2Count": 1,
+        "tenantIds": [
+          1
+        ]
+      }
+    },
+    {
+      "item": "F2",
+      "name": "tenant 2 fixture is not visible in the dataset result",
+      "passed": true,
+      "evidence": {
+        "sample": [
+          "S4RT-040806-C3",
+          "S4RT-040806-C4"
+        ]
+      }
+    },
+    {
+      "item": "F2",
+      "name": "SQL guard rejects DDL/DML, comments, multi statements, sub-queries/UNION, denied tables, interpolation and dangerous functions",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F3",
+      "name": "dataset without rules: admin sees all 7 tenant-1 tagged rows with remark visible",
+      "passed": true,
+      "evidence": {
+        "rowCount": 7,
+        "columns": [
+          "customer_no",
+          "customer_name",
+          "owner_id",
+          "dept_id",
+          "remark"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "three per-role rules saved (ALL/SELF/DEPT) with role names + hidden columns",
+      "passed": true,
+      "evidence": {
+        "rules": [
+          "超级管理员:ALL:-:remark",
+          "S11 1O0U3F 销售A:SELF:c.owner_id:remark",
+          "S11 1O0U3F 销售B:DEPT:c.dept_id:"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "audit log records dataset-rules-save",
+      "passed": true,
+      "evidence": {
+        "count": 7
+      }
+    },
+    {
+      "item": "F3",
+      "name": "ALL rule (admin role 1): all 7 rows, hidden column remark removed from columns and row keys",
+      "passed": true,
+      "evidence": {
+        "rowCount": 7,
+        "columns": [
+          "customer_no",
+          "customer_name",
+          "owner_id",
+          "dept_id"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "SELF rule (sales A): only the 3 rows with owner_id=current user; remark hidden",
+      "passed": true,
+      "evidence": {
+        "rowCount": 3,
+        "customers": [
+          "S11E1O0U3F-A1",
+          "S11E1O0U3F-A2",
+          "S11E1O0U3F-A3"
+        ],
+        "columns": [
+          "customer_no",
+          "customer_name",
+          "owner_id",
+          "dept_id"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "DEPT rule (sales B): own department + child department rows (2), remark visible (not hidden for role B)",
+      "passed": true,
+      "evidence": {
+        "rowCount": 2,
+        "customers": [
+          "S11E1O0U3F-B1",
+          "S11E1O0U3F-B2"
+        ],
+        "columns": [
+          "customer_no",
+          "customer_name",
+          "owner_id",
+          "dept_id",
+          "remark"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "user whose roles match no rule is denied (403)",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "当前角色未配置该数据集的行级权限，无法查询"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "execute-only user cannot read rule configuration (403)",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "无访问权限"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "CUSTOM rule binds :currentUserId and :userDeptIds (subtree): 2 rows and merged hidden remark",
+      "passed": true,
+      "evidence": {
+        "rowCount": 2,
+        "customers": [
+          "S11E1O0U3F-B1",
+          "S11E1O0U3F-B2"
+        ],
+        "columns": [
+          "customer_no",
+          "customer_name",
+          "owner_id",
+          "dept_id"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "changing rules changes the result for the same dataset per role (admin sees 7 with remark)",
+      "passed": true,
+      "evidence": {
+        "rowCount": 7,
+        "columns": [
+          "customer_no",
+          "customer_name",
+          "owner_id",
+          "dept_id",
+          "remark"
+        ]
+      }
+    },
+    {
+      "item": "F3",
+      "name": "rule referencing an unknown role is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "角色不存在或已停用：999999"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "SELF rule without rowColumn is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "行过滤列必须是列名或 别名.列名 形式：null"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "CUSTOM rule with stacked SQL is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "SQL 只允许单条语句，禁止分号和多语句"
+      }
+    },
+    {
+      "item": "F3",
+      "name": "rejected rule saves do not wipe the previously saved rules (transactional replace)",
+      "passed": true,
+      "evidence": {
+        "rules": 2
+      }
+    },
+    {
+      "item": "F3",
+      "name": "empty rules list restores default: execute-permitted user C can now query all 7 rows",
+      "passed": true,
+      "evidence": {
+        "rowCount": 7
+      }
+    },
+    {
+      "item": "F4",
+      "name": "dashboard created as DRAFT with 5 widgets (METRIC/LINE/BAR/PIE/TABLE) and dataset names",
+      "passed": true,
+      "evidence": {
+        "id": "2136108925582225409",
+        "status": "DRAFT",
+        "widgets": [
+          "METRIC:S11E1O0U3F 看板指标数据:3x2@0,0",
+          "LINE:S11E1O0U3F 看板图表数据:9x4@3,0",
+          "BAR:S11E1O0U3F 看板图表数据:6x4@0,4",
+          "PIE:S11E1O0U3F 看板图表数据:6x4@6,4",
+          "TABLE:S11E1O0U3F 行列权限数据集:12x4@0,8"
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "widget layout positions/sizes persisted",
+      "passed": true,
+      "evidence": {
+        "layout": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "w": 9,
+            "h": 4
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "w": 6,
+            "h": 4
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "w": 6,
+            "h": 4
+          },
+          {
+            "x": 0,
+            "y": 8,
+            "w": 12,
+            "h": 4
+          }
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "dashboard list search returns widgetCount=5",
+      "passed": true,
+      "evidence": {
+        "total": 1,
+        "widgetCount": 5
+      }
+    },
+    {
+      "item": "F4",
+      "name": "DRAFT dashboard is not in the browser available list",
+      "passed": true,
+      "evidence": {
+        "availableCount": 1
+      }
+    },
+    {
+      "item": "F4",
+      "name": "designer ad-hoc preview returns the metric result (COUNT of admin-owned customers)",
+      "passed": true,
+      "evidence": {
+        "expectedMetric": 15,
+        "actual": {
+          "total": 15,
+          "owner_sum": 15
+        }
+      }
+    },
+    {
+      "item": "F4",
+      "name": "saved dashboard preview: 5 results, no errors, metric matches, line/bars/pie/table data present",
+      "passed": true,
+      "evidence": {
+        "metric": 15,
+        "lineRows": 4,
+        "tableRows": 7,
+        "sources": [
+          "report",
+          "report",
+          "report",
+          "report",
+          "report"
+        ],
+        "cached": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "periodic refresh metadata is stored (refreshSeconds=30)",
+      "passed": true,
+      "evidence": {
+        "refreshSeconds": 30
+      }
+    },
+    {
+      "item": "F4",
+      "name": "publish changes status to PUBLISHED and sets publishedAt",
+      "passed": true,
+      "evidence": {
+        "status": "PUBLISHED",
+        "publishedAt": "2026-12-24 22:37:09.584"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "published dashboard appears in the browser list for admin",
+      "passed": true,
+      "evidence": {
+        "availableCount": 2
+      }
+    },
+    {
+      "item": "F4",
+      "name": "role visibility: viewer (rpt:dashboard:view only) cannot see a dashboard visible to role 1 only",
+      "passed": true,
+      "evidence": {
+        "viewerAvailable": 0
+      }
+    },
+    {
+      "item": "F4",
+      "name": "viewer gets 403 when role is not in visibleRoleIds",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "当前角色无权查看该看板"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "viewer without dashboard:create cannot create a dashboard (403)",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "无访问权限"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "adding viewer role to visibleRoleIds makes the dashboard appear for the viewer",
+      "passed": true,
+      "evidence": {
+        "viewerAvailable": [
+          "2136108925582225409"
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "viewer (no dataset:execute permission) can view the published dashboard and gets all 5 widget results",
+      "passed": true,
+      "evidence": {
+        "results": 5,
+        "metric": 15
+      }
+    },
+    {
+      "item": "F4",
+      "name": "viewer has no rpt:dataset:execute so cannot test-run datasets directly",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "无访问权限"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "hot dashboard results are cached: first preview miss, second preview cached=true",
+      "passed": true,
+      "evidence": {
+        "first": [
+          false,
+          false,
+          true,
+          true,
+          false
+        ],
+        "second": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "item": "F4",
+      "name": "removing the viewer role hides the dashboard from the viewer again",
+      "passed": true,
+      "evidence": {
+        "viewerAvailable": 0
+      }
+    },
+    {
+      "item": "F4",
+      "name": "share enabled returns a token and a /report/dashboard/view?share=... path",
+      "passed": true,
+      "evidence": {
+        "sharePath": "/report/dashboard/view?share=7468214d03f745d59ed2c9e82a856bff",
+        "tokenLength": 32
+      }
+    },
+    {
+      "item": "F4",
+      "name": "share link lets the viewer see the dashboard even though its role is not visible (login + dashboard permission required)",
+      "passed": true,
+      "evidence": {
+        "results": 5,
+        "dashboardId": "2136108925582225409"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "share link without login is rejected (401)",
+      "passed": true,
+      "evidence": {
+        "status": 401
+      }
+    },
+    {
+      "item": "F4",
+      "name": "disabled share link returns 404",
+      "passed": true,
+      "evidence": {
+        "status": 404,
+        "message": "分享链接不存在或已失效"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "regenerate yields a new share token",
+      "passed": true,
+      "evidence": {
+        "changed": true
+      }
+    },
+    {
+      "item": "F4",
+      "name": "unpublished dashboard share link returns 404",
+      "passed": true,
+      "evidence": {
+        "status": 404,
+        "message": "分享链接不存在或已失效"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "unpublished dashboard viewer call returns 403",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "message": "看板尚未发布，无法浏览"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "unknown widget type is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "组件类型只能为 METRIC/LINE/BAR/PIE/TABLE：BOGUS"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "widget exceeding grid columns is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "组件超出栅格列范围（x + w ≤ 12）"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "widget referencing a missing dataset is rejected (404)",
+      "passed": true,
+      "evidence": {
+        "status": 404,
+        "message": "数据集不存在或无权访问"
+      }
+    },
+    {
+      "item": "F4",
+      "name": "audit log records dashboard-create / publish / share",
+      "passed": true,
+      "evidence": {
+        "create": 8,
+        "publish": 4,
+        "share": 6
+      }
+    },
+    {
+      "item": "F5",
+      "name": "subscription created with a sys_job id and a nextRunAt (cron */5 * * * * *)",
+      "passed": true,
+      "evidence": {
+        "id": "2136108928774090753",
+        "jobId": "2136108928778285058",
+        "nextRunAt": "2026-12-24 22:37:15.000",
+        "targetName": "S11E1O0U3F 销售看板"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "sys_job row uses invoke_target report.subscription, group REPORT_SUBSCRIPTION, cron, status 1",
+      "passed": true,
+      "evidence": {
+        "invoke_target": "report.subscription",
+        "job_group": "REPORT_SUBSCRIPTION",
+        "cron": "*/5 * * * * *",
+        "status": "1",
+        "nextRunAt": "2026-12-24 22:37:15.000"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "real JobScheduler triggered the subscription cron within 30s (trigger=SCHEDULE, snapshot SUCCESS)",
+      "passed": true,
+      "evidence": {
+        "waitedMs": 5267,
+        "snapshot": [
+          "SCHEDULE",
+          "SUCCESS",
+          "3",
+          "3"
+        ]
+      }
+    },
+    {
+      "item": "F5",
+      "name": "scheduled snapshot contains widgets + real dataset rows + dataSource=report + dashboard name in summary",
+      "passed": true,
+      "evidence": {
+        "hasWidgets": "1",
+        "hasRow": "1",
+        "hasDataSource": "1",
+        "hasName": "1",
+        "snapshotLength": 5137
+      }
+    },
+    {
+      "item": "F5",
+      "name": "disabling a subscription syncs sys_job: status=0, cron updated, next_run_at cleared (null persisted)",
+      "passed": true,
+      "evidence": {
+        "nextRunAt": null,
+        "job": [
+          "0 0 9 * * *",
+          "0",
+          "NULL"
+        ]
+      }
+    },
+    {
+      "item": "F5",
+      "name": "Stage 7 notification centre has SITE notifications for exactly the 2 resolved recipient users",
+      "passed": true,
+      "evidence": {
+        "notifications": 2,
+        "receivers": [
+          "2136108916715466753",
+          "2136108917092954113"
+        ]
+      }
+    },
+    {
+      "item": "F5",
+      "name": "notification payload: type SYSTEM, channel SITE, title 报表订阅：..., content includes dashboard summary and link",
+      "passed": true,
+      "evidence": {
+        "title": "报表订阅：S11E1O0U3F 每日看板",
+        "link": "/report/dashboard/view?id=2136108925582225409",
+        "contentHead": "【报表订阅】S11E1O0U3F 每日看板\\n看板《S11E1O0U3F 销售看板》\\n· 客户总数：15\\n· 客户等级分布：4 行\\n· 等级柱状：4 行\\n· 等级占比：4 行\\n· 客户明细：7 行，共 5 个组件、20 行数据快照\\n查看：/report/dashboard/view?id=213610892"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "scheduler job log records success=1 trigger=SCHEDULE for the report.subscription handler",
+      "passed": true,
+      "evidence": {
+        "jobLog": [
+          "1",
+          "SCHEDULE",
+          "report.subscription"
+        ]
+      }
+    },
+    {
+      "item": "F5",
+      "name": "subscription last_status=SUCCESS and last_run_at filled by the scheduler run",
+      "passed": true,
+      "evidence": {
+        "lastStatus": "SUCCESS",
+        "lastRunAt": "2026-12-24 22:37:15.268"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "manual run returns SUCCESS with recipientCount=1 notifiedCount=1 and a snapshotId",
+      "passed": true,
+      "evidence": {
+        "status": "SUCCESS",
+        "recipientCount": 1,
+        "notifiedCount": 1
+      }
+    },
+    {
+      "item": "F5",
+      "name": "manual snapshot row: trigger=MANUAL, SUCCESS, 1 recipient / 1 notified; notification added by exactly 1",
+      "passed": true,
+      "evidence": {
+        "snapshot": [
+          "MANUAL",
+          "SUCCESS",
+          "1",
+          "1"
+        ],
+        "notifBeforeManual": 2,
+        "notifAfterManual": 3
+      }
+    },
+    {
+      "item": "F5",
+      "name": "run history returns both SCHEDULE and MANUAL snapshots (newest first)",
+      "passed": true,
+      "evidence": {
+        "total": 2,
+        "triggers": [
+          "MANUAL",
+          "SCHEDULE"
+        ]
+      }
+    },
+    {
+      "item": "F5",
+      "name": "invalid cron expression is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "Cron 表达式不合法（Spring 6 段格式，如 0 0 9 * * *）：not a cron"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "invalid target type is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "目标类型只能为 DASHBOARD/DATASET"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "unknown USER recipient is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "接收用户不存在或已停用：999999"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "invalid EMAIL recipient is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "邮箱格式不正确：not-an-email"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "unsupported channel SMS is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "通道只支持 SITE/EMAIL：SMS"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "empty recipient list is rejected (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "recipients: 接收人不能为空"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "dashboard referenced by a subscription cannot be deleted (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "看板被 1 个定时订阅引用，无法删除"
+      }
+    },
+    {
+      "item": "F5",
+      "name": "DATASET-target subscription runs with bound params (ownerId filter via noPattern) and sends 1 SITE notification",
+      "passed": true,
+      "evidence": {
+        "run": {
+          "snapshotId": "2136108955823157250",
+          "status": "SUCCESS",
+          "message": "数据集《S11E1O0U3F 导出数据集》返回 7 行（上限 1000），列：客户编号、客户名称、负责人",
+          "recipientCount": 1,
+          "notifiedCount": 1
+        },
+        "flags": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      }
+    },
+    {
+      "item": "F5",
+      "name": "audit log records subscription-create and subscription-run",
+      "passed": true,
+      "evidence": {
+        "create": 14,
+        "run": 4
+      }
+    },
+    {
+      "item": "F6",
+      "name": "dataset Excel export returns 200 + xlsx content-type + attachment filename",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "disposition": "attachment; filename=\"dataset-2136108928711176194.xlsx\"",
+        "bytes": 4370
+      }
+    },
+    {
+      "item": "F6",
+      "name": "Excel data sheet: header labels (客户编号/客户名称/负责人) + 7 data rows in order",
+      "passed": true,
+      "evidence": {
+        "header": [
+          "客户编号",
+          "客户名称",
+          "负责人"
+        ],
+        "rowCount": 7,
+        "firstRow": [
+          "S11E1O0U3F-A1",
+          "S11E1O0U3F 客户A1",
+          2136108914366656500
+        ]
+      }
+    },
+    {
+      "item": "F6",
+      "name": "Excel meta sheet records dataSource=report, rowCount=7, maxRows and dataset name",
+      "passed": true,
+      "evidence": {
+        "meta": {
+          "dataset": "S11E1O0U3F 导出数据集",
+          "datasetId": "2136108928711176194",
+          "dataSource": "report",
+          "rowCount": "7",
+          "maxRows": "1000",
+          "truncated": "false",
+          "exportedAt": "2026-12-24 22:37:16",
+          "columns": "[客户编号, 客户名称, 负责人]"
+        }
+      }
+    },
+    {
+      "item": "F6",
+      "name": "Excel export respects the dataset row policy (7 tagged rows only; other customers excluded)",
+      "passed": true,
+      "evidence": {
+        "exportedRows": 7
+      }
+    },
+    {
+      "item": "F6",
+      "name": "dataset PDF export returns a valid PDF 1.4 document (header, EOF, page/image XObjects, JPEG DCT images)",
+      "passed": true,
+      "evidence": {
+        "status": 200,
+        "bytes": 144618,
+        "pages": 2
+      }
+    },
+    {
+      "item": "F6",
+      "name": "dashboard Excel has one sheet per widget (METRIC/LINE/BAR/PIE/TABLE) plus meta",
+      "passed": true,
+      "evidence": {
+        "sheetNames": [
+          "客户总数",
+          "客户等级分布",
+          "等级柱状",
+          "等级占比",
+          "客户明细",
+          "meta"
+        ]
+      }
+    },
+    {
+      "item": "F6",
+      "name": "dashboard 客户明细 sheet has the exported table (header 客户编号/客户名称/负责人 + tagged rows)",
+      "passed": true,
+      "evidence": {
+        "headerRow": 3,
+        "header": [
+          "客户编号",
+          "客户名称",
+          "负责人",
+          "部门",
+          "备注"
+        ],
+        "firstRow": [
+          "S11E1O0U3F-A1",
+          "S11E1O0U3F 客户A1",
+          2136108914366656500,
+          2136108913137725400,
+          "secret-a1"
+        ]
+      }
+    },
+    {
+      "item": "F6",
+      "name": "dashboard Excel meta records dashboard name/id, widgetCount=5",
+      "passed": true,
+      "evidence": {
+        "meta": {
+          "dashboard": "S11E1O0U3F 销售看板",
+          "dashboardId": "2136108925582225409",
+          "widgetCount": "5",
+          "exportedAt": "2026-12-24 22:37:17"
+        }
+      }
+    },
+    {
+      "item": "F6",
+      "name": "dashboard PDF export is a valid PDF with at least one page and DCT image streams",
+      "passed": true,
+      "evidence": {
+        "bytes": 183621,
+        "pages": 2
+      }
+    },
+    {
+      "item": "F6",
+      "name": "export-only role (rpt:export:excel) can export a dataset to Excel",
+      "passed": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "item": "F6",
+      "name": "export-only role lacks rpt:export:pdf -> PDF export is 403",
+      "passed": true,
+      "evidence": {
+        "status": 403,
+        "body": "{\"code\":403,\"message\":\"无访问权限\",\"data\":null,\"traceId\":\"8d69c6e10e004536b2ecc382dc57795a\"}"
+      }
+    },
+    {
+      "item": "F6",
+      "name": "no-permission user cannot export (403)",
+      "passed": true,
+      "evidence": {
+        "status": 403
+      }
+    },
+    {
+      "item": "F6",
+      "name": "audit log records export-excel / export-pdf",
+      "passed": true,
+      "evidence": {
+        "excelAudit": 4,
+        "pdfAudit": 2
+      }
+    },
+    {
+      "item": "F7",
+      "name": "/report/options exposes the active report datasource (report, configured, jdbc url, username) and active is not primary",
+      "passed": true,
+      "evidence": {
+        "active": "report",
+        "configured": true,
+        "url": "jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true",
+        "username": "app"
+      }
+    },
+    {
+      "item": "F7",
+      "name": "every dataset test-run result reports dataSource=report (independent report pool, not primary)",
+      "passed": true,
+      "evidence": {
+        "f1": "report",
+        "tenant": "report",
+        "preview": "report",
+        "probeConnectionId": 509
+      }
+    },
+    {
+      "item": "F7",
+      "name": "query log line records datasource=report for each execution",
+      "passed": true,
+      "evidence": {
+        "queryLogLines": [
+          "2026-12-24T22:37:18.151+08:00 INFO  [d8ccec706a9447828e6249c6a2ef1d21] [http-nio-8080-exec-9] c.e.p.r.service.ReportQueryExecutor - report-query datasetId=2136108928711176194 name=S11E1O0U3F 导出数据集 datasource=report cached=false rows=7 truncated=false durationMs=0 timeoutSeconds=15",
+          "2026-12-24T22:37:18.320+08:00 INFO  [26c427e69a424da2b628e382b7628c40] [http-nio-8080-exec-4] c.e.p.r.service.ReportQueryExecutor - report-query datasetId=2136108962513072130 name=S11E1O0U3F 数据源探针 datasource=report cached=false rows=1 truncated=false durationMs=0 timeoutSeconds=15"
+        ]
+      }
+    },
+    {
+      "item": "F7",
+      "name": "provider started a separate read-only pool (Hikari report-readonly-pool) and set the MySQL session READ ONLY",
+      "passed": true,
+      "evidence": {
+        "logLine": "2026-12-24T22:32:10.248+08:00 INFO  [] [main] c.e.p.r.s.ReportDataSourceProvider - Report datasource: report (separate read-only pool, url=jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true, user=a***)"
+      }
+    },
+    {
+      "item": "F7",
+      "name": "fallback behaviour (unconfigured -> primary) is covered by the H2 test ReportDataSourceProviderTest; live env uses report",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "item": "F8",
+      "name": "statement timeout: a >1s query is cancelled at 1s and returns a 查询超时 400 error",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "查询超时（超过 1 秒），请优化 SQL 或增加过滤条件"
+      }
+    },
+    {
+      "item": "F8",
+      "name": "timeout protection returns promptly (elapsed < 8s) instead of hanging",
+      "passed": true,
+      "evidence": {
+        "elapsedMs": 1037,
+        "timeoutSeconds": 1
+      }
+    },
+    {
+      "item": "F8",
+      "name": "row limit: maxRows=5 returns exactly 5 rows with truncated=true, rowCount=5, maxRows=5",
+      "passed": true,
+      "evidence": {
+        "rowCount": 5,
+        "truncated": true,
+        "maxRows": 5,
+        "first": "CUS-2136093263329652737"
+      }
+    },
+    {
+      "item": "F8",
+      "name": "timeoutSeconds outside 1-60 is rejected at save time (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "超时秒数必须在 1–60 之间"
+      }
+    },
+    {
+      "item": "F8",
+      "name": "maxRows above the configured maximum is rejected at save time (400)",
+      "passed": true,
+      "evidence": {
+        "status": 400,
+        "message": "返回行数上限必须在 1–5000 之间"
+      }
+    }
+  ],
+  "evidence": {
+    "startedAt": "2026-12-24T14:37:05.499Z",
+    "datasource": {
+      "active": "report",
+      "configured": true,
+      "url": "jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true",
+      "username": "app"
+    },
+    "startupLog": {
+      "reportDatasourceLine": "2026-12-24T22:32:10.248+08:00 INFO  [] [main] c.e.p.r.s.ReportDataSourceProvider - Report datasource: report (separate read-only pool, url=jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true, user=a***)",
+      "migrations": [
+        "Migrating schema `enterprise_platform` to version \"11 - report dashboard\""
+      ]
+    },
+    "setup": {
+      "flyway": "11:1",
+      "permCount": 138,
+      "rptPermCount": 20,
+      "menuEffective": 149,
+      "role1Menu": 149,
+      "role1Perm": 138,
+      "role1Rpt": 20,
+      "rid": "1O0U3F",
+      "tag": "S11E1O0U3F"
+    },
+    "actors": {
+      "deptA": "2136108913137725441",
+      "deptB": "2136108913200640001",
+      "deptBChild": "2136108913246777345",
+      "roleA": "2136108913301303297",
+      "roleB": "2136108913448103937",
+      "roleC": "2136108913573933058",
+      "roleViewer": "2136108913691373569",
+      "roleExport": "2136108913825591298",
+      "roleRecv": "2136108913934643202",
+      "roleNoPerm": "2136108913980780545",
+      "userA": "2136108914366656514",
+      "userB": "2136108914752532481",
+      "userC": "2136108915138408450",
+      "userViewer": "2136108915536867330",
+      "userExport": "2136108915931131906",
+      "userNoPerm": "2136108916337979393",
+      "userRecv1": "2136108916715466753",
+      "userRecv2": "2136108917092954113"
+    },
+    "customers": {
+      "cA1": "2136108921249509377",
+      "cA2": "2136108921312423937",
+      "cA3": "2136108921371144194",
+      "cB1": "2136108921429864449",
+      "cB2": "2136108921492779010",
+      "cAdm1": "2136108921568276481",
+      "cAdm2": "2136108921635385346",
+      "count": 7
+    },
+    "tenantFixture": {
+      "id": "990011",
+      "tenantId": 2,
+      "note": "approval fixture inserted via SQL for tenant predicate test; removed after F2"
+    },
+    "f3": {
+      "admin": 7,
+      "self": 3,
+      "dept": 2,
+      "custom": 2,
+      "denied": 403,
+      "hidden": {
+        "admin": true,
+        "self": true,
+        "dept": true
+      }
+    },
+    "f4": {
+      "dashboardId": "2136108925582225409",
+      "expectedMetric": 15,
+      "widgets": [
+        {
+          "type": "METRIC",
+          "title": "客户总数",
+          "dataset": "S11E1O0U3F 看板指标数据"
+        },
+        {
+          "type": "LINE",
+          "title": "客户等级分布",
+          "dataset": "S11E1O0U3F 看板图表数据"
+        },
+        {
+          "type": "BAR",
+          "title": "等级柱状",
+          "dataset": "S11E1O0U3F 看板图表数据"
+        },
+        {
+          "type": "PIE",
+          "title": "等级占比",
+          "dataset": "S11E1O0U3F 看板图表数据"
+        },
+        {
+          "type": "TABLE",
+          "title": "客户明细",
+          "dataset": "S11E1O0U3F 行列权限数据集"
+        }
+      ],
+      "shareTokensIssued": 2,
+      "cacheFlags": {
+        "first": [
+          false,
+          false,
+          true,
+          true,
+          false
+        ],
+        "second": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "f5": {
+      "subscriptionId": "2136108928774090753",
+      "jobId": "2136108928778285058",
+      "cron": "*/5 * * * * *",
+      "scheduleSnapshot": [
+        "SCHEDULE",
+        "SUCCESS",
+        "3",
+        "3"
+      ],
+      "notifications": 2,
+      "receivers": [
+        "2136108916715466753",
+        "2136108917092954113"
+      ],
+      "manual": {
+        "snapshotId": "2136108954724249601",
+        "status": "SUCCESS",
+        "message": "看板《S11E1O0U3F 销售看板》\n· 客户总数：15\n· 客户等级分布：4 行\n· 等级柱状：4 行\n· 等级占比：4 行\n· 客户明细：7 行，共 5 个组件、20 行数据快照",
+        "recipientCount": 1,
+        "notifiedCount": 1
+      },
+      "runTriggers": [
+        "MANUAL",
+        "SCHEDULE"
+      ],
+      "datasetSubscriptionId": "2136108955676356610",
+      "datasetSubscriptionRun": {
+        "snapshotId": "2136108955823157250",
+        "status": "SUCCESS",
+        "message": "数据集《S11E1O0U3F 导出数据集》返回 7 行（上限 1000），列：客户编号、客户名称、负责人",
+        "recipientCount": 1,
+        "notifiedCount": 1
+      }
+    },
+    "f6": {
+      "datasetExcel": {
+        "file": "s11-dataset-export-1O0U3F.xlsx",
+        "bytes": 4370,
+        "rows": 7,
+        "header": [
+          "客户编号",
+          "客户名称",
+          "负责人"
+        ],
+        "meta": {
+          "dataset": "S11E1O0U3F 导出数据集",
+          "datasetId": "2136108928711176194",
+          "dataSource": "report",
+          "rowCount": "7",
+          "maxRows": "1000",
+          "truncated": "false",
+          "exportedAt": "2026-12-24 22:37:16",
+          "columns": "[客户编号, 客户名称, 负责人]"
+        }
+      },
+      "datasetPdf": {
+        "file": "s11-dataset-export-1O0U3F.pdf",
+        "bytes": 144618,
+        "pages": 2
+      },
+      "dashboardExcel": {
+        "file": "s11-dashboard-export-1O0U3F.xlsx",
+        "sheets": [
+          "客户总数",
+          "客户等级分布",
+          "等级柱状",
+          "等级占比",
+          "客户明细",
+          "meta"
+        ]
+      },
+      "dashboardPdf": {
+        "file": "s11-dashboard-export-1O0U3F.pdf",
+        "bytes": 183621,
+        "pages": 2
+      },
+      "exportOnlyRole": {
+        "excel": 200,
+        "pdf": 403
+      }
+    },
+    "source": {
+      "active": "report",
+      "configured": true,
+      "url": "jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true",
+      "username": "app",
+      "probeConnectionId": 509,
+      "queryLogLines": [
+        "2026-12-24T22:37:18.151+08:00 INFO  [d8ccec706a9447828e6249c6a2ef1d21] [http-nio-8080-exec-9] c.e.p.r.service.ReportQueryExecutor - report-query datasetId=2136108928711176194 name=S11E1O0U3F 导出数据集 datasource=report cached=false rows=7 truncated=false durationMs=0 timeoutSeconds=15",
+        "2026-12-24T22:37:18.320+08:00 INFO  [26c427e69a424da2b628e382b7628c40] [http-nio-8080-exec-4] c.e.p.r.service.ReportQueryExecutor - report-query datasetId=2136108962513072130 name=S11E1O0U3F 数据源探针 datasource=report cached=false rows=1 truncated=false durationMs=0 timeoutSeconds=15"
+      ],
+      "providerLog": "2026-12-24T22:32:10.248+08:00 INFO  [] [main] c.e.p.r.s.ReportDataSourceProvider - Report datasource: report (separate read-only pool, url=jdbc:mysql://127.0.0.1:3306/enterprise_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true, user=a***)",
+      "dbUserConnections": 1
+    },
+    "f8": {
+      "timeout": {
+        "elapsedMs": 1037,
+        "timeoutSeconds": 1,
+        "error": "查询超时（超过 1 秒），请优化 SQL 或增加过滤条件"
+      },
+      "rowLimit": {
+        "rowCount": 5,
+        "maxRows": 5,
+        "truncated": true
+      }
+    },
+    "checksPassed": 131,
+    "residue": {
+      "report_dataset": 24,
+      "report_access_rule": 0,
+      "report_dashboard": 2,
+      "report_widget": 10,
+      "report_subscription": 4,
+      "report_snapshot": 6,
+      "reportAudit": 140,
+      "subscriptionJobs": 4
+    },
+    "finish": {
+      "at": "2026-12-24T14:37:20.766Z",
+      "total": 131,
+      "passed": 131
+    }
+  },
+  "artifacts": {
+    "datasetExcel": "s11-dataset-export-1O0U3F.xlsx",
+    "datasetPdf": "s11-dataset-export-1O0U3F.pdf",
+    "dashboardExcel": "s11-dashboard-export-1O0U3F.xlsx",
+    "dashboardPdf": "s11-dashboard-export-1O0U3F.pdf"
+  }
+}

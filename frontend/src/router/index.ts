@@ -115,7 +115,7 @@ router.beforeEach(async (to) => {
         await auth.refresh()
         await auth.loadMe()
         installDynamicRoutes(auth.menus)
-        return { path: to.fullPath, replace: true }
+        return { path: to.path, query: to.query, hash: to.hash, replace: true }
       } catch {
         auth.clearAuth()
         resetDynamicRoutes()
@@ -146,7 +146,7 @@ router.beforeEach(async (to) => {
       return { path: '/login', query: { redirect: to.fullPath, reason: 'expired' } }
     }
     installDynamicRoutes(auth.menus)
-    return { path: to.fullPath, replace: true }
+    return { path: to.path, query: to.query, hash: to.hash, replace: true }
   }
 
   if (to.name === ROOT_NAME || to.path === '/') {

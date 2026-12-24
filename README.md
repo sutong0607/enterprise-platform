@@ -1,23 +1,24 @@
 # Enterprise Platform
 
-多租户运营管理平台。**Stage 0（仓库与骨架）… Stage 5（前端骨架与权限接入）、Stage 6（后台管理页面与通用组件）、Stage 7（审计/文件/消息）、Stage 8（审批流引擎）、Stage 9（表单引擎）与 Stage 10（CRM 业务模块）已完成**：当前有可运行的后端认证/RBAC/字典/参数/日志/文件/消息/审批流/表单/CRM/轻量调度 API 与 WebSocket 通知、带登录/动态路由/按钮权限/管理页面的 Vue 3 后台（含 X6 流程设计器、简化表单设计器/动态渲染器与 CRM 页面/看板）、V1–V10 数据库迁移与统一的基础设施层；报表等后续业务模块留待后续阶段，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
+多租户运营管理平台。**Stage 0（仓库与骨架）… Stage 10（CRM 业务模块）与 Stage 11（报表与数据看板）已完成**：当前有可运行的后端认证/RBAC/字典/参数/日志/文件/消息/审批流/表单/CRM/报表与看板/轻量调度 API 与 WebSocket 通知、带登录/动态路由/按钮权限/管理页面的 Vue 3 后台（含 X6 流程设计器、简化表单设计器/动态渲染器、CRM 页面/看板、数据集 SQL 编辑器、ECharts 拖拽看板设计器与订阅页）、V1–V11 数据库迁移与统一的基础设施层；后续阶段见 STAGES，不引入 Spring Cloud。项目规范见 [AGENTS.md](./AGENTS.md)，阶段计划见 [docs/STAGES.md](./docs/STAGES.md)，进度见 [HANDOFF.md](./HANDOFF.md)。
 
 ## 当前骨架
 
-- 后端：JDK 21、Spring Boot 4.0.11、Maven 多模块（`common` + 10 个 `module-*` + `admin-api`）；数据库层已接入 MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j。
+- 后端：JDK 21、Spring Boot 4.0.11、Maven 多模块（`common` + 11 个 `module-*` + `admin-api`）；数据库层已接入 MyBatis-Plus 3.5.17、Flyway 11.14.1、mysql-connector-j。
 - 公共基础设施（`common`）：`Result`/`PageResult`/`ErrorCode`/`BusinessException`/全局异常处理、`TenantContext` + `CurrentUserProvider`、MyBatis-Plus 租户拦截与自动填充、`@AuditLog` 异步审计、TraceId、Jackson 3 配置。
 - 认证授权（`module-iam`）：Spring Security 7 无状态过滤链、JWT Access 30min + Redis Refresh 7d 轮换、图形验证码、失败锁定、登出黑名单、登录日志、权限缓存、`/auth/*` 接口；当前用户由 `SecurityContext` 提供。
 - RBAC / 组织 / 菜单 / 数据权限（`module-iam`）：租户感知登录（可选 `tenantCode`）、部门物化 path 树、用户/角色/菜单/权限管理接口、`@DataScope`（ALL/DEPT/DEPT_AND_CHILDREN/SELF/CUSTOM）、动态菜单双过滤、角色分配与权限缓存失效；权限矩阵见 [docs/permission-matrix.md](./docs/permission-matrix.md)。
-- 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios；Stage 5 起含动态路由/权限指令/布局/暗黑主题/轻量 i18n 与 Vitest 单测；Stage 6 起含后台管理页面与通用组件（ProTable/SearchForm/EditDialog/DictSelect 等）；Stage 7 起含真实分片上传组件、消息铃铛与通知设置；Stage 8 起含审批流待办/实例/流程定义与 AntV X6 设计器；Stage 9 起含表单定义/实例页、`FormRenderer` 动态渲染器与简化 `FormDesigner`（拖拽/属性/校验/联动/布局/JSON 预览）。
+- 前端：Vue 3.5、TypeScript、Vite、Element Plus、Pinia、Vue Router 4、axios；Stage 11 起接入 ECharts 6.1.0（按需 chunk）用于报表图表；Stage 5 起含动态路由/权限指令/布局/暗黑主题/轻量 i18n 与 Vitest 单测；Stage 6 起含后台管理页面与通用组件（ProTable/SearchForm/EditDialog/DictSelect 等）；Stage 7 起含真实分片上传组件、消息铃铛与通知设置；Stage 8 起含审批流待办/实例/流程定义与 AntV X6 设计器；Stage 9 起含表单定义/实例页、`FormRenderer` 动态渲染器与简化 `FormDesigner`（拖拽/属性/校验/联动/布局/JSON 预览）。
 - 前端权限接入（Stage 5）：Pinia auth store（Access 仅内存、Refresh 仅 sessionStorage）、axios 请求层（Result 解包、401 单飞 Refresh + 重试一次）、`/auth/me` 菜单树→动态路由、`v-auth`/`<Auth>`、多标签 keep-alive 布局、暗黑模式与主题色、i18n 骨架；见 [docs/stage5-acceptance.md](./docs/stage5-acceptance.md)。
 - 后台管理（Stage 6）：V6 权限/字典种子；`iam.admin.*` 字典类型/字典数据、参数配置、审计日志/登录日志查询接口（全部 `@PreAuthorize` + tenant）；`/system/users` 列表接入 `@DataScope`；8 个页面（用户/部门/角色/菜单/字典/参数/审计/登录日志）与通用组件；见 [docs/stage6-acceptance.md](./docs/stage6-acceptance.md)。
 - 审计 / 文件 / 消息（Stage 7）：同步流式 XLSX 审计/登录日志导出（脱敏复用）；`module-file` 的 MinIO 预签名直传/分片续传/秒传/缩略图/短时签名下载/回收站；`module-message` 的站内信/模板/订阅偏好/Notifier Mock/WebSocket（JWT 握手 + Redis Pub/Sub）/轻量调度（手动触发/失败重试/日志）；前端 FileUpload、NotificationBell、通知设置与 4 个 ops 页；见 [docs/stage7-acceptance.md](./docs/stage7-acceptance.md)。
 - 审批流引擎（Stage 8，`module-workflow`）：流程定义 JSON + 版本（DRAFT 可改/publish 后不可变/同 key 单 ACTIVE）；执行引擎（会签 ALL/或签 ANY、条件网关安全 DSL、驳回到发起人/上一节点、转交、后加签、发起人撤回、超时 REMIND/AUTO_APPROVE、businessKey 幂等、实例行锁+条件更新并发）；审批人规则 USER/ROLE/DEPT_LEADER/STARTER_MANAGER/FORM_FIELD；14 类领域事件；前端待办/已办、实例、详情时间线与 AntV X6 简化设计器；见 [docs/stage8-acceptance.md](./docs/stage8-acceptance.md) 与 [docs/stage8-workflow.md](./docs/stage8-workflow.md)。
 - 表单引擎（Stage 9，`module-form`）：V9 表 `form_instance`/`form_instance_field` + `wf_form_def.active_key`/`wf_instance.form_*`；13 种字段类型、规则/跨字段校验/联动/布局；定义版本化（DRAFT 可改、发布不可变、同 key 单 ACTIVE）；实例 + 可索引字段三列冗余与筛选；与审批流绑定（发起按记录版本校验、`$form.*` 条件、`FORM_FIELD` 审批人、旧实例按旧版本渲染、待办按 `settings.taskEditable` 编辑表单）；前端 FormRenderer（只读/编辑、前后端同文案、字典/上传/子表/签名 URL）+ 简化 FormDesigner（拖拽、属性、校验/联动、JSON 预览、保存/发布）；见 [docs/stage9-acceptance.md](./docs/stage9-acceptance.md) 与 [docs/stage9-form-engine.md](./docs/stage9-form-engine.md)。
 - CRM 业务模块（Stage 10，`module-crm`）：V10 表 `crm_customer_transfer` / `crm_opportunity_stage_log` / `crm_opportunity_approval` / `crm_async_job` / `crm_import_error` 与 `crm_opportunity` 增列（dept_id、折扣/合同/审批字段）；客户/联系人/商机/跟进 CRUD（`@DataScope`、审计）；分配/转移历史 + 批量；跟进时间线；商机 6 阶段看板与拖拽流转/阶段日志；高级筛选/排序；异步导入导出（模板、逐行校验、进度、错误明细、xlsx 下载）；与审批流联动（formKey+businessKey、`$form.*` 条件、FORM_FIELD、审批结果回写）；前端客户/联系人/商机/跟进/看板/任务中心页面；见 [docs/stage10-acceptance.md](./docs/stage10-acceptance.md) 与 [docs/stage10-crm.md](./docs/stage10-crm.md)。
+- 报表与数据看板（Stage 11，`module-report`）：V11 表 `report_dataset` / `report_access_rule` / `report_dashboard` / `report_widget` / `report_subscription` / `report_snapshot`；数据集只读 SELECT 护栏（JSqlParser 5.2 AST + 表白名单/敏感表 + `tenant_id` 谓词按表注入 + `:name` 参数绑定 + statement timeout 1–60s + 行上限 1–5000 + 可配置 Redis 结果缓存）；按角色行/列权限（ALL/SELF/DEPT 子树/CUSTOM + 隐藏列，独立于 `@DataScope`）；`REPORT_DB_*` 可选只读报表数据源（独立 Hikari 池 + MySQL `SET SESSION TRANSACTION READ ONLY`，未配置回退主库，结果/日志 `dataSource` 标明）；ECharts 看板（METRIC/LINE/BAR/PIE/TABLE，12 列栅格拖拽设计器、属性面板、预览/保存/发布/分享 token/角色可见性/自动刷新）；定时订阅（每条订阅一个 `sys_job` + `report.subscription` handler，真实 JobScheduler 触发 → 快照 → Stage 7 通知中心 SITE/EMAIL）；Excel（SXSSF）/PDF（Java2D 表格图像 → PDF 1.4）导出；前端 `views/report/*`（数据集管理/看板设计器/看板浏览/订阅）；见 [docs/stage11-acceptance.md](./docs/stage11-acceptance.md) 与 [docs/stage11-report.md](./docs/stage11-report.md)。
 - 基础设施：MySQL 8.4 LTS、Redis 7、MinIO 兼容对象存储（Silo）。
 - 工具链：Spotless、ESLint、Prettier、Husky、commitlint、GitHub Actions。
-- 后续接入：TanStack Query、VueUse、ECharts、MapStruct、Lombok 等 AGENTS.md 中的技术栈留到对应阶段，不替换它们。
+- 后续接入：TanStack Query、VueUse、MapStruct、Lombok 等 AGENTS.md 中的技术栈留到对应阶段，不替换它们（ECharts 已在 Stage 11 按需接入）。
 
 ## 目录结构
 
@@ -35,11 +36,12 @@
 │   ├── module-workflow/              # Stage 8 审批流引擎（定义/执行/事件/超时 JobHandler）
 │   ├── module-form/                  # Stage 9 表单引擎（schema 校验/定义版本/实例/审批流网关）
 │   ├── module-crm/                   # Stage 10 CRM 业务模块（客户/联系人/商机/跟进/看板/导入导出/审批联动）
+│   ├── module-report/                # Stage 11 报表与数据看板（数据集/行列权限/看板/订阅/导出）
 │   ├── module-tenant/ ... module-audit/  # 后续业务模块边界占位（org/permission/audit 等仍为空壳）
 │   └── admin-api/                # 唯一可启动应用：Actuator + springdoc + 自测入口
 │       ├── src/main/java/.../config/  # MyBatis-Plus(租户→分页→乐观锁)、MapperScan、springdoc 分组、审计配置
 │       ├── src/main/java/.../test/    # Dev 可开关的 Stage 2/3/4 自测入口 + dataScope demo
-│       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子、V5 RBAC/数据范围、V6 管理页权限/字典、V7 审计/文件/消息/调度、V8 审批流引擎、V9 表单引擎、V10 CRM 业务
+│       └── src/main/resources/db/migration/  # V1 平台表、V2 工作流、V3 CRM、V4 种子、V5 RBAC/数据范围、V6 管理页权限/字典、V7 审计/文件/消息/调度、V8 审批流引擎、V9 表单引擎、V10 CRM 业务、V11 报表与数据看板
 ├── frontend/
 │   ├── src/api/                  # http 请求层（Result 解包/401 单飞刷新）、/auth/*、system/*、files.ts、message.ts、health
 │   ├── src/stores/               # auth/tabs/app/health/dict/notifications（Pinia；Access 只在内存）
@@ -50,20 +52,23 @@
 │   │   ├── ops/                  # file/notification/template/job/notification-settings（Stage 7 五个运营页）
 │   │   ├── workflow/             # task/instance/definition（Stage 8 三个页面）+ components/WorkflowInstanceDetail.vue
 │   │   ├── form/                 # definition（+ FormDesigner.vue）、instance（Stage 9 两个页面）
-│   │   └── crm/                  # customer/contact/opportunity（+ board）/followup/job（Stage 10 六个页面）
+│   │   ├── crm/                  # customer/contact/opportunity（+ board）/followup/job（Stage 10 六个页面）
+│   │   └── report/               # dataset、dashboard（index/design/view）、subscription、components（ReportChart/ReportWidgetResult）（Stage 11）
 │   ├── src/components/           # ProTable/SearchForm/EditDialog/DictSelect/DictTag/PermissionTreeSelect/ConfirmDelete/FileUpload/NotificationBell/FormRenderer/FormFieldControl
 │   ├── src/{directives,i18n,utils,types,test}/
-│   └── src/**/__tests__/         # Vitest：18 文件 79 条
+│   └── src/**/__tests__/         # Vitest：21 文件 88 条
 ├── docs/stage5-acceptance.md      # Stage 5 验收报告；证据 docs/evidence/stage5/
 ├── docs/stage6-acceptance.md      # Stage 6 验收报告；证据 docs/evidence/stage6/
 ├── docs/stage7-acceptance.md      # Stage 7 验收报告；证据 docs/evidence/stage7/
 ├── docs/stage8-acceptance.md      # Stage 8 验收报告；设计 docs/stage8-workflow.md；证据 docs/evidence/stage8/
 ├── docs/stage9-acceptance.md      # Stage 9 验收报告；schema 规范/设计 docs/stage9-form-engine.md；证据 docs/evidence/stage9/
 ├── docs/stage10-acceptance.md     # Stage 10 验收报告；设计/接口 docs/stage10-crm.md；证据 docs/evidence/stage10/
+├── docs/stage11-acceptance.md     # Stage 11 验收报告；设计 docs/stage11-report.md；证据 docs/evidence/stage11/
 ├── docs/evidence/stage7/          # API/WS E2E + UI smoke JSON + 8 张截图 + 导出 XLSX
 ├── docs/evidence/stage8/          # API E2E 52 + UI smoke 13 JSON + 9 张截图
 ├── docs/evidence/stage9/          # API E2E 76 + UI smoke 30 JSON + 11 张截图
 ├── docs/evidence/stage10/         # API E2E 75 + UI smoke 27 JSON + 18 张截图 + crm-ui-export.xlsx
+├── docs/evidence/stage11/         # API E2E 131 + UI smoke 28 JSON + 13 张截图 + xlsx/pdf 导出件
 ├── .github/workflows/
 │   ├── backend.yml               # 后端 lint + test
 │   └── frontend.yml              # 前端 lint + format + test + build
@@ -177,12 +182,12 @@ mvn -f backend/pom.xml -pl admin-api spring-boot:run
 `/auth/logout` 需要 Bearer，`POST /auth/refresh` 与 `/auth/captcha`、`/auth/login` 放行；其余接口默认需要认证。
 
 管理 API 的权限点、角色模板与数据范围说明见 [docs/permission-matrix.md](./docs/permission-matrix.md)。
-`@DataScope` 已接入 CRM（`crm_customer` / `crm_opportunity` 及联系人/跟进子表查询）与 `/system/users` 列表；其余管理列表仍是 `@PreAuthorize` + tenant 归属校验（Stage 10 未扩散）。
+`@DataScope` 已接入 CRM（`crm_customer` / `crm_opportunity` 及联系人/跟进子表查询）与 `/system/users` 列表；其余管理列表仍是 `@PreAuthorize` + tenant 归属校验（Stage 10/11 未扩散；Stage 11 数据集行列权限是 `report_access_rule` 自己的规则）。
 
 首次启动（或空库启动）时，Flyway 自动执行 `src/main/resources/db/migration/` 下的
 `V1__init_platform.sql`、`V2__init_workflow.sql`、`V3__init_crm.sql`、`V4__init_seed.sql`、
 `V5__rbac_data_scope.sql`，并写入默认租户、超管、角色、菜单/权限与字典；V5 增加 `sys_role_dept`、
-`crm_customer.dept_id` 并校正 data_scope 2/3 标签；V6–V9 为管理页/审计文件消息/审批流/表单引擎，V10 为 CRM 业务（见各阶段验收报告）。不要手工执行 DDL；检查迁移记录：
+`crm_customer.dept_id` 并校正 data_scope 2/3 标签；V6–V9 为管理页/审计文件消息/审批流/表单引擎，V10 为 CRM 业务，**V11 为报表与数据看板**（见各阶段验收报告）。不要手工执行 DDL；检查迁移记录：
 
 ```bash
 MYSQL_PWD=app123456 mysql -uapp enterprise_platform -e \
@@ -209,7 +214,7 @@ Access Token 只在 Pinia 内存；Refresh Token 只在 sessionStorage；F5 会�
 ## 验证命令
 
 ```bash
-# 后端格式化门禁 + 测试（57 个测试；H2 test profile，Flyway 在测试中关闭，不依赖外部 Redis）
+# 后端格式化门禁 + 测试（113 个测试；H2 test profile，Flyway 在测试中关闭，不依赖外部 Redis）
 mvn -B -ntp -f backend/pom.xml spotless:check test
 
 # 前端单测、lint、格式检查、类型检查 + 构建
@@ -269,6 +274,7 @@ CI 由两个独立 workflow 组成：
 - Stage 8：V8（`wf_node_exec`、`wf_def.active_key`、`wf_task.node_exec_id`、`uk_wf_instance_key_business`、超时扫描 job、workflow_task_status 字典；**无新增权限/菜单**，复用 V4 workflow:* 14 权限/15 菜单）；`module-workflow` 审批流引擎（定义版本/不可变、会签/或签/条件网关/驳回/转交/后加签/撤回、自研安全 DSL、5 种审批人规则、超时 REMIND/AUTO_APPROVE、幂等、并发锁+条件更新、14 类事件）；前端 `views/workflow/*` 待办/已办/实例/详情时间线 + AntV X6 设计器；后端 **89 tests**（57+18）、前端 **13 files / 63 tests**（57+6），真实 API E2E **52/52** + UI smoke **13/13** PASS；报告 [docs/stage8-acceptance.md](./docs/stage8-acceptance.md)、设计 [docs/stage8-workflow.md](./docs/stage8-workflow.md)。
 - Stage 9：V9（`wf_form_def.active_key` + `uk_wf_form_active`、`form_instance`、`form_instance_field(value_text/value_number/value_date)`、`wf_instance.form_key/form_version/form_instance_id`、`form_instance_status` 字典、新权限 3 个 `form:instance:list`/`form:instance:detail`/`workflow:task:editform`、新菜单 1132–1134、role1 授权）；`module-form` 版本化表单定义（13 类型/规则/跨字段/联动/布局）、实例与可索引字段冗余、渲染器/设计器、与审批流绑定（发起校验/`$form.*`/`FORM_FIELD`/旧实例旧版本/待办编辑表单）；前端 `views/form/*`、`FormRenderer`、`FormDesigner`；后端 **95 tests**（89+6）、前端 **15 files / 70 tests**（63+7），真实 API E2E **76/76** + UI smoke **30/30** PASS；报告 [docs/stage9-acceptance.md](./docs/stage9-acceptance.md)、设计/schema 规范 [docs/stage9-form-engine.md](./docs/stage9-form-engine.md)。
 - Stage 10：V10（`crm_opportunity` 增列 dept_id/discount_rate/contract_no/contract_amount/approval_status/approval_instance_id + idx；新表 `crm_customer_transfer`/`crm_opportunity_stage_log`/`crm_opportunity_approval`/`crm_async_job`/`crm_import_error`；新权限 4 个 `crm:customer:import`/`crm:customer:transfer`/`crm:opportunity:stage`/`crm:opportunity:approval`；新菜单 1135–1140；字典 6 个 crm_* 新类型）；`module-crm` 客户/联系人/商机/跟进 CRUD（`@DataScope` + `@AuditLog`）、分配/转移历史 + 批量、跟进时间线、商机 6 阶段看板与拖拽/阶段日志、高级筛选/排序、异步导入导出（模板/逐行校验/进度/错误明细/xlsx 下载）、合同/折扣审批联动（formKey+businessKey、`$form.*` 条件、FORM_FIELD 审批人、APPROVED/REJECTED 回写）；前端 `views/crm/*`（客户/联系人/商机/看板/跟进/任务中心）；后端 **102 tests**（95+7）、前端 **18 files / 79 tests**（15/70+9），真实 API E2E **75/75** + UI smoke **27/27** PASS（18 张截图）；报告 [docs/stage10-acceptance.md](./docs/stage10-acceptance.md)、设计 [docs/stage10-crm.md](./docs/stage10-crm.md)。
+- Stage 11：V11（`report_dataset`/`report_access_rule`/`report_dashboard`/`report_widget`/`report_subscription`/`report_snapshot`；V4 的 14 个 `report:*` 重命名为 `rpt:*` + 新增 6 个 `rpt:*` 权限（5133–5138）；新菜单 1141–1149）；`module-report` 数据集（SELECT-only 护栏/租户谓词注入/参数绑定/超时/行上限/缓存）、行列权限（ALL/SELF/DEPT 子树/CUSTOM + 隐藏列）、`REPORT_DB_*` 可选只读数据源、ECharts 看板（5 类组件/拖拽设计器/预览/发布/分享/角色可见/缓存）、定时订阅（`sys_job` + `report.subscription` + 快照 + 通知中心）、Excel/PDF 导出；前端 `views/report/*`（数据集/看板设计器/看板浏览/订阅）与 `ReportChart`；后端 **113 tests**（102+11）、前端 **21 files / 88 tests**（18/79+9），真实 API E2E **131/131** + UI smoke **28/28** PASS（13 张截图）；报告 [docs/stage11-acceptance.md](./docs/stage11-acceptance.md)、设计 [docs/stage11-report.md](./docs/stage11-report.md)。
 - 当前边界：`@DataScope` 已接入 CRM（客户/商机及子表）与 `/system/users` **list()**，其他管理列表仍是 `@PreAuthorize` + tenant（不做 dataScope）；
   用户/角色/菜单/部门列表仍为后端 List（前端客户端筛选/分页）；`DictSelect`/`DictTag` 页面需 `system:dictdata:list`；
   未命中 componentPath 的菜单（如租户管理、权限点管理等）仍落到 `RoutePlaceholder`；文件/消息的已知边界见 `docs/stage7-acceptance.md` §I；审批流边界（DAG 无结构环/无并行网关、DSL 无函数、设计器不持久化坐标、超时调度单实例轻量、事件为进程内 Spring 事件）见 `docs/stage8-workflow.md` §11。
