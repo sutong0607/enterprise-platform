@@ -9,6 +9,7 @@ import { useAuthStore } from '../stores/auth'
 import { useTabsStore } from '../stores/tabs'
 import type { MenuNode } from '../types/auth'
 import { findFirstRoutePath, menusToRoutes } from './menuRoutes'
+import { legacyRedirects } from './legacyRedirects'
 import { safeRedirect } from '../utils/redirect'
 import { RoutePlaceholder, resolveView } from './viewLoader'
 
@@ -39,6 +40,8 @@ const routes: RouteRecordRaw[] = [
     component: ServerErrorView,
     meta: { public: true },
   },
+  // Stage 15-1: old bookmarks for retired placeholder menus redirect to live pages.
+  ...legacyRedirects,
   {
     path: '/',
     name: ROOT_NAME,

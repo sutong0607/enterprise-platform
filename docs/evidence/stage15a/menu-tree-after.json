@@ -1,0 +1,1337 @@
+{
+ "counts": {
+  "nodes": 147,
+  "byType": {
+   "C": 37,
+   "M": 10,
+   "F": 100
+  },
+  "roots": 11,
+  "permissions": 178
+ },
+ "nodes": [
+  {
+   "id": "1001",
+   "menuName": "工作台",
+   "menuType": "C",
+   "routePath": "/dashboard",
+   "componentPath": "dashboard/index",
+   "perms": "dashboard:overview:view",
+   "visible": 1
+  },
+  {
+   "id": "1002",
+   "menuName": "系统管理",
+   "menuType": "M",
+   "routePath": "/system",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1007",
+   "menuName": "用户管理",
+   "menuType": "C",
+   "routePath": "/system/user",
+   "componentPath": "system/user/index",
+   "perms": "system:user:list",
+   "visible": 1
+  },
+  {
+   "id": "1008",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:user:create",
+   "visible": 0
+  },
+  {
+   "id": "1009",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:user:update",
+   "visible": 0
+  },
+  {
+   "id": "1010",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:user:delete",
+   "visible": 0
+  },
+  {
+   "id": "1011",
+   "menuName": "重置密码",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:user:reset",
+   "visible": 0
+  },
+  {
+   "id": "1012",
+   "menuName": "导出",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:user:export",
+   "visible": 0
+  },
+  {
+   "id": "1013",
+   "menuName": "部门管理",
+   "menuType": "C",
+   "routePath": "/system/dept",
+   "componentPath": "system/dept/index",
+   "perms": "system:dept:list",
+   "visible": 1
+  },
+  {
+   "id": "1014",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dept:create",
+   "visible": 0
+  },
+  {
+   "id": "1015",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dept:update",
+   "visible": 0
+  },
+  {
+   "id": "1016",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dept:delete",
+   "visible": 0
+  },
+  {
+   "id": "1017",
+   "menuName": "角色管理",
+   "menuType": "C",
+   "routePath": "/system/role",
+   "componentPath": "system/role/index",
+   "perms": "system:role:list",
+   "visible": 1
+  },
+  {
+   "id": "1018",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:role:create",
+   "visible": 0
+  },
+  {
+   "id": "1019",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:role:update",
+   "visible": 0
+  },
+  {
+   "id": "1020",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:role:delete",
+   "visible": 0
+  },
+  {
+   "id": "1021",
+   "menuName": "分配",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:role:assign",
+   "visible": 0
+  },
+  {
+   "id": "1022",
+   "menuName": "菜单管理",
+   "menuType": "C",
+   "routePath": "/system/menu",
+   "componentPath": "system/menu/index",
+   "perms": "system:menu:list",
+   "visible": 1
+  },
+  {
+   "id": "1023",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:menu:create",
+   "visible": 0
+  },
+  {
+   "id": "1024",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:menu:update",
+   "visible": 0
+  },
+  {
+   "id": "1025",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:menu:delete",
+   "visible": 0
+  },
+  {
+   "id": "1030",
+   "menuName": "字典管理",
+   "menuType": "C",
+   "routePath": "/system/dict",
+   "componentPath": "system/dict/index",
+   "perms": "system:dict:list",
+   "visible": 1
+  },
+  {
+   "id": "1031",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dict:create",
+   "visible": 0
+  },
+  {
+   "id": "1032",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dict:update",
+   "visible": 0
+  },
+  {
+   "id": "1033",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dict:delete",
+   "visible": 0
+  },
+  {
+   "id": "1126",
+   "menuName": "字典项新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dictdata:create",
+   "visible": 0
+  },
+  {
+   "id": "1127",
+   "menuName": "字典项修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dictdata:update",
+   "visible": 0
+  },
+  {
+   "id": "1128",
+   "menuName": "字典项删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:dictdata:delete",
+   "visible": 0
+  },
+  {
+   "id": "1034",
+   "menuName": "参数管理",
+   "menuType": "C",
+   "routePath": "/system/config",
+   "componentPath": "system/config/index",
+   "perms": "system:config:list",
+   "visible": 1
+  },
+  {
+   "id": "1035",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:config:create",
+   "visible": 0
+  },
+  {
+   "id": "1036",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:config:update",
+   "visible": 0
+  },
+  {
+   "id": "1037",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:config:delete",
+   "visible": 0
+  },
+  {
+   "id": "1038",
+   "menuName": "审计日志",
+   "menuType": "C",
+   "routePath": "/system/audit",
+   "componentPath": "system/audit/index",
+   "perms": "system:audit:list",
+   "visible": 1
+  },
+  {
+   "id": "1039",
+   "menuName": "导出",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:audit:export",
+   "visible": 0
+  },
+  {
+   "id": "1040",
+   "menuName": "登录日志",
+   "menuType": "C",
+   "routePath": "/system/loginlog",
+   "componentPath": "system/loginlog/index",
+   "perms": "system:loginlog:list",
+   "visible": 1
+  },
+  {
+   "id": "1041",
+   "menuName": "导出",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "system:loginlog:export",
+   "visible": 0
+  },
+  {
+   "id": "1042",
+   "menuName": "运营中心",
+   "menuType": "M",
+   "routePath": "/ops",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1043",
+   "menuName": "文件管理",
+   "menuType": "C",
+   "routePath": "/ops/file",
+   "componentPath": "ops/file/index",
+   "perms": "ops:file:list",
+   "visible": 1
+  },
+  {
+   "id": "1044",
+   "menuName": "上传",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:file:upload",
+   "visible": 0
+  },
+  {
+   "id": "1045",
+   "menuName": "下载",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:file:download",
+   "visible": 0
+  },
+  {
+   "id": "1046",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:file:delete",
+   "visible": 0
+  },
+  {
+   "id": "1130",
+   "menuName": "恢复",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:file:restore",
+   "visible": 0
+  },
+  {
+   "id": "1131",
+   "menuName": "彻底删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:file:purge",
+   "visible": 0
+  },
+  {
+   "id": "1047",
+   "menuName": "消息通知",
+   "menuType": "C",
+   "routePath": "/ops/notification",
+   "componentPath": "ops/notification/index",
+   "perms": "ops:notification:list",
+   "visible": 1
+  },
+  {
+   "id": "1048",
+   "menuName": "发送",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:notification:send",
+   "visible": 0
+  },
+  {
+   "id": "1049",
+   "menuName": "标记已读",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:notification:read",
+   "visible": 0
+  },
+  {
+   "id": "1050",
+   "menuName": "通知模板",
+   "menuType": "C",
+   "routePath": "/ops/template",
+   "componentPath": "ops/template/index",
+   "perms": "ops:template:list",
+   "visible": 1
+  },
+  {
+   "id": "1051",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:template:create",
+   "visible": 0
+  },
+  {
+   "id": "1052",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:template:update",
+   "visible": 0
+  },
+  {
+   "id": "1053",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:template:delete",
+   "visible": 0
+  },
+  {
+   "id": "1054",
+   "menuName": "定时任务",
+   "menuType": "C",
+   "routePath": "/ops/job",
+   "componentPath": "ops/job/index",
+   "perms": "ops:job:list",
+   "visible": 1
+  },
+  {
+   "id": "1055",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:job:create",
+   "visible": 0
+  },
+  {
+   "id": "1056",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:job:update",
+   "visible": 0
+  },
+  {
+   "id": "1057",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:job:delete",
+   "visible": 0
+  },
+  {
+   "id": "1058",
+   "menuName": "执行",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:job:execute",
+   "visible": 0
+  },
+  {
+   "id": "1059",
+   "menuName": "日志",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "ops:job:log",
+   "visible": 0
+  },
+  {
+   "id": "1129",
+   "menuName": "通知设置",
+   "menuType": "C",
+   "routePath": "/ops/notification-settings",
+   "componentPath": "ops/notification-settings/index",
+   "perms": "ops:notification:settings",
+   "visible": 1
+  },
+  {
+   "id": "1060",
+   "menuName": "审批流程",
+   "menuType": "M",
+   "routePath": "/workflow",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1061",
+   "menuName": "流程定义",
+   "menuType": "C",
+   "routePath": "/workflow/definition",
+   "componentPath": "workflow/definition/index",
+   "perms": "workflow:definition:list",
+   "visible": 1
+  },
+  {
+   "id": "1062",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:definition:create",
+   "visible": 0
+  },
+  {
+   "id": "1063",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:definition:update",
+   "visible": 0
+  },
+  {
+   "id": "1064",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:definition:delete",
+   "visible": 0
+  },
+  {
+   "id": "1065",
+   "menuName": "发布",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:definition:publish",
+   "visible": 0
+  },
+  {
+   "id": "1066",
+   "menuName": "流程实例",
+   "menuType": "C",
+   "routePath": "/workflow/instance",
+   "componentPath": "workflow/instance/index",
+   "perms": "workflow:instance:list",
+   "visible": 1
+  },
+  {
+   "id": "1067",
+   "menuName": "发起",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:instance:start",
+   "visible": 0
+  },
+  {
+   "id": "1068",
+   "menuName": "撤回",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:instance:cancel",
+   "visible": 0
+  },
+  {
+   "id": "1069",
+   "menuName": "待办任务",
+   "menuType": "C",
+   "routePath": "/workflow/task",
+   "componentPath": "workflow/task/index",
+   "perms": "workflow:task:list",
+   "visible": 1
+  },
+  {
+   "id": "1070",
+   "menuName": "通过",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:task:approve",
+   "visible": 0
+  },
+  {
+   "id": "1071",
+   "menuName": "驳回",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:task:reject",
+   "visible": 0
+  },
+  {
+   "id": "1072",
+   "menuName": "转交",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:task:transfer",
+   "visible": 0
+  },
+  {
+   "id": "1073",
+   "menuName": "加签",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:task:addsign",
+   "visible": 0
+  },
+  {
+   "id": "1074",
+   "menuName": "撤回",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:task:withdraw",
+   "visible": 0
+  },
+  {
+   "id": "1134",
+   "menuName": "修改表单",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "workflow:task:editform",
+   "visible": 0
+  },
+  {
+   "id": "1075",
+   "menuName": "表单中心",
+   "menuType": "M",
+   "routePath": "/form",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1076",
+   "menuName": "表单定义",
+   "menuType": "C",
+   "routePath": "/form/definition",
+   "componentPath": "form/definition/index",
+   "perms": "form:definition:list",
+   "visible": 1
+  },
+  {
+   "id": "1077",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "form:definition:create",
+   "visible": 0
+  },
+  {
+   "id": "1078",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "form:definition:update",
+   "visible": 0
+  },
+  {
+   "id": "1079",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "form:definition:delete",
+   "visible": 0
+  },
+  {
+   "id": "1080",
+   "menuName": "发布",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "form:definition:publish",
+   "visible": 0
+  },
+  {
+   "id": "1132",
+   "menuName": "表单实例",
+   "menuType": "C",
+   "routePath": "/form/instance",
+   "componentPath": "form/instance/index",
+   "perms": "form:instance:list",
+   "visible": 1
+  },
+  {
+   "id": "1133",
+   "menuName": "详情",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "form:instance:detail",
+   "visible": 0
+  },
+  {
+   "id": "1081",
+   "menuName": "客户关系",
+   "menuType": "M",
+   "routePath": "/crm",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1082",
+   "menuName": "客户管理",
+   "menuType": "C",
+   "routePath": "/crm/customer",
+   "componentPath": "crm/customer/index",
+   "perms": "crm:customer:list",
+   "visible": 1
+  },
+  {
+   "id": "1083",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:customer:create",
+   "visible": 0
+  },
+  {
+   "id": "1084",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:customer:update",
+   "visible": 0
+  },
+  {
+   "id": "1085",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:customer:delete",
+   "visible": 0
+  },
+  {
+   "id": "1086",
+   "menuName": "分配",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:customer:assign",
+   "visible": 0
+  },
+  {
+   "id": "1087",
+   "menuName": "导出",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:customer:export",
+   "visible": 0
+  },
+  {
+   "id": "1137",
+   "menuName": "导入",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:customer:import",
+   "visible": 0
+  },
+  {
+   "id": "1138",
+   "menuName": "转移",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:customer:transfer",
+   "visible": 0
+  },
+  {
+   "id": "1088",
+   "menuName": "联系人",
+   "menuType": "C",
+   "routePath": "/crm/contact",
+   "componentPath": "crm/contact/index",
+   "perms": "crm:contact:list",
+   "visible": 1
+  },
+  {
+   "id": "1089",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:contact:create",
+   "visible": 0
+  },
+  {
+   "id": "1090",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:contact:update",
+   "visible": 0
+  },
+  {
+   "id": "1091",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:contact:delete",
+   "visible": 0
+  },
+  {
+   "id": "1092",
+   "menuName": "商机管理",
+   "menuType": "C",
+   "routePath": "/crm/opportunity",
+   "componentPath": "crm/opportunity/index",
+   "perms": "crm:opportunity:list",
+   "visible": 1
+  },
+  {
+   "id": "1093",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:opportunity:create",
+   "visible": 0
+  },
+  {
+   "id": "1094",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:opportunity:update",
+   "visible": 0
+  },
+  {
+   "id": "1095",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:opportunity:delete",
+   "visible": 0
+  },
+  {
+   "id": "1139",
+   "menuName": "阶段流转",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:opportunity:stage",
+   "visible": 0
+  },
+  {
+   "id": "1140",
+   "menuName": "发起审批",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:opportunity:approval",
+   "visible": 0
+  },
+  {
+   "id": "1096",
+   "menuName": "跟进记录",
+   "menuType": "C",
+   "routePath": "/crm/followup",
+   "componentPath": "crm/followup/index",
+   "perms": "crm:followup:list",
+   "visible": 1
+  },
+  {
+   "id": "1097",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:followup:create",
+   "visible": 0
+  },
+  {
+   "id": "1098",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:followup:update",
+   "visible": 0
+  },
+  {
+   "id": "1099",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "crm:followup:delete",
+   "visible": 0
+  },
+  {
+   "id": "1135",
+   "menuName": "商机看板",
+   "menuType": "C",
+   "routePath": "/crm/opportunity-board",
+   "componentPath": "crm/opportunity/board",
+   "perms": "crm:opportunity:list",
+   "visible": 1
+  },
+  {
+   "id": "1136",
+   "menuName": "任务中心",
+   "menuType": "C",
+   "routePath": "/crm/job",
+   "componentPath": "crm/job/index",
+   "perms": "crm:customer:list",
+   "visible": 1
+  },
+  {
+   "id": "1100",
+   "menuName": "报表中心",
+   "menuType": "M",
+   "routePath": "/report",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1101",
+   "menuName": "数据集",
+   "menuType": "C",
+   "routePath": "/report/dataset",
+   "componentPath": "report/dataset/index",
+   "perms": "rpt:dataset:list",
+   "visible": 1
+  },
+  {
+   "id": "1102",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dataset:create",
+   "visible": 0
+  },
+  {
+   "id": "1103",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dataset:update",
+   "visible": 0
+  },
+  {
+   "id": "1104",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dataset:delete",
+   "visible": 0
+  },
+  {
+   "id": "1105",
+   "menuName": "执行",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dataset:execute",
+   "visible": 0
+  },
+  {
+   "id": "1146",
+   "menuName": "行列权限",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dataset:rule",
+   "visible": 0
+  },
+  {
+   "id": "1148",
+   "menuName": "导出Excel",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:export:excel",
+   "visible": 0
+  },
+  {
+   "id": "1149",
+   "menuName": "导出PDF",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:export:pdf",
+   "visible": 0
+  },
+  {
+   "id": "1106",
+   "menuName": "数据看板",
+   "menuType": "C",
+   "routePath": "/report/dashboard",
+   "componentPath": "report/dashboard/index",
+   "perms": "rpt:dashboard:list",
+   "visible": 1
+  },
+  {
+   "id": "1107",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dashboard:create",
+   "visible": 0
+  },
+  {
+   "id": "1108",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dashboard:update",
+   "visible": 0
+  },
+  {
+   "id": "1109",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dashboard:delete",
+   "visible": 0
+  },
+  {
+   "id": "1110",
+   "menuName": "分享",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dashboard:share",
+   "visible": 0
+  },
+  {
+   "id": "1143",
+   "menuName": "发布",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:dashboard:publish",
+   "visible": 0
+  },
+  {
+   "id": "1144",
+   "menuName": "导出Excel",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:export:excel",
+   "visible": 0
+  },
+  {
+   "id": "1145",
+   "menuName": "导出PDF",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:export:pdf",
+   "visible": 0
+  },
+  {
+   "id": "1111",
+   "menuName": "报表订阅",
+   "menuType": "C",
+   "routePath": "/report/subscription",
+   "componentPath": "report/subscription/index",
+   "perms": "rpt:subscription:list",
+   "visible": 1
+  },
+  {
+   "id": "1112",
+   "menuName": "新增",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:subscription:create",
+   "visible": 0
+  },
+  {
+   "id": "1113",
+   "menuName": "修改",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:subscription:update",
+   "visible": 0
+  },
+  {
+   "id": "1114",
+   "menuName": "删除",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:subscription:delete",
+   "visible": 0
+  },
+  {
+   "id": "1147",
+   "menuName": "立即运行",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "rpt:subscription:run",
+   "visible": 0
+  },
+  {
+   "id": "1141",
+   "menuName": "看板设计器",
+   "menuType": "C",
+   "routePath": "/report/dashboard/design",
+   "componentPath": "report/dashboard/design",
+   "perms": "rpt:dashboard:list",
+   "visible": 0
+  },
+  {
+   "id": "1142",
+   "menuName": "看板浏览",
+   "menuType": "C",
+   "routePath": "/report/dashboard/view",
+   "componentPath": "report/dashboard/view",
+   "perms": "rpt:dashboard:view",
+   "visible": 0
+  },
+  {
+   "id": "1160",
+   "menuName": "知识库",
+   "menuType": "M",
+   "routePath": "/kb",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1161",
+   "menuName": "知识库",
+   "menuType": "C",
+   "routePath": "/kb/doc",
+   "componentPath": "kb/index",
+   "perms": "kb:doc:list",
+   "visible": 1
+  },
+  {
+   "id": "1115",
+   "menuName": "平台扩展",
+   "menuType": "M",
+   "routePath": "/extend",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1150",
+   "menuName": "开放平台",
+   "menuType": "M",
+   "routePath": "/open",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1151",
+   "menuName": "应用管理",
+   "menuType": "C",
+   "routePath": "/open/app",
+   "componentPath": "open/app/index",
+   "perms": "open:app:list",
+   "visible": 1
+  },
+  {
+   "id": "1152",
+   "menuName": "Webhook",
+   "menuType": "C",
+   "routePath": "/open/webhook",
+   "componentPath": "open/webhook/index",
+   "perms": "open:webhook:list",
+   "visible": 1
+  },
+  {
+   "id": "1162",
+   "menuName": "计费中心",
+   "menuType": "M",
+   "routePath": "/billing",
+   "componentPath": null,
+   "perms": null,
+   "visible": 1
+  },
+  {
+   "id": "1163",
+   "menuName": "套餐管理",
+   "menuType": "C",
+   "routePath": "/billing/plan",
+   "componentPath": "billing/plan/index",
+   "perms": "billing:plan:list",
+   "visible": 1
+  },
+  {
+   "id": "1164",
+   "menuName": "订阅管理",
+   "menuType": "C",
+   "routePath": "/billing/subscription",
+   "componentPath": "billing/subscription/index",
+   "perms": "billing:subscription:list",
+   "visible": 1
+  },
+  {
+   "id": "1170",
+   "menuName": "订阅操作",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "billing:subscription:update",
+   "visible": 0
+  },
+  {
+   "id": "1171",
+   "menuName": "用量上报",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "billing:usage:report",
+   "visible": 0
+  },
+  {
+   "id": "1121",
+   "menuName": "账单与发票",
+   "menuType": "C",
+   "routePath": "/billing/bill",
+   "componentPath": "billing/bill/index",
+   "perms": "billing:bill:list",
+   "visible": 1
+  },
+  {
+   "id": "1167",
+   "menuName": "生成账单",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "billing:bill:generate",
+   "visible": 0
+  },
+  {
+   "id": "1168",
+   "menuName": "开具发票",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "billing:invoice:issue",
+   "visible": 0
+  },
+  {
+   "id": "1166",
+   "menuName": "支付与流水",
+   "menuType": "C",
+   "routePath": "/billing/payment",
+   "componentPath": "billing/payment/index",
+   "perms": "billing:payment:list",
+   "visible": 1
+  },
+  {
+   "id": "1169",
+   "menuName": "创建支付单",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "billing:payment:create",
+   "visible": 0
+  },
+  {
+   "id": "1172",
+   "menuName": "支付退款",
+   "menuType": "F",
+   "routePath": null,
+   "componentPath": null,
+   "perms": "billing:payment:refund",
+   "visible": 0
+  }
+ ]
+}

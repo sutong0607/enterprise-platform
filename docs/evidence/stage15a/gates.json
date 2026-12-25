@@ -1,0 +1,98 @@
+{
+  "stage": "stage-15-1",
+  "generatedAt": "2026-12-25T20:04:44+08:00",
+  "branch": "stage-15",
+  "constraints": {
+    "flywayLatest": "V15",
+    "frozenMigrations": "V1-V14",
+    "newDDL": "V15__cleanup_placeholder_menus.sql (config only)",
+    "menuRowsDeleted": 0,
+    "permissionRowsDeleted": 0,
+    "businessCodeChanged": false,
+    "springCloudAdded": false,
+    "xxlJobAdded": false,
+    "dataScopeChanged": false
+  },
+  "baseline": {
+    "authMeMenuNodes": 164,
+    "authMeC": 42,
+    "authMePermissions": 178,
+    "frontendTestFiles": 34,
+    "frontendTests": 149,
+    "backendTests": 138
+  },
+  "final": {
+    "authMeMenuNodes": 147,
+    "authMeC": 37,
+    "authMePermissions": 178,
+    "frontendTestFiles": 35,
+    "frontendTests": 150,
+    "backendTests": 138,
+    "flywayLatest": 15
+  },
+  "gates": [
+    {
+      "name": "Flyway V15 applied on real MySQL",
+      "status": "passed",
+      "detail": "validated 15 migrations; migrated 14 -> 15; success=1"
+    },
+    {
+      "name": "sys_menu visible=0 for 5; rows kept",
+      "status": "passed",
+      "detail": "5/5 visible=0; 5/5 rows still exist (deleted=0,status=1)"
+    },
+    {
+      "name": "sys_role_menu authorization rows removed (5 C + 12 F)",
+      "status": "passed",
+      "detail": "190 -> 173 active rows; role1 164 -> 147; 0 stuck rows for retired subtree"
+    },
+    {
+      "name": "legacy permissions deprecated, rows kept",
+      "status": "passed",
+      "detail": "9 sys_permission.description DEPRECATED (Stage 15-1); sys_permission 178 -> 178; role1 grants 178 -> 178"
+    },
+    {
+      "name": "admin /auth/me after re-login",
+      "status": "passed",
+      "detail": "nodes 164 -> 147; C 42 -> 37; M 10; F 100; permissions 178 unchanged; retired ids absent"
+    },
+    {
+      "name": "all 37 C nodes map to an existing view",
+      "status": "passed",
+      "detail": "37/37 componentPath -> frontend/src/views/*.vue exists"
+    },
+    {
+      "name": "Playwright: 37 real pages open, 0 placeholder/pageerror",
+      "status": "passed",
+      "detail": "realPagesChecked=37, realPagesPassed=37, pageErrors=0",
+      "evidence": "browser-verification.json"
+    },
+    {
+      "name": "Playwright: 5 old bookmarks redirect, no 404/placeholder",
+      "status": "passed",
+      "detail": "/extend/openplatform->/open/app; /extend/knowledge->/kb/doc; /extend/search->/dashboard; /system/tenant->/dashboard; /system/permission->/dashboard",
+      "evidence": "browser-verification.json"
+    },
+    {
+      "name": "frontend unit tests",
+      "status": "passed",
+      "detail": "35 files / 150 tests passed (baseline 34/149 + 1 file/1 test)"
+    },
+    {
+      "name": "frontend lint + format:check + build",
+      "status": "passed",
+      "detail": "all exit 0"
+    },
+    {
+      "name": "backend spotless:check verify",
+      "status": "passed",
+      "detail": "BUILD SUCCESS; surefire 138 tests / 0 failures / 0 errors / 0 skipped"
+    },
+    {
+      "name": "Stage 15-1 E2E spec",
+      "status": "passed",
+      "detail": "e2e/specs/stage15a-placeholder-cleanup.spec.ts -> 2 passed (34.0s)"
+    }
+  ],
+  "allPassed": true
+}
