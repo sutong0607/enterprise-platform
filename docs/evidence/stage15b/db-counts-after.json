@@ -1,0 +1,13 @@
+{
+  "sys_menu_total_all": 173,
+  "sys_menu_active": 164,
+  "sys_menu_visible1_all": 56,
+  "sys_menu_visible1_active": 47,
+  "sys_role_menu_total_active": 181,
+  "sys_role_menu_role1_active": 155,
+  "sys_permission_active": 178,
+  "sys_role_permission_role1_active": 178,
+  "restored_menus_visible": 2,
+  "restored_role_menu": 8,
+  "tenant_package_dict": 3
+}

@@ -1,0 +1,51 @@
+{
+  "stage": "15-2",
+  "generatedAt": "2026-12-25T21:08:28+08:00",
+  "before": {
+    "source": "docs/evidence/stage15a/cleanup-summary.json (after V15)",
+    "authMe": {
+      "nodes": 147,
+      "byType": {
+        "C": 37,
+        "M": 10,
+        "F": 100
+      },
+      "roots": 11,
+      "permissions": 178
+    },
+    "db": {
+      "sys_menu_total_all": 173,
+      "sys_menu_visible1_all": 54,
+      "sys_role_menu_active": 173,
+      "sys_role_menu_role1": 147,
+      "sys_permission_active": 178,
+      "sys_role_permission_role1": 178
+    }
+  },
+  "after": {
+    "source": "docs/evidence/stage15b/db-counts-after.json + auth-me-after-v16-summary.json",
+    "authMe": {
+      "nodes": 155,
+      "byType": {
+        "C": 39,
+        "M": 10,
+        "F": 106
+      },
+      "roots": 11,
+      "permissions": 178
+    },
+    "db": {
+      "sys_menu_total_all": 173,
+      "sys_menu_active": 164,
+      "sys_menu_visible1_all": 56,
+      "sys_menu_visible1_active": 47,
+      "sys_role_menu_active": 181,
+      "sys_role_menu_role1": 155,
+      "sys_permission_active": 178,
+      "sys_role_permission_role1": 178,
+      "restored_menus_visible": 2,
+      "restored_role_menu": 8,
+      "tenant_package_dict": 3
+    }
+  }
+}

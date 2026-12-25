@@ -146,8 +146,14 @@ CREATE TABLE sys_tenant (
   tenant_id BIGINT NOT NULL DEFAULT 0,
   tenant_code VARCHAR(64) NOT NULL,
   tenant_name VARCHAR(128) NOT NULL,
+  contact_name VARCHAR(64),
+  contact_phone VARCHAR(32),
+  contact_email VARCHAR(128),
   status TINYINT NOT NULL DEFAULT 1,
   expire_at DATETIME(3),
+  max_user_count INT NOT NULL DEFAULT 0,
+  package_code VARCHAR(64) NOT NULL DEFAULT 'STANDARD',
+  remark VARCHAR(500),
   created_by BIGINT NOT NULL DEFAULT 0,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_by BIGINT NOT NULL DEFAULT 0,
@@ -1843,5 +1849,24 @@ CREATE TABLE sys_tenant_archive (
 -- Stage 14: tenant destruction permission (production has system:tenant:delete id 5005).
 INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
 (998, 1, 'system:tenant:delete', '租户销毁', 'system', 'tenant', 'delete', 1, 0);
+-- Stage 15-2: the real tenant page + permission point CRUD (production already has these codes).
+INSERT INTO sys_permission (id, tenant_id, permission_code, permission_name, module, resource, action, status, deleted) VALUES
+(999, 1, 'system:tenant:list', '租户列表', 'system', 'tenant', 'list', 1, 0),
+(1000, 1, 'system:tenant:create', '租户新增', 'system', 'tenant', 'create', 1, 0),
+(1001, 1, 'system:tenant:update', '租户修改', 'system', 'tenant', 'update', 1, 0),
+(1002, 1, 'system:permission:create', '权限点新增', 'system', 'permission', 'create', 1, 0),
+(1003, 1, 'system:permission:update', '权限点修改', 'system', 'permission', 'update', 1, 0),
+(1004, 1, 'system:permission:delete', '权限点删除', 'system', 'permission', 'delete', 1, 0);
 INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
 (998, 1, 1, 998, 0);
+INSERT INTO sys_role_permission (id, tenant_id, role_id, permission_id, deleted) VALUES
+(999, 1, 1, 999, 0), (1000, 1, 1, 1000, 0), (1001, 1, 1, 1001, 0),
+(1002, 1, 1, 1002, 0), (1003, 1, 1, 1003, 0), (1004, 1, 1, 1004, 0);
+
+-- Stage 15-2: tenant_package dictionary (mirrors V16).
+INSERT INTO sys_dict_type (id, tenant_id, dict_name, dict_type, status, deleted) VALUES
+(999, 1, '租户套餐', 'tenant_package', 1, 0);
+INSERT INTO sys_dict_data (id, tenant_id, dict_type, dict_label, dict_value, is_default, sort_no, status, deleted) VALUES
+(999, 1, 'tenant_package', '基础版', 'BASIC', 0, 10, 1, 0),
+(1000, 1, 'tenant_package', '标准版', 'STANDARD', 1, 20, 1, 0),
+(1001, 1, 'tenant_package', '企业版', 'ENTERPRISE', 0, 30, 1, 0);

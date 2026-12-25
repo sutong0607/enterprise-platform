@@ -43,4 +43,21 @@ public interface RbacRelationMapper {
       "SELECT DISTINCT user_id FROM sys_user_role WHERE tenant_id = #{tenantId} "
           + "AND role_id = #{roleId} AND deleted = 0 ORDER BY user_id")
   List<Long> selectUserIdsByRole(@Param("tenantId") long tenantId, @Param("roleId") long roleId);
+
+  @InterceptorIgnore(tenantLine = "true")
+  @Select(
+      "SELECT DISTINCT ur.user_id FROM sys_user_role ur "
+          + "JOIN sys_role_permission rp ON rp.role_id = ur.role_id "
+          + "AND rp.tenant_id = ur.tenant_id "
+          + "WHERE ur.tenant_id = #{tenantId} AND rp.permission_id = #{permissionId} "
+          + "AND ur.deleted = 0 AND rp.deleted = 0 ORDER BY ur.user_id")
+  List<Long> selectUserIdsByPermission(
+      @Param("tenantId") long tenantId, @Param("permissionId") long permissionId);
+
+  @InterceptorIgnore(tenantLine = "true")
+  @Delete(
+      "DELETE FROM sys_role_permission WHERE tenant_id = #{tenantId} "
+          + "AND permission_id = #{permissionId}")
+  int deleteRolePermissionsByPermission(
+      @Param("tenantId") long tenantId, @Param("permissionId") long permissionId);
 }

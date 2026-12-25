@@ -18,10 +18,17 @@ import type {
   LoginLogView,
   MenuSavePayload,
   PermissionView,
+  PermissionSavePayload,
+  PermissionUpdatePayload,
   RoleAssignPayload,
   RoleDetail,
   RoleSavePayload,
   RoleView,
+  TenantCreatePayload,
+  TenantPurgeResult,
+  TenantQuery,
+  TenantUpdatePayload,
+  TenantView,
   UserCreatePayload,
   UserUpdatePayload,
   UserView,
@@ -153,6 +160,51 @@ export function deleteMenu(id: string): Promise<void> {
 
 export function listPermissions(module?: string): Promise<PermissionView[]> {
   return get<PermissionView[]>('/system/permissions', { module })
+}
+
+export function getPermission(id: string): Promise<PermissionView> {
+  return get<PermissionView>(`/system/permissions/${encodeURIComponent(id)}`)
+}
+
+export function createPermission(payload: PermissionSavePayload): Promise<PermissionView> {
+  return post<PermissionView>('/system/permissions', payload)
+}
+
+export function updatePermission(
+  id: string,
+  payload: PermissionUpdatePayload,
+): Promise<PermissionView> {
+  return put<PermissionView>(`/system/permissions/${encodeURIComponent(id)}`, payload)
+}
+
+export function deletePermission(id: string): Promise<void> {
+  return del<void>(`/system/permissions/${encodeURIComponent(id)}`)
+}
+
+// -------------------------------------------------------------------- tenants (platform admin)
+
+export function listTenants(query: TenantQuery): Promise<PageResult<TenantView>> {
+  return get<PageResult<TenantView>>('/system/tenants', { ...query })
+}
+
+export function getTenant(id: string): Promise<TenantView> {
+  return get<TenantView>(`/system/tenants/${encodeURIComponent(id)}`)
+}
+
+export function createTenant(payload: TenantCreatePayload): Promise<TenantView> {
+  return post<TenantView>('/system/tenants', payload)
+}
+
+export function updateTenant(id: string, payload: TenantUpdatePayload): Promise<TenantView> {
+  return put<TenantView>(`/system/tenants/${encodeURIComponent(id)}`, payload)
+}
+
+export function updateTenantStatus(id: string, status: number): Promise<TenantView> {
+  return put<TenantView>(`/system/tenants/${encodeURIComponent(id)}/status`, { status })
+}
+
+export function purgeTenant(id: string, reason: string): Promise<TenantPurgeResult> {
+  return post<TenantPurgeResult>(`/system/tenants/${encodeURIComponent(id)}/purge`, { reason })
 }
 
 // -------------------------------------------------------------------- dictionaries
