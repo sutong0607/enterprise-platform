@@ -1,0 +1,228 @@
+{
+  "stage": "15-2",
+  "generatedAt": "2026-12-25T13:15:03.852Z",
+  "realPagesChecked": 39,
+  "realPagesPassed": 39,
+  "restoredPages": [
+    "/system/tenant",
+    "/system/permission"
+  ],
+  "pages": [
+    {
+      "path": "/dashboard",
+      "name": "工作台",
+      "ok": true
+    },
+    {
+      "path": "/system/tenant",
+      "name": "租户管理",
+      "ok": true
+    },
+    {
+      "path": "/system/user",
+      "name": "用户管理",
+      "ok": true
+    },
+    {
+      "path": "/system/dept",
+      "name": "部门管理",
+      "ok": true
+    },
+    {
+      "path": "/system/role",
+      "name": "角色管理",
+      "ok": true
+    },
+    {
+      "path": "/system/menu",
+      "name": "菜单管理",
+      "ok": true
+    },
+    {
+      "path": "/system/permission",
+      "name": "权限点管理",
+      "ok": true
+    },
+    {
+      "path": "/system/dict",
+      "name": "字典管理",
+      "ok": true
+    },
+    {
+      "path": "/system/config",
+      "name": "参数管理",
+      "ok": true
+    },
+    {
+      "path": "/system/audit",
+      "name": "审计日志",
+      "ok": true
+    },
+    {
+      "path": "/system/loginlog",
+      "name": "登录日志",
+      "ok": true
+    },
+    {
+      "path": "/ops/file",
+      "name": "文件管理",
+      "ok": true
+    },
+    {
+      "path": "/ops/notification",
+      "name": "消息通知",
+      "ok": true
+    },
+    {
+      "path": "/ops/template",
+      "name": "通知模板",
+      "ok": true
+    },
+    {
+      "path": "/ops/job",
+      "name": "定时任务",
+      "ok": true
+    },
+    {
+      "path": "/ops/notification-settings",
+      "name": "通知设置",
+      "ok": true
+    },
+    {
+      "path": "/workflow/definition",
+      "name": "流程定义",
+      "ok": true
+    },
+    {
+      "path": "/workflow/instance",
+      "name": "流程实例",
+      "ok": true
+    },
+    {
+      "path": "/workflow/task",
+      "name": "待办任务",
+      "ok": true
+    },
+    {
+      "path": "/form/definition",
+      "name": "表单定义",
+      "ok": true
+    },
+    {
+      "path": "/form/instance",
+      "name": "表单实例",
+      "ok": true
+    },
+    {
+      "path": "/crm/customer",
+      "name": "客户管理",
+      "ok": true
+    },
+    {
+      "path": "/crm/contact",
+      "name": "联系人",
+      "ok": true
+    },
+    {
+      "path": "/crm/opportunity",
+      "name": "商机管理",
+      "ok": true
+    },
+    {
+      "path": "/crm/followup",
+      "name": "跟进记录",
+      "ok": true
+    },
+    {
+      "path": "/crm/opportunity-board",
+      "name": "商机看板",
+      "ok": true
+    },
+    {
+      "path": "/crm/job",
+      "name": "任务中心",
+      "ok": true
+    },
+    {
+      "path": "/report/dataset",
+      "name": "数据集",
+      "ok": true
+    },
+    {
+      "path": "/report/dashboard",
+      "name": "数据看板",
+      "ok": true
+    },
+    {
+      "path": "/report/subscription",
+      "name": "报表订阅",
+      "ok": true
+    },
+    {
+      "path": "/report/dashboard/design",
+      "name": "看板设计器",
+      "ok": true
+    },
+    {
+      "path": "/report/dashboard/view",
+      "name": "看板浏览",
+      "ok": true
+    },
+    {
+      "path": "/kb/doc",
+      "name": "知识库",
+      "ok": true
+    },
+    {
+      "path": "/open/app",
+      "name": "应用管理",
+      "ok": true
+    },
+    {
+      "path": "/open/webhook",
+      "name": "Webhook",
+      "ok": true
+    },
+    {
+      "path": "/billing/plan",
+      "name": "套餐管理",
+      "ok": true
+    },
+    {
+      "path": "/billing/subscription",
+      "name": "订阅管理",
+      "ok": true
+    },
+    {
+      "path": "/billing/bill",
+      "name": "账单与发票",
+      "ok": true
+    },
+    {
+      "path": "/billing/payment",
+      "name": "支付与流水",
+      "ok": true
+    }
+  ],
+  "redirects": [
+    {
+      "from": "/extend/openplatform",
+      "to": "/open/app",
+      "actual": "/open/app",
+      "ok": true
+    },
+    {
+      "from": "/extend/knowledge",
+      "to": "/kb/doc",
+      "actual": "/kb/doc",
+      "ok": true
+    },
+    {
+      "from": "/extend/search",
+      "to": "/dashboard",
+      "actual": "/dashboard",
+      "ok": true
+    }
+  ],
+  "pageErrors": []
+}

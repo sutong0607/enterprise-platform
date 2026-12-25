@@ -147,6 +147,85 @@ export interface PermissionView {
   status: number
 }
 
+export interface PermissionSavePayload {
+  permissionCode: string
+  permissionName: string
+  description?: string | null
+  status?: number
+}
+
+export interface PermissionUpdatePayload {
+  permissionName?: string
+  description?: string | null
+  status?: number
+}
+
+export interface TenantView {
+  id: string
+  tenantCode: string
+  tenantName: string
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  status: number
+  expireAt: string | null
+  maxUserCount: number
+  packageCode: string | null
+  remark: string | null
+  userCount: number
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+export interface TenantQuery {
+  page: number
+  size: number
+  keyword?: string
+  status?: number | string
+  packageCode?: string
+  sortBy?: string
+  sortOrder?: 'asc' | 'desc'
+}
+
+export interface TenantCreatePayload {
+  tenantCode: string
+  tenantName: string
+  contactName?: string
+  contactPhone?: string
+  contactEmail?: string
+  status?: number
+  expireAt?: string
+  maxUserCount?: number
+  packageCode?: string
+  remark?: string
+  adminUsername?: string
+  adminPassword: string
+  adminNickname?: string
+}
+
+export interface TenantUpdatePayload {
+  tenantCode?: string
+  tenantName?: string
+  contactName?: string
+  contactPhone?: string
+  contactEmail?: string
+  status?: number
+  expireAt?: string
+  maxUserCount?: number
+  packageCode?: string
+  remark?: string
+}
+
+export interface TenantPurgeResult {
+  tenantId: string
+  tenantCode: string
+  archiveId: string
+  tableCounts: Record<string, number>
+  totalArchivedRows: number
+  deletedRows: number
+  purgedAt: string
+}
+
 export interface DictTypeView {
   id: string
   dictName: string

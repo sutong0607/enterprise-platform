@@ -10,12 +10,12 @@ import type { RouteRecordRaw } from 'vue-router'
  * - /extend/openplatform -> /open/app      (live replacement: 1151 application management)
  * - /extend/knowledge    -> /kb/doc        (live replacement: 1161 knowledge base)
  * - /extend/search        -> /dashboard     (search lives in the header GlobalSearch dialog)
- * - the two pages with no implementation (1003/1026) land on the dashboard instead of a 404
+ *
+ * Stage 15-2 adds the real /system/tenant and /system/permission pages again, so those two
+ * earlier fallback redirects are removed here.
  */
 export const legacyRedirects: RouteRecordRaw[] = [
   { path: '/extend/openplatform', redirect: '/open/app' },
   { path: '/extend/knowledge', redirect: '/kb/doc' },
   { path: '/extend/search', redirect: '/dashboard' },
-  { path: '/system/tenant', redirect: '/dashboard' },
-  { path: '/system/permission', redirect: '/dashboard' },
 ]

@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-25（Asia/Shanghai）
-> 当前阶段：Stage 15-1 ✅（清理旧占位菜单）；**Stage 0–14 + Stage 15-1 全部完成**；等用户下一条指令
+> 当前阶段：Stage 15-2 ✅（补租户管理 + 权限点管理）；**Stage 0–14 + 15-1 + 15-2 全部完成**；等用户下一条指令
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -25,6 +25,22 @@
 | Stage 13 | 测试/CI/CD/可观测/部署 | ✅ |
 | Stage 14 | 性能与安全加固 | ✅ |
 | Stage 15-1 | 清理旧占位菜单（RoutePlaceholder） | ✅ |
+| Stage 15-2 | 补租户管理 + 权限点管理 | ✅ |
+
+## Stage 15-2 交付记录：补租户管理 + 权限点管理 ✅
+
+### 结论
+
+- **验收：PASS**；报告 [`docs/stage15b-tenant-permission.md`](./docs/stage15b-tenant-permission.md)，证据 [`docs/evidence/stage15b/gates.json`](./docs/evidence/stage15b/gates.json)（13 项全部 passed）+ 前后对比 + 6 张截图。
+- **V16**（V1–V15 冻结）：`V16__tenant_permission_management.sql` —— `sys_menu` 1003/1026 恢复 `visible=1`；`sys_role_menu` 恢复 8 行 SUPER_ADMIN 授权（3–6 / 26–29）；`sys_tenant` 加 `package_code`（DEFAULT `STANDARD`）；新 `tenant_package` 字典（22 / 3 项 BASIC·STANDARD·ENTERPRISE）。**不新增权限行**（8 个 `system:tenant:*` / `system:permission:*` 码 V4 已有）；不删菜单/权限行；1116/1117/1122 仍隐藏。
+- **租户 `/system/tenants`**：新增分页（keyword/status/packageCode，带 userCount）、详情、创建（租户+BCrypt 初始 admin+租户默认 `TENANT_ADMIN` 角色+`dashboard:overview:view`+工作台菜单/关系，新租户可登录进工作台）、编辑、启停、配额（maxUserCount）与到期（expireAt）；默认租户不可停用/不可 purge；销毁沿用 V14 `POST /{id}/purge`。**全部 service 方法要求 `tenantId==1 && SUPER_ADMIN`**（在 `@PreAuthorize` 之外；非 SUPER_ADMIN 即使有权限码也 403）。
+- **权限点 `/system/permissions`**：GET list/detail（`system:permission:list`）、POST（create，三段式权限码→module/resource/action 自动拆分）、PUT（名称/描述/status；权限码不可改）、DELETE（硬删 role_permission + 逻辑删权限；被菜单引用的权限 400 保护）。CRUD 变更同样 service guard SUPER_ADMIN；更新/删除经 `RbacRelationMapper.selectUserIdsByPermission` + `PermissionService.evictUserPermissionsAfterCommit` 即时清 L1+Redis（create 无持有者无需 evict；assign 既有 evict）。
+- **前端**：`views/system/tenant/index.vue`（ProTable + EditDialog + DictSelect `tenant_status`/`tenant_package` + 新建初始 admin 字段 + 启停 + 停用/销毁确认）；`views/system/permission/index.vue`（按 module 分组列表 + 新增/编辑/删除 + 状态/关键字/模块筛选）；`api/system.ts`、`types/system.ts` 补 client 与类型；`legacyRedirects` 移除了 `/system/tenant`、`/system/permission` 两条 dashboard 兜底，保留 3 条 extend 跳转；单测 `TenantView.spec.ts` 4 + `PermissionView.spec.ts` 3，E2E `stage15b-tenant-permission.spec.ts` 3 条（旧 stage15a spec 由本文件替代）。
+- **真实 MySQL**：Flyway V15→V16 success=1；admin 重新登录 `/auth/me` 节点 **147→155**（C **37→39**、M 10、F **100→106**），权限仍 178；`sys_role_menu` active 173→181（role1 147→155）；`sys_menu` active 164（总行 173 不变）、visible=1（含已删 9 行）54→56；`sys_permission` 178 不变、role1 grants 178 不变。
+- **验证**：admin `/auth/me` C=39 且 1003/1026 在、1116/1117/1122 不在；39/39 C 都有对应 `.vue`；Playwright 39 页全部打开（placeholder 0、pageerror 0）、3 条 extend old bookmark redirect OK；真实 API 新建租户可登录（/auth/me 工作台）且权限点 create→角色 assign→user 拿到→status 0 立即消失→reenable→delete 后消失；`Stage15bTenantPermissionIntegrationTests` 4/4（CRUD/越权/缓存/默认租户/归档）。
+- **门禁**：后端 `mvn -B -ntp -f backend/pom.xml spotless:check verify` → BUILD SUCCESS，**142 tests / 0 fail / 0 error / 0 skipped**（Stage 14 基线 138 + 4）；前端 lint / format:check / build exit 0，`pnpm test` **37 files / 157 tests**（Stage15-1 35/150 + 2 files/7）；E2E 全量（带 E2E_MYSQL_*）**10 passed / 50.7s**（既有 7 + Stage15b 3）。H2 test-schema 补齐 `sys_tenant` 6 列 + package_code、`tenant_package` 字典、6 个缺失 permission seed。
+- **边界**：新租户只 bootstrap 工作台（不复制 178 权限/164 菜单的全租户级目录；需要更多权限后续另做租户初始化）；`max_user_count` 仅管理/显示、不做用户创建配额拦截（status/expire 仍由既有登录查询强制）；`package_code` 只是展示元数据、不联动 billing_plan；`permissionCode` 不可改（@PreAuthorize/sys_menu 引用），删除被菜单引用的权限 400；`1115 平台扩展` 仍是空 M；权限列表 178 条全量加载后前端分组筛选（无分页）；E2E 残留 3 条 archive + 逻辑删除的 `s15b_*` 测试行（deleted=1），active 计数不受影响。
+- **关键文件**：`V16__tenant_permission_management.sql`、`iam/tenant/TenantAdmin{Controller,Dtos,Service}.java`、`rbac/{controller/PermissionAdminController,service/PermissionAdminService,dto/PermissionDtos,mapper/SysPermissionMapper,mapper/RbacRelationMapper}.java`、`frontend/src/views/system/{tenant,permission}/index.vue`、`frontend/src/api/system.ts`、`types/system.ts`、`router/legacyRedirects.ts`、tests above、`docs/stage15b-tenant-permission.md`、`docs/evidence/stage15b/**`、`HANDOFF.md`、`docs/STATE.md`、`docs/permission-matrix.md`、README。
 
 ## Stage 15-1 交付记录：清理旧占位菜单 ✅
 

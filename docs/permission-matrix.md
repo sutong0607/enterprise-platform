@@ -8,6 +8,8 @@
 > Stage 4 全部 `@PreAuthorize` 都使用种子里已有的 `system:*` 码，没有杜撰权限码。
 >
 > **Stage 15-1 更新（2026-12-25）**：V15 将 5 个旧占位菜单（1003/1026/1116/1117/1122）设 `visible=0` 并移除其在 `sys_role_menu` 的授权行；`search:global:query`（5109）、`openplatform:*`（5110–5113）、`knowledge:document:*`（5115–5118）共 9 条权限保留且授权不改，仅在 `sys_permission.description` 标 `DEPRECATED`。新功能请使用 `search:global:use` / `open:*` / `kb:*`。详见 `docs/stage15a-placeholder-cleanup.md`。
+>
+> **Stage 15-2 更新（2026-12-25）**：V16 恢复 1003 租户管理 / 1026 权限点管理（`visible=1` + SUPER_ADMIN 8 行 role_menu 授权）并落地真实页面；1116/1117/1122 仍隐藏。新增 `/system/tenants` 与 `/system/permissions` CRUD，**不新增权限码**（复用 V4 已有 `system:tenant:list/create/update/delete`、`system:permission:list/create/update/delete`）；`sys_tenant` 加 `package_code` + `tenant_package` 字典。详见 §16 与 `docs/stage15b-tenant-permission.md`。
 
 ## 1. 角色 × 权限点 × 数据范围（总览）
 
@@ -446,3 +448,38 @@
 - **数据范围/租户**：billing 不使用 `@DataScope`；MyBatis-Plus 租户插件 + 显式 `tenant_id` 条件；跨租户按 id 统一 404（测试覆盖 plan/bill/refund/update）。同租户内按权限码控制（无创建人/部门行级范围）。公开回调仅以 `payment_no` 反查 tenant_id（`@InterceptorIgnore(tenantLine)`，仅返回 tenant_id），随后设置租户上下文。
 - **安全与幂等**：回调 `paymentNo:callbackId` 唯一（`billing_payment_callback_log.idempotency_key`），重复只累加 `duplicate_count`；nonce Redis `billing:cb:nonce:{nonce}`（600s，Redis 不可用内存回退）；支付创建/用量/账单/资金事件各自唯一键；资金写操作 `@Transactional` + `@Version`；资金流水 `billing_event` 只追加、`biz_key` 唯一；写操作 `@AuditLog(module="billing")`；未改其他模块的 `@DataScope` 使用点（仅 `SecurityConfig` 加 `/billing/public/**` permitAll + 注入 `module-billing`）。
 - 设计见 [docs/stage12b-billing.md](./stage12b-billing.md)；验收见 [docs/stage12b-acceptance.md](./stage12b-acceptance.md)（API E2E 58/58、UI smoke 22/22、后端 124 tests、前端 28 files/109 tests）。
+
+## 16. Stage 15-2 追加：租户管理 / 权限点管理（V16）
+
+- **V16**（V1–V15 冻结）：恢复 `sys_menu` 1003/1026 `visible=1` + `sys_role_menu` 8 行 SUPER_ADMIN 授权（id 3–6、26–29：C + 3 F 各）；`sys_tenant.package_code VARCHAR(64) NOT NULL DEFAULT 'STANDARD'`；新字典 `tenant_package`（22）+ 3 项 `BASIC/STANDARD/ENTERPRISE`。**不新增权限行、不删除菜单/权限行**；1116/1117/1122 继续隐藏，旧 9 条 deprecated 权限原样保留。
+- **计数**：`/auth/me`（admin）节点 147→155（C 37→39、M 10、F 100→106，roots 11）；权限 178 不变；`sys_role_menu` active 173→181（role1 147→155）；`sys_permission` 178、role1 grants 178 不变；`sys_menu` total 173 不变、visible=1（含已删 9 行）54→56。
+
+### 16.1 `/system/tenants`（平台级；`system:tenant:*`）
+
+| 能力 | 权限点 | service guard |
+| --- | --- | --- |
+| `GET /system/tenants` 分页（page/size/keyword/status/packageCode；带 userCount） | `system:tenant:list` | `tenantId=1 && SUPER_ADMIN` |
+| `GET /system/tenants/{id}` 详情 | `system:tenant:list` | 同上 |
+| `POST /system/tenants` 新增租户 + 初始 admin（BCrypt；`adminUsername` 默认 admin / `adminPassword` 必填） | `system:tenant:create` | 同上 |
+| `PUT /system/tenants/{id}` 编辑资料/启停/`maxUserCount`/`expireAt`/`packageCode` | `system:tenant:update` | 同上 |
+| `PUT /system/tenants/{id}/status` 启停 | `system:tenant:update` | 同上（默认租户不可停用） |
+| `POST /system/tenants/{id}/purge`（V14 归档→软删→物理清理） | `system:tenant:delete` | 同上（默认租户 400，既有） |
+
+- 仅平台管理员：service 层在 `@PreAuthorize` 之外校验 TenantContext 的 `tenantId==1` 且 `PermissionService.roles(...)` 含 `SUPER_ADMIN`；仅授予 `system:tenant:*` 的非 SUPER_ADMIN 角色请求 403（`Stage15bTenantPermissionIntegrationTests` 覆盖）。
+- 新增时事务内写 `sys_tenant` + 新租户 `sys_user` + 默认 `TENANT_ADMIN` 角色 + `dashboard:overview:view` 权限 + 工作台菜单 + user_role/role_permission/role_menu；新租户管理员登录 `/auth/me` 可见工作台（仅此一页，未复制全量租户级目录）。
+- `status` / `expire_at` 沿用 AuthMapper 既有登录查询过滤（停用、过期 tenantCode 登录 400）；`max_user_count` 仅管理/展示（0=不限），不做用户创建配额拦截；`package_code` 为展示元数据、不联动 billing_plan。
+- `@AuditLog`：tenant-create / tenant-update / tenant-status；purge 已有 tenant-purge。
+
+### 16.2 `/system/permissions`（`system:permission:*`）
+
+| 能力 | 权限点 | 说明 |
+| --- | --- | --- |
+| `GET /system/permissions?module=` / `GET /{id}` | `system:permission:list` | 既有列表/新详情；角色分配页复用（不加 SUPER_ADMIN guard） |
+| `POST /system/permissions` | `system:permission:create` | 新增：`permissionCode` 必须 `module:resource:action` 小写三段（@Pattern）；自动拆 `module/resource/action`；名称/描述/status；service guard SUPER_ADMIN |
+| `PUT /system/permissions/{id}` | `system:permission:update` | 改名称/描述/status；**permissionCode 创建后不可改**；service guard SUPER_ADMIN |
+| `DELETE /system/permissions/{id}` | `system:permission:delete` | 硬删 `sys_role_permission` 授权 + 逻辑删权限；被 `sys_menu.permission_code` 引用 → 400「权限点已被菜单引用，不能删除」；service guard SUPER_ADMIN |
+
+- **缓存失效**：`RbacRelationMapper.selectUserIdsByPermission` 找命中用户；update/delete 在事务内调 `PermissionService.evictUserPermissionsAfterCommit(tenantId, userIds)`（清 L1 + Redis，afterCommit）。create 尚无持有者无需 evict；新增后角色 assign 走既有 RoleAdminService evict。
+- 校验：权限码全局按 tenant 唯一（含已删除行，软删后旧码不可复用）；新增重名 400。删除被菜单引用保护内置权限点；已删除角色的 role_permission 由新 mapper 方法物理删除（关系表无逻辑删唯一键）。
+- `@AuditLog`：permission-create / permission-update / permission-delete。
+- 权限数不变：`sys_permission` 178、role1 178；未改 `@DataScope` 使用点（仍仅 CRM + `/system/users` 列表）；未引 Spring Cloud / XXL-JOB。

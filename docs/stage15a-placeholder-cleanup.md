@@ -2,6 +2,8 @@
 
 日期：2026-12-25（Asia/Shanghai） · 分支：`stage-15` · tag：`stage-15a-done`
 
+> **后续更新（Stage 15-2，2026-12-25）**：V16 恢复 1003/1026 并落地真实页面；`/system/tenant` 与 `/system/permission` 两条临时 dashboard redirect 已从 `legacyRedirects.ts` 移除；1116/1117/1122 仍隐藏。详见 [stage15b-tenant-permission.md](./stage15b-tenant-permission.md)。
+
 ## 结论
 
 | 项 | 结果 |

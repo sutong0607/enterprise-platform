@@ -1,0 +1,106 @@
+{
+  "stage": "stage-15-2",
+  "generatedAt": "2026-12-25T21:08:28+08:00",
+  "branch": "stage-15b",
+  "constraints": {
+    "flywayLatest": "V16",
+    "frozenMigrations": "V1-V15",
+    "newDDL": "V16__tenant_permission_management.sql (restore 2 menus + role grants + tenant.package_code + tenant_package dict)",
+    "springCloudAdded": false,
+    "xxlJobAdded": false,
+    "dataScopeUsageChanged": false,
+    "menuRowsDeleted": 0,
+    "permissionRowsDeleted": 0
+  },
+  "baseline": {
+    "authMeMenuNodes": 147,
+    "authMeC": 37,
+    "authMePermissions": 178,
+    "frontendTestFiles": 35,
+    "frontendTests": 150,
+    "backendTests": 138,
+    "e2eTests": 10
+  },
+  "final": {
+    "authMeMenuNodes": 155,
+    "authMeC": 39,
+    "authMePermissions": 178,
+    "frontendTestFiles": 37,
+    "frontendTests": 157,
+    "backendTests": 142,
+    "stage15bIntegrationTests": 4,
+    "stage15bE2eTests": 3,
+    "e2eTotalTests": 10,
+    "flywayLatest": 16
+  },
+  "gates": [
+    {
+      "name": "Flyway V16 applied on real MySQL",
+      "status": "passed",
+      "detail": "validated 16 migrations; migrated V15 -> V16 success=1"
+    },
+    {
+      "name": "V16 restores real pages 1003/1026 and 8 role_menu rows",
+      "status": "passed",
+      "detail": "visible=1 for both; role_menu rows 3-6 and 26-29 reinserted; 1116/1117/1122 remain hidden"
+    },
+    {
+      "name": "tenant package metadata",
+      "status": "passed",
+      "detail": "sys_tenant.package_code added (DEFAULT STANDARD); tenant_package dict 3 data rows (BASIC/STANDARD/ENTERPRISE)"
+    },
+    {
+      "name": "admin /auth/me after V16",
+      "status": "passed",
+      "detail": "nodes 147 -> 155; C 37 -> 39; M 10; F 100 -> 106; roots 11; permissions 178 unchanged; restored ids present; 1116/1117/1122 absent"
+    },
+    {
+      "name": "39 C pages map to existing view files",
+      "status": "passed",
+      "detail": "39/39 componentPath -> frontend/src/views/*.vue exists"
+    },
+    {
+      "name": "Playwright: 39 pages load, 3 extend redirects work",
+      "status": "passed",
+      "detail": "realPagesChecked=39, realPagesPassed=39, redirects 3/3, pageErrors=0; tenant/permission pages rendered",
+      "evidence": "browser-verification.json"
+    },
+    {
+      "name": "Stage15b real API: new tenant can login",
+      "status": "passed",
+      "detail": "POST /system/tenants -> login with tenantCode -> /auth/me TENANT_ADMIN + dashboard:overview:view + 工作台 menu"
+    },
+    {
+      "name": "Stage15b real API: permission point assign + cache invalidation",
+      "status": "passed",
+      "detail": "create permission -> role assign -> user /auth/me sees code -> status 0 evicts immediately -> re-enable -> delete -> grants removed + user cache evicted"
+    },
+    {
+      "name": "Stage15b integration tests",
+      "status": "passed",
+      "detail": "Stage15bTenantPermissionIntegrationTests 4/4: tenant CRUD/status/expiry/purge; new tenant login; SUPER_ADMIN guard/403; permission CRUD/cache/menu-reference delete block"
+    },
+    {
+      "name": "backend spotless:check verify",
+      "status": "passed",
+      "detail": "BUILD SUCCESS; Tests run: 142, Failures: 0, Errors: 0, Skipped: 0"
+    },
+    {
+      "name": "frontend lint + format:check + test + build",
+      "status": "passed",
+      "detail": "lint/format/build exit 0; 37 test files / 157 tests passed (baseline 35/150 + 2 files/7 tests)"
+    },
+    {
+      "name": "full E2E suite",
+      "status": "passed",
+      "detail": "10 tests passed (50.7s) including existing 7 paths + Stage15b 3 tests",
+      "evidence": "/tmp Playwright output"
+    },
+    {
+      "name": "V1–V15 untouched; only V16 added",
+      "status": "passed",
+      "detail": "git diff confirms no edits to V1..V15 migrations"
+    }
+  ],
+  "allPassed": true
+}
