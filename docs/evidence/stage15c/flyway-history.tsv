@@ -1,0 +1,16 @@
+1	1	init platform	1
+2	2	init workflow	1
+3	3	init crm	1
+4	4	init seed	1
+5	5	rbac data scope	1
+6	6	admin pages rbac	1
+7	7	audit file message job	1
+8	8	workflow engine	1
+9	9	form engine	1
+10	10	crm business	1
+11	11	report dashboard	1
+12	12	search open kb	1
+13	13	billing	1
+14	14	perf indexes	1
+15	15	cleanup placeholder menus	1
+16	16	tenant permission management	1

@@ -1,0 +1,14 @@
+2026-12-25T22:34:40.819+08:00 INFO  [] [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://127.0.0.1:3306/enterprise_platform_demo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true (MySQL 26.7)
+2026-12-25T22:34:40.853+08:00 WARN  [] [main] o.f.c.i.database.base.Database - Using MySQL 26.7 which is newer than the version Flyway has been verified with. The latest verified version of MySQL is 8.1.
+2026-12-25T22:34:44.035+08:00 INFO  [] [main] c.e.p.admin.AdminApiApplication - Started AdminApiApplication in 6.086 seconds (process running for 6.425)
+2026-12-25T22:34:44.078+08:00 INFO  [] [main] c.e.p.admin.demo.DemoSeedRunner - DEMO_SEED_START rebuild=true
+2026-12-25T22:34:44.078+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_PREPARE scope=platform tenantId=1 rebuild=true
+2026-12-25T22:34:46.394+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_DATA tenantCode=default customers=30 contacts=40 opportunities=18 followUps=103 wfInstances=10 formDefs=4 datasets=2 dashboards=1 plans=3 subscriptions=3 bills=2 invoices=2 notifications=10 kbDocs=5 apps=1 webhooks=1
+2026-12-25T22:34:46.394+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_SCOPE scope=platform tenantId=1 seeded=true
+2026-12-25T22:34:46.394+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_PURGE tenantCode=xinghe tenantId=2136469678071934978 rebuild=true
+2026-12-25T22:34:48.669+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_DATA tenantCode=xinghe customers=30 contacts=40 opportunities=18 followUps=103 wfInstances=16 formDefs=4 datasets=2 dashboards=1 plans=3 subscriptions=3 bills=2 invoices=2 notifications=10 kbDocs=5 apps=1 webhooks=1
+2026-12-25T22:34:48.669+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_SCOPE scope=tenant tenantCode=xinghe tenantId=2136470713758810113 adminUsername=xinghe_admin seeded=true
+2026-12-25T22:34:48.669+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_PURGE tenantCode=yunfan tenantId=2136469689593688065 rebuild=true
+2026-12-25T22:34:50.742+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_DATA tenantCode=yunfan customers=30 contacts=40 opportunities=18 followUps=103 wfInstances=16 formDefs=4 datasets=2 dashboards=1 plans=3 subscriptions=3 bills=2 invoices=2 notifications=10 kbDocs=5 apps=1 webhooks=1
+2026-12-25T22:34:50.742+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_SCOPE scope=tenant tenantCode=yunfan tenantId=2136470723166633985 adminUsername=yunfan_admin seeded=true
+2026-12-25T22:34:50.742+08:00 INFO  [] [main] c.e.p.admin.demo.DemoSeedRunner - DEMO_SEED_DONE rebuild=true

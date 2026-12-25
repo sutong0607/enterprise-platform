@@ -1,0 +1,8 @@
+[INFO] Spotless.Java is keeping 17 files clean - 0 needs changes to be clean, 0 were already clean, 17 were skipped because caching determined they were already clean
+[INFO] Spotless.Java is keeping 17 files clean - 0 needs changes to be clean, 0 were already clean, 17 were skipped because caching determined they were already clean
+[INFO] Spotless.Java is keeping 51 files clean - 0 needs changes to be clean, 0 were already clean, 51 were skipped because caching determined they were already clean
+[INFO] Spotless.Java is keeping 51 files clean - 0 needs changes to be clean, 0 were already clean, 51 were skipped because caching determined they were already clean
+[INFO] Spotless.Java is keeping 54 files clean - 0 needs changes to be clean, 0 were already clean, 54 were skipped because caching determined they were already clean
+[INFO] Spotless.Java is keeping 54 files clean - 0 needs changes to be clean, 0 were already clean, 54 were skipped because caching determined they were already clean
+[INFO] Tests run: 142, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

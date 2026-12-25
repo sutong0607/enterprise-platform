@@ -1,0 +1,6 @@
+{
+  "pattern": "(?i)(?<![A-Za-z0-9])(e2e|s1[0-9])",
+  "hits": 0,
+  "samples": [],
+  "dumpBytes": 4343356
+}
