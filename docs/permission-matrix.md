@@ -6,6 +6,8 @@
 >
 > 注意：任务说明中的 `sys:user:list` 等是前缀简称；**V4 种子里的真实权限码是 `system:user:list`**。
 > Stage 4 全部 `@PreAuthorize` 都使用种子里已有的 `system:*` 码，没有杜撰权限码。
+>
+> **Stage 15-1 更新（2026-12-25）**：V15 将 5 个旧占位菜单（1003/1026/1116/1117/1122）设 `visible=0` 并移除其在 `sys_role_menu` 的授权行；`search:global:query`（5109）、`openplatform:*`（5110–5113）、`knowledge:document:*`（5115–5118）共 9 条权限保留且授权不改，仅在 `sys_permission.description` 标 `DEPRECATED`。新功能请使用 `search:global:use` / `open:*` / `kb:*`。详见 `docs/stage15a-placeholder-cleanup.md`。
 
 ## 1. 角色 × 权限点 × 数据范围（总览）
 

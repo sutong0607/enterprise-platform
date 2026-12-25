@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-25（Asia/Shanghai）
-> 当前阶段：Stage 14 ✅（性能与安全加固）；**Stage 0–14 全部完成**；等用户下一条指令
+> 当前阶段：Stage 15-1 ✅（清理旧占位菜单）；**Stage 0–14 + Stage 15-1 全部完成**；等用户下一条指令
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -24,6 +24,23 @@
 | Stage 12 | 搜索/开放平台/计费 | 搜索/开放平台/知识库 ✅（12-1）· 计费 ✅（12-2） |
 | Stage 13 | 测试/CI/CD/可观测/部署 | ✅ |
 | Stage 14 | 性能与安全加固 | ✅ |
+| Stage 15-1 | 清理旧占位菜单（RoutePlaceholder） | ✅ |
+
+## Stage 15-1 交付记录：清理旧占位菜单 ✅
+
+### 结论
+
+- **验收：PASS**；报告 [`docs/stage15a-placeholder-cleanup.md`](./docs/stage15a-placeholder-cleanup.md)，证据 [`docs/evidence/stage15a/gates.json`](./docs/evidence/stage15a/gates.json)（12 项全部 passed）+ 6 张截图 + 前后菜单树。
+- **处理对象（盘点确认的 5 个 C 占位菜单）**：1003 租户管理、1026 权限点管理、1116 统一搜索、1117 开放平台、1122 知识库。
+- **V15**（V1–V14 冻结）：新增 [`V15__cleanup_placeholder_menus.sql`](./backend/admin-api/src/main/resources/db/migration/V15__cleanup_placeholder_menus.sql) —— 5 个 `sys_menu.visible` 1→0；删除 `sys_role_menu` 17 行（5 个 C + 它们 12 个 F 子按钮的授权，避免 /auth/me 出现孤儿 F 根节点）；9 条旧权限（`search:global:query` / `openplatform:*`×4 / `knowledge:document:*`×4）的 `sys_permission.description` 标 `DEPRECATED (Stage 15-1)`。**不删任何菜单行/权限行**，`sys_role_permission` 未动。
+- **真实 MySQL**：重启 admin-api 后 Flyway `validated 15` → V14 迁移到 **V15 success=1**；`flyway_schema_history` version=15 success=1。
+- **菜单/权限前后**：`/auth/me`（admin 重新登录）节点 **164→147**（C **42→37**，M 10，F **112→100**），根 11 不变，**权限 178→178 不变**；`sys_menu` 总行 173 不变、visible=1 59→54；`sys_role_menu` active 190→173（role1 164→147）；`sys_permission` 178 不变、role1 grants 178 不变；dashboard“可见菜单”52→47。
+- **前端路由兼容**（[`frontend/src/router/legacyRedirects.ts`](./frontend/src/router/legacyRedirects.ts)，静态路由注册在 catch-all 之前，`resetDynamicRoutes()` 不会移除）：`/extend/openplatform`→`/open/app`；`/extend/knowledge`→`/kb/doc`；`/extend/search`→`/dashboard`（搜索现在是顶栏 `GlobalSearch` 对话框，无独立 view）；另对无实现的两条旧书签 `/system/tenant`、`/system/permission` 兜底 →`/dashboard`，避免 404。单测 [`legacyRedirects.spec.ts`](./frontend/src/router/__tests__/legacyRedirects.spec.ts)。
+- **验证**：Flyway 成功；admin `/auth/me` 5 个旧 id 全部不在树中，37 个 C 全有对应 `.vue`；Playwright（真实栈 + UI 验证码登录）逐个打开 **37/37** 页面（`.placeholder-page` 0 个、0 pageerror），5 条旧路径均跳转到目标且无占位/404；截图 + `browser-verification.json`。
+- **门禁**：后端 `mvn -B -ntp -f backend/pom.xml spotless:check verify` → BUILD SUCCESS，**138 tests / 0 fail / 0 error**；前端 `pnpm lint` + `format:check` + `build` 全 exit 0，`pnpm test` **35 files / 150 tests**（Stage 14 基线 34/149 + 新 legacyRedirects 1）；新增 E2E [`stage15a-placeholder-cleanup.spec.ts`](./e2e/specs/stage15a-placeholder-cleanup.spec.ts) → **2 passed / 34.0s**。
+- **未改业务代码**：只动 V15 配置迁移、前端 router/单测/E2E、文档与证据。`@DataScope` / BCrypt / 鉴权未变；无 Spring Cloud / XXL-JOB。
+- **边界**：1003/1026 确实仍无实现（本次仅隐藏+旧书签兜底，不伪造页面）；旧权限仅标 DEPRECATED 且仍授权；菜单 20s Caffeine 缓存通过重启清掉（部署需发布窗口或等 TTL）；`1115 平台扩展` M 节点仍在 /auth/me 但无可见子项，侧边栏 `visibleChildren.length===0` 自动跳过。
+- **改动文件**：`V15__cleanup_placeholder_menus.sql`、`frontend/src/router/{legacyRedirects.ts,index.ts,__tests__/legacyRedirects.spec.ts}`、`e2e/specs/stage15a-placeholder-cleanup.spec.ts`、`docs/stage15a-placeholder-cleanup.md`、`docs/evidence/stage15a/**`、`HANDOFF.md`、`docs/STATE.md`。
 
 ## Stage 14 交付记录：性能与安全加固 ✅
 

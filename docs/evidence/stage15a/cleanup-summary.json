@@ -1,0 +1,141 @@
+{
+  "stage": "15-1",
+  "generatedAt": "2026-12-25T20:04:12+08:00",
+  "db": {
+    "before": {
+      "sys_menu_total": 173,
+      "sys_menu_visible1": 59,
+      "sys_role_menu_total_active": 190,
+      "sys_role_menu_role1_active": 164,
+      "sys_permission_active": 178,
+      "sys_role_permission_role1_active": 178
+    },
+    "after": {
+      "sys_menu_visible0_5": 5,
+      "sys_menu_still_there": 5,
+      "role_menu_left_for_5_or_children": 0,
+      "deprecated_permissions": 9,
+      "perm_rows_5109_5118": 10,
+      "sys_menu_total": 173,
+      "sys_menu_visible1": 54,
+      "sys_role_menu_total_active": 173,
+      "sys_role_menu_role1_active": 147,
+      "sys_permission_active": 178,
+      "sys_role_permission_role1_active": 178
+    },
+    "delta": {
+      "sys_menu_total": 0,
+      "sys_menu_visible1": -5,
+      "sys_role_menu_total_active": -17,
+      "sys_role_menu_role1_active": -17,
+      "sys_permission_active": 0,
+      "sys_role_permission_role1_active": 0
+    }
+  },
+  "authMe": {
+    "before": {
+      "nodes": 164,
+      "byType": {
+        "C": 42,
+        "M": 10,
+        "F": 112
+      },
+      "roots": 11,
+      "permissions": 178
+    },
+    "after": {
+      "nodes": 147,
+      "byType": {
+        "C": 37,
+        "M": 10,
+        "F": 100
+      },
+      "roots": 11,
+      "permissions": 178
+    },
+    "delta": {
+      "M": 0,
+      "C": -5,
+      "F": -12
+    }
+  },
+  "retiredC": [
+    {
+      "id": "1003",
+      "menuName": "租户管理",
+      "menuType": "C",
+      "routePath": "/system/tenant",
+      "componentPath": "system/tenant/index",
+      "perms": "system:tenant:list",
+      "visible": 1
+    },
+    {
+      "id": "1026",
+      "menuName": "权限点管理",
+      "menuType": "C",
+      "routePath": "/system/permission",
+      "componentPath": "system/permission/index",
+      "perms": "system:permission:list",
+      "visible": 1
+    },
+    {
+      "id": "1116",
+      "menuName": "统一搜索",
+      "menuType": "C",
+      "routePath": "/extend/search",
+      "componentPath": "extend/search/index",
+      "perms": "search:global:query",
+      "visible": 1
+    },
+    {
+      "id": "1117",
+      "menuName": "开放平台",
+      "menuType": "C",
+      "routePath": "/extend/openplatform",
+      "componentPath": "extend/openplatform/index",
+      "perms": "openplatform:app:list",
+      "visible": 1
+    },
+    {
+      "id": "1122",
+      "menuName": "知识库",
+      "menuType": "C",
+      "routePath": "/extend/knowledge",
+      "componentPath": "knowledge/document/index",
+      "perms": "knowledge:document:list",
+      "visible": 1
+    }
+  ],
+  "retiredCAbsentAfter": true,
+  "deletedRoleMenuRows": {
+    "total": 17,
+    "role1": 17,
+    "composition": "5 C menu grants + 12 F button grants (children of the retired C menus)"
+  },
+  "deprecatedPermissionRows": 9,
+  "deprecatedPermissionCodes": [
+    "search:global:query",
+    "openplatform:app:list",
+    "openplatform:app:create",
+    "openplatform:app:update",
+    "openplatform:app:delete",
+    "knowledge:document:list",
+    "knowledge:document:create",
+    "knowledge:document:update",
+    "knowledge:document:delete"
+  ],
+  "menuRowsKept": true,
+  "permissionRowsKept": true,
+  "flyway": {
+    "version": "15",
+    "description": "cleanup placeholder menus",
+    "success": true
+  },
+  "v15Counters": {
+    "sys_menu_visible0_5": 5,
+    "sys_menu_still_there": 5,
+    "role_menu_left_for_5_or_children": 0,
+    "deprecated_permissions": 9,
+    "perm_rows_5109_5118": 10
+  }
+}
