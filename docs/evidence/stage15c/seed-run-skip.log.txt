@@ -1,0 +1,5 @@
+2026-12-25T22:35:20.331+08:00 INFO  [] [main] c.e.p.admin.demo.DemoSeedRunner - DEMO_SEED_START rebuild=false
+2026-12-25T22:35:20.348+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_SKIP scope=platform tenantId=1 alreadyComplete=true
+2026-12-25T22:35:20.371+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_SKIP scope=tenant tenantCode=xinghe tenantId=2136470713758810113 alreadyComplete=true
+2026-12-25T22:35:20.382+08:00 INFO  [] [main] c.e.p.admin.demo.DemoDataSeeder - DEMO_SEED_SKIP scope=tenant tenantCode=yunfan tenantId=2136470723166633985 alreadyComplete=true
+2026-12-25T22:35:20.383+08:00 INFO  [] [main] c.e.p.admin.demo.DemoSeedRunner - DEMO_SEED_DONE rebuild=false

@@ -3,7 +3,7 @@
 > 项目一句话：Enterprise Platform 是一个多租户运营管理平台，用模块化单体承载 IAM、租户、组织、权限、审计、文件、消息、工作流、表单与 CRM 等企业运营能力。
 >
 > 最后更新：2026-12-25（Asia/Shanghai）
-> 当前阶段：Stage 15-2 ✅（补租户管理 + 权限点管理）；**Stage 0–14 + 15-1 + 15-2 全部完成**；等用户下一条指令
+> 当前阶段：Stage 15-3 ✅（演示库与演示数据种子）；**Stage 0–14 + 15-1 + 15-2 + 15-3 全部完成**；等用户下一条指令
 
 ## 阶段进度表（唯一事实来源：[docs/STAGES.md](./docs/STAGES.md)）
 
@@ -26,6 +26,23 @@
 | Stage 14 | 性能与安全加固 | ✅ |
 | Stage 15-1 | 清理旧占位菜单（RoutePlaceholder） | ✅ |
 | Stage 15-2 | 补租户管理 + 权限点管理 | ✅ |
+| Stage 15-3 | 演示库与演示数据种子 | ✅ |
+
+## Stage 15-3 交付记录：演示库与演示数据种子 ✅
+
+### 结论
+
+- **验收：PASS（10/10）**；报告 [`docs/demo-data.md`](./docs/demo-data.md)，证据 [`docs/evidence/stage15c/gates.json`](./docs/evidence/stage15c/gates.json)、[`demo-counts-by-tenant.json`](./docs/evidence/stage15c/demo-counts-by-tenant.json)、[`api-verification.json`](./docs/evidence/stage15c/api-verification.json)、[`browser-page-tour.json`](./docs/evidence/stage15c/browser-page-tour.json) 与 5 张截图；操作手册 [`scripts/demo/README.md`](./scripts/demo/README.md)。
+- **备份 / 建库**：`mysqldump` 备份 `enterprise_platform` 到 `/tmp/stage15c-backup-20261225-214421/enterprise_platform.sql`（1.9MB，67 张表，sha256 在 `backup.json`，不入 git）；新建 `enterprise_platform_demo`（utf8mb4_0900_ai_ci）并 GRANT 给 `app@localhost`。原库 67 表精确 `COUNT(*)` 操作前后逐表一致（0 行差异）；**未改 `enterprise_platform` 任何行**。
+- **实现（方案 1）**：admin-api 新增 `admin/demo/DemoDataSeeder` + `DemoSeedRunner`。`DEMO_SEED_ENABLED=true` 才执行（默认 false）；`DEMO_SEED_REBUILD=true` 清理重建。不新增 DDL / 不改 V1–V16 / 种子不进 `db/migration`。配置类（部门/用户/角色/菜单/权限/字典/配置/CRM 基础行/审计与登录日志）用显式 tenant_id SQL；**审批流实例/任务/节点/记录、表单实例、报表、计费账单/支付/回调/发票、通知、KB、开放平台全部走既有 Service/引擎**。租户创建走 `TenantAdminService.create`（bootstrap admin/TENANT_ADMIN/工作台）；新租户菜单/权限由 demo 默认租户的 V16 catalog 逐行复制（id 偏移 +1,000,000 / +2,000,000）。
+- **三套范围**：默认租户（id=1）只灌业务展示数据 + 4 条配置（保留 V4 admin/SUPER_ADMIN/164 菜单/178 权限）；**星河科技 `xinghe`（STANDARD）**与**云帆制造 `yunfan`（ENTERPRISE）**各 19 用户（含 `*_admin`）、18 部门、5 角色、164 菜单、178 权限（`sys_role_menu` 358 / `sys_role_permission` 353）与全套业务数据。账号密码：`admin`→`Admin@123456`；其余→`Demo@123456`；`xinghe_admin`/`yunfan_admin` 登录传 tenantCode。
+- **数据量（每 demo 租户，exact）**：30 客户（编号 XH-/YF-）、40 联系人、18 商机（6 阶段各 3）、103 跟进（37–43 字、2–5 条/客户时间线）、63 商机阶段日志；3 流程定义（请假/合同/折扣）、16 实例（APPROVED 7 / RUNNING 6 / REJECTED 3）、24 任务、18 任务记录、47 节点；4 表单定义（请假/合同各 v1+v2）、12 表单实例（旧版本 v1 请假 3/合同 2 仍按旧 schema 渲染）；2 数据集、1 看板（6 组件：2 METRIC+BAR/PIE/LINE/TABLE，全 error=null rows>0，浏览器 3 canvas）；3 套餐（199/699/2999，月付 OVERAGE）、3 订阅（ACTIVE 1/CANCELLED 2）、14 用量、2 账单（PAID 719.00 / ISSUED 699.00）、2 发票（ISSUED/APPLIED）、2 支付（SUCCESS/PENDING）、1 有效回调；10 通知（已读 3/未读 7）、1 KB 空间 + 5 文档（2 目录 + 3 已发布，其中 1 篇 2 版）、1 应用 + 1 Webhook；10 审计 / 12 种子登录日志 / 4 配置 / 3 任务 / 22 字典类型 70 项。
+- **CRM 数据范围实测**（`GET /crm/customers` total，xinghe）：admin(TENANT_ADMIN/ALL) 30、zhangsan(DEPT_AND_CHILDREN/销售部) 22、sunqi(市场部) 3、wangwu(SELF) 8、zhaoliu 5、linhao 5、chenyi(DEPT/财务部) 2；商机 18/18/0/8/5/5/0。
+- **幂等 / 重建**：首次 seed 后重启 → 三范围 `DEMO_SEED_SKIP ... alreadyComplete=true`，所有表精确计数一致；`DEMO_SEED_REBUILD=true` 已执行两轮（purge 归档 → 重建）→ 再重启仍 SKIP 且计数一致（证据 `demo-counts-after-rebuild.tsv` == `demo-counts-after-second-start.tsv`）。`sys_tenant_archive` 4 行 = 2 轮 × 2 租户。
+- **验证**：admin `/auth/me` 仍 39 C / 10 M / 106 F / 178 权限；`xinghe_admin` 38 C / 10 M / 100 F / 171 权限（无平台租户管理；`/system/tenants` 403 符合预期）；租户隔离：xinghe XH-、yunfan YF- 各 30，跨租户访问 xinghe 客户 id → 404；Playwright 真实 UI 登录 39/39 C 页面可进（placeholder 0、pageerror 0）；xinghe_admin CRM 列表有数据；看板 viewer 6 widgets / 3 canvas / 0 error；4.3MB dump 用 `(?i)(?<![A-Za-z0-9])(e2e|s1[0-9])` 扫描 **0 命中**。
+- **门禁**：后端 `mvn -B -ntp -f backend/pom.xml spotless:check verify` → **142 tests / 0 fail / 0 error / 0 skipped**（基线不变，未新增测试）；前端 `pnpm test` **37 files / 157 tests**、lint / format:check / build 全 exit 0（基线不变）。Flyway demo 库 `Successfully applied 16 migrations ... v16`，`flyway_schema_history` 16 行 success=1；无 V17。
+- **已知边界**：默认租户没有做完整 org（仍 1 用户/1 部门/SUPER_ADMIN），只是为了 admin 登录有展示数据；xinghe/yunfan 的 TENANT_ADMIN 无 `system:tenant:*`、无 SUPER_ADMIN 专属的 permission 写权限；`max_user_count=300` 仅展示不拦截；`package_code` 不联动 billing_plan；`form_instance_field=0`（表单 schema 未设 indexed 字段）；未灌 `sys_file`、`report_subscription`、`crm_async_job`、`crm_opportunity_approval`、`open_webhook_delivery`、`open_oauth_*` 等非 C 要求表（页面空态可用）；`sys_job` 从默认租户复制 3 个，运行时会产生 `sys_job_log`（计数会增长）；未调用 `/billing/jobs/ensure` 避免自动补账单；重建后租户 id 会变、日期相对 now；切换库需重新登录。备份使用 `--skip-lock-tables`（app 无 RELOAD）。
+- **关键文件**：`backend/admin-api/src/main/java/com/enterprise/platform/admin/demo/{DemoDataSeeder,DemoSeedRunner}.java`；`scripts/demo/{README.md,run-demo-backend.sh,create-demo-database.sql}`；`docs/demo-data.md`；`docs/evidence/stage15c/**`；`docs/STATE.md`、`README.md`、`HANDOFF.md`。**无 V17 SQL**；无生产库写入；无新增测试文件。
 
 ## Stage 15-2 交付记录：补租户管理 + 权限点管理 ✅
 

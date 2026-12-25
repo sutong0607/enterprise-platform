@@ -1,0 +1,349 @@
+{
+  "auth_me": {
+    "admin": {
+      "status": 200,
+      "C": 39,
+      "M": 10,
+      "F": 106,
+      "perms": 178,
+      "roles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    "xinghe_admin": {
+      "status": 200,
+      "C": 38,
+      "M": 10,
+      "F": 100,
+      "perms": 171,
+      "roles": [
+        "TENANT_ADMIN"
+      ]
+    },
+    "yunfan_admin": {
+      "status": 200,
+      "C": 38,
+      "M": 10,
+      "F": 100,
+      "perms": 171,
+      "roles": [
+        "TENANT_ADMIN"
+      ]
+    },
+    "zhangsan": {
+      "status": 200,
+      "C": 25,
+      "M": 7,
+      "F": 46,
+      "perms": 68,
+      "roles": [
+        "DEPT_MANAGER"
+      ]
+    },
+    "wangwu": {
+      "status": 200,
+      "C": 18,
+      "M": 6,
+      "F": 23,
+      "perms": 40,
+      "roles": [
+        "SALES_REP"
+      ]
+    },
+    "chenyi": {
+      "status": 200,
+      "C": 28,
+      "M": 8,
+      "F": 18,
+      "perms": 54,
+      "roles": [
+        "FINANCE"
+      ]
+    },
+    "sunqi": {
+      "status": 200,
+      "C": 25,
+      "M": 7,
+      "F": 46,
+      "perms": 68,
+      "roles": [
+        "DEPT_MANAGER"
+      ]
+    }
+  },
+  "crm_scope": {
+    "admin": 30,
+    "xinghe_admin": 30,
+    "zhangsan": 22,
+    "sunqi": 3,
+    "wangwu": 8,
+    "zhaoliu": 5,
+    "linhao": 5,
+    "chenyi": 2,
+    "yunfan_admin": 30
+  },
+  "isolation": {
+    "xinghe_total": 30,
+    "yunfan_total": 30,
+    "xinghe_prefix_ok": true,
+    "yunfan_prefix_ok": true,
+    "xinghe_sample": "无锡万里通信技术有限公司",
+    "yunfan_sample": "佛山迅捷通信设备有限公司",
+    "cross_tenant_customer_status": 404,
+    "xinghe_admin_tenants_status": 403,
+    "admin_tenants_total": 3,
+    "admin_tenant_codes": [
+      "default",
+      "xinghe",
+      "yunfan"
+    ]
+  },
+  "workflow": {
+    "total": 16,
+    "by_status": {
+      "APPROVED": 7,
+      "RUNNING": 6,
+      "REJECTED": 3
+    },
+    "defs": [
+      "contract_approval",
+      "discount_approval",
+      "leave_request"
+    ],
+    "running_detail": {
+      "id": "2136470719605669889",
+      "title": "大客户年度合同折扣审批",
+      "nodes": 3,
+      "tasks": 2,
+      "records": 1,
+      "currentNode": "总经理审批"
+    },
+    "approved_detail": {
+      "nodes": 4,
+      "tasks": 2,
+      "records": 2,
+      "endedAt": "2026-12-25 22:34:48.073"
+    },
+    "task_counts": {
+      "xinghe_admin": {
+        "counts": {
+          "todo": 2,
+          "done": 2
+        },
+        "todo_titles": [
+          "大客户年度合同折扣审批",
+          "孙七的请假申请（年假 2 天）"
+        ]
+      },
+      "zhangsan": {
+        "counts": {
+          "todo": 1,
+          "done": 7
+        },
+        "todo_titles": [
+          "赵六的请假申请（调休 2 天）"
+        ]
+      },
+      "chenyi": {
+        "counts": {
+          "todo": 3,
+          "done": 3
+        },
+        "todo_titles": [
+          "年度软件订阅服务合同审批",
+          "数字化系统建设服务合同审批",
+          "郑十的请假申请（事假 2 天）"
+        ]
+      },
+      "sunqi": {
+        "counts": {
+          "todo": 0,
+          "done": 3
+        },
+        "todo_titles": []
+      }
+    }
+  },
+  "forms": {
+    "total": 12,
+    "versions": {
+      "contract_approval:v2": 3,
+      "leave_request:v2": 4,
+      "contract_approval:v1": 2,
+      "leave_request:v1": 3
+    },
+    "old_detail": {
+      "id": "2136470717135224833",
+      "formVersion": 1,
+      "schemaKeys": [
+        "fields"
+      ],
+      "fieldLabels": [
+        "请假类型",
+        "请假天数",
+        "开始日期",
+        "结束日期",
+        "请假事由"
+      ]
+    }
+  },
+  "reports": {
+    "datasets": [
+      "商机总览",
+      "商机阶段汇总"
+    ],
+    "dashboards": [
+      "销售经营总览"
+    ],
+    "view_status": 200,
+    "results": [
+      {
+        "title": "商机总数",
+        "type": "METRIC",
+        "error": null,
+        "rows": 1
+      },
+      {
+        "title": "商机总金额",
+        "type": "METRIC",
+        "error": null,
+        "rows": 1
+      },
+      {
+        "title": "各阶段商机金额",
+        "type": "BAR",
+        "error": null,
+        "rows": 6
+      },
+      {
+        "title": "商机阶段占比",
+        "type": "PIE",
+        "error": null,
+        "rows": 6
+      },
+      {
+        "title": "阶段商机数量",
+        "type": "LINE",
+        "error": null,
+        "rows": 6
+      },
+      {
+        "title": "商机阶段明细",
+        "type": "TABLE",
+        "error": null,
+        "rows": 6
+      }
+    ]
+  },
+  "billing": {
+    "plans": {
+      "total": 3,
+      "statuses": [
+        "ENABLED",
+        "ENABLED",
+        "ENABLED"
+      ]
+    },
+    "subscriptions": {
+      "total": 3,
+      "statuses": [
+        "ACTIVE",
+        "CANCELLED",
+        "CANCELLED"
+      ]
+    },
+    "bills": {
+      "total": 2,
+      "statuses": [
+        "ISSUED",
+        "PAID"
+      ]
+    },
+    "invoices": {
+      "total": 2,
+      "statuses": [
+        "APPLIED",
+        "ISSUED"
+      ]
+    },
+    "payments": {
+      "total": 2,
+      "statuses": [
+        "PENDING",
+        "SUCCESS"
+      ]
+    },
+    "bill_totals": [
+      {
+        "billNo": "BILL20261225223448C909",
+        "total": 699.0,
+        "paid": 0.0,
+        "items": 1
+      },
+      {
+        "billNo": "BILL20261225223448D91E",
+        "total": 719.0,
+        "paid": 719.0,
+        "items": 3
+      }
+    ],
+    "usage_total": 14
+  },
+  "notifications": {
+    "total": 5,
+    "unread": 4,
+    "read": 1,
+    "types": [
+      "SYSTEM",
+      "TODO"
+    ]
+  },
+  "kb": {
+    "spaces": 1,
+    "docs": 5,
+    "names": [
+      "销售与客户管理",
+      "人事与行政",
+      "客户分级与跟进规范",
+      "商机阶段推进指南",
+      "员工入职指引"
+    ],
+    "published": 3
+  },
+  "open": {
+    "apps": 1,
+    "app_names": [
+      "星河科技客户数据开放应用"
+    ],
+    "webhooks": 1,
+    "webhook_names": [
+      "商机成交通知订阅"
+    ]
+  },
+  "tenants": [
+    {
+      "code": "yunfan",
+      "name": "云帆制造",
+      "package": "ENTERPRISE",
+      "status": 1,
+      "users": "19",
+      "maxUserCount": 300
+    },
+    {
+      "code": "xinghe",
+      "name": "星河科技",
+      "package": "STANDARD",
+      "status": 1,
+      "users": "19",
+      "maxUserCount": 300
+    },
+    {
+      "code": "default",
+      "name": "默认租户",
+      "package": "STANDARD",
+      "status": 1,
+      "users": "1",
+      "maxUserCount": 0
+    }
+  ]
+}

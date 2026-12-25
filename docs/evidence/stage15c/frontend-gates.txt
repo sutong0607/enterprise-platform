@@ -1,0 +1,1 @@
+lint_rc=0 format:check=0 build_rc=0 (see docs/evidence/stage15c/gates.json)

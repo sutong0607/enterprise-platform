@@ -1,0 +1,13 @@
+{
+  "database": "enterprise_platform",
+  "backupFile": "/tmp/stage15c-backup-20261225-214421/enterprise_platform.sql",
+  "format": "mysqldump plain SQL (no git)",
+  "bytes": 1960898,
+  "sha256": "123279a1aa1728803207cc77249d5ebea42f08a0948ac95f695b34e653bc0885",
+  "tableCount": 67,
+  "createTableStatements": 67,
+  "createdAt": "2026-12-25T21:44:21+08:00",
+  "note": "mysqldump --skip-lock-tables --no-tablespaces --hex-blob; app account lacks RELOAD/FLUSH_TABLES so single-transaction snapshot could not be used. Dump ends with \"-- Dump completed\" and contains all 67 live tables.",
+  "rowCountBaselineFile": "prod-row-counts-baseline.tsv",
+  "rowCountAfterFile": "prod-row-counts-after.tsv"
+}

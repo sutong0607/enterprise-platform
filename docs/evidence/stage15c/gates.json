@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-25T22:40:00+08:00",
+  "overall": "PASS",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "failFixList": [],
+  "gates": [
+    {
+      "id": 1,
+      "criterion": "备份存在；原 enterprise_platform 库关键表行数未变",
+      "status": "PASS",
+      "detail": "mysqldump 已备份到 /tmp/stage15c-backup-20261225-214421/enterprise_platform.sql（1.9MB，67/67 CREATE TABLE，sha256 见 backup.json）；定稿后 67 张表的精确 COUNT(*) 与基线逐表一致（0 行差异）。",
+      "evidence": [
+        "backup.json",
+        "prod-row-counts-baseline.tsv",
+        "prod-row-counts-after.tsv"
+      ]
+    },
+    {
+      "id": 2,
+      "criterion": "demo 库 Flyway V1–V16 全 success",
+      "status": "PASS",
+      "detail": "空库 enterprise_platform_demo 上 Flyway 从 V1 到 V16：Successfully applied 16 migrations；flyway_schema_history 16 行全部 success=1；无 V17 DDL 新增（V1–V16 冻结）。",
+      "evidence": [
+        "flyway-history.tsv",
+        "flyway-v1-v16.log.txt"
+      ]
+    },
+    {
+      "id": 3,
+      "criterion": "种子脚本/服务幂等：连续执行 2 次计数一致",
+      "status": "PASS",
+      "detail": "rebuild 后记录 demo-counts-after-rebuild.tsv；以 DEMO_SEED_ENABLED=true 再次启动（SKIP 三套范围）后记录 demo-counts-after-second-start.tsv；两文件逐行完全一致（sha256 fb550afee4e2b1d4…）。另：DEMO_SEED_REBUILD=true 可清除并重建（已实际执行两次）。",
+      "evidence": [
+        "demo-counts-after-rebuild.tsv",
+        "demo-counts-after-second-start.tsv",
+        "seed-run-rebuild.log.txt",
+        "seed-run-skip.log.txt"
+      ]
+    },
+    {
+      "id": 4,
+      "criterion": "admin + 租户管理员登录成功；两租户数据互不可见",
+      "status": "PASS",
+      "detail": "admin/Admin@123456（默认租户，SUPER_ADMIN）与 xinghe_admin、yunfan_admin/Demo@123456（tenantCode=xinghe|yunfan）均 API+UI 登录成功；xinghe/yunfan 各 30 家客户且编号前缀分别 XH-/YF-；xinghe 的客户 id 用 yunfan 访问 404；xinghe_admin 访问平台 /system/tenants 为 403（平台租户管理仅 tenant1 SUPER_ADMIN）；admin 可见 3 个租户。",
+      "evidence": [
+        "api-verification.json",
+        "browser-page-tour.json",
+        "screenshots/admin-tenant-list.png"
+      ]
+    },
+    {
+      "id": 5,
+      "criterion": "各模块数据量符合 C 的预期（贴各表计数）",
+      "status": "PASS",
+      "detail": "每个 xinghe/yunfan 租户：19 用户、18 部门、5 角色、164 菜单、178 权限、30 客户、40 联系人、18 商机、103 跟进、63 阶段日志、3 流程定义、16 流程实例、24 任务、18 任务记录、4 表单定义、12 表单实例、2 数据集、1 看板（6 组件）、3 套餐、3 订阅、14 用量、2 账单、2 发票、10 通知、5 知识文档、1 应用、1 Webhook。默认租户另有 30 客户等展示数据（1 用户）。",
+      "evidence": [
+        "demo-counts-by-tenant.json",
+        "demo-counts-final.tsv"
+      ]
+    },
+    {
+      "id": 6,
+      "criterion": "CRM 不同角色数据范围不同（贴条数）",
+      "status": "PASS",
+      "detail": "GET /crm/customers 的 total：xinghe_admin(TENANT_ADMIN/ALL)=30；zhangsan(部门经理/DEPT_AND_CHILDREN，销售部)=22；sunqi(市场部经理)=3；wangwu(销售专员/SELF)=8；zhaoliu=5；linhao=5；chenyi(财务/DEPT，财务部)=2。商机 total：ALL=18、zhangsan=18、wangwu=8、zhaoliu=5、linhao=5、chenyi=0、sunqi=0。",
+      "evidence": [
+        "api-verification.json",
+        "demo-counts-by-tenant.json"
+      ]
+    },
+    {
+      "id": 7,
+      "criterion": "审批流/表单实例状态覆盖与时间线可渲染",
+      "status": "PASS",
+      "detail": "每租户 3 流程定义（leave_request/contract_approval/discount_approval）；xinghe 16 实例：APPROVED 7 / RUNNING 6 / REJECTED 3；审批人待办 counts：xinghe_admin 2、zhangsan 1、chenyi 3；详情均包含节点、任务、记录（如 RUNNING 详情 nodes=3、tasks=2、records=1；APPROVED nodes=4、tasks=2、records=2）。表单定义 4 个版本：请假 v1/v2、合同 v1/v2；旧版本实例按记录版本渲染：leave_request:v1=3、v2=4；contract_approval:v1=2、v2=3；旧实例 detail 的 schema 只含 v1 的 5 个字段。默认租户 10 实例（状态覆盖同样 3 种）。",
+      "evidence": [
+        "api-verification.json",
+        "screenshots/xinghe-admin-workflow-task.png"
+      ]
+    },
+    {
+      "id": 8,
+      "criterion": "看板渲染有数据；计费账单/发票可见；通知/知识库/开放平台有数据",
+      "status": "PASS",
+      "detail": "每租户 1 个已发布看板「销售经营总览」：2 数据集 + 6 组件（METRIC×2 / BAR / PIE / LINE / TABLE），viewer 预览 6/6 组件 error=null、rows>0；浏览器渲染 6 个组件、3 个 canvas、0 viewer-error、0 pageerror。计费：3 套餐（基础199/标准699/企业2999，月付，OVERAGE）、3 订阅（ACTIVE 1/CANCELLED 2）、14 用量、2 账单（PAID 719.00 / ISSUED 699.00）、2 发票（ISSUED / APPLIED）、2 支付（SUCCESS / PENDING）。通知 10（已读3/未读7）、知识库 5 节点（2 目录 + 3 文档，其中 1 文档 2 版）、开放平台 1 应用 + 1 Webhook 订阅。",
+      "evidence": [
+        "api-verification.json",
+        "dashboard-browser-verification.json",
+        "screenshots/xinghe-admin-dashboard-rendered.png"
+      ]
+    },
+    {
+      "id": 9,
+      "criterion": "39 个 C 页面全部可进、无 placeholder；无 E2E/S1x 前缀数据",
+      "status": "PASS",
+      "detail": "admin /auth/me 仍为 C=39 / M=10 / F=106 / 权限=178；Playwright（真实 UI 验证码登录）逐页 goto 39/39 通过，.placeholder-page=0，pageerror=0；xinghe_admin 登录后 CRM 列表出现 10 个当页客户名、看板渲染有数据。对 4.3MB demo dump 全文以 (?i)(?<![A-Za-z0-9])(e2e|s1[0-9]) 扫描，0 命中（含用户/客户/流程/文档/审计全文）。",
+      "evidence": [
+        "browser-page-tour.json",
+        "test-prefix-scan.json",
+        "screenshots/admin-crm-customer.png",
+        "screenshots/xinghe-admin-crm-customer.png"
+      ]
+    },
+    {
+      "id": 10,
+      "criterion": "测试基线全绿（后端 142 tests；前端 37 files/157 tests；lint/format:check/build）",
+      "status": "PASS",
+      "detail": "后端 mvn -B -ntp -f backend/pom.xml spotless:check verify → BUILD SUCCESS，Tests run: 142, Failures: 0, Errors: 0, Skipped: 0；前端 pnpm test → 37 files / 157 tests passed，pnpm lint / format:check / build 全部 exit 0。未新增任何后端/前端测试文件，基线数保持不变。",
+      "evidence": [
+        "backend-tests-summary.txt",
+        "frontend-tests-summary.txt",
+        "frontend-gates.txt"
+      ]
+    }
+  ]
+}

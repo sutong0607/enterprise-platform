@@ -1,0 +1,1 @@
+2026-12-25T21:52:21.869+08:00 INFO  [] [main] o.f.core.internal.command.DbMigrate - Successfully applied 16 migrations to schema `enterprise_platform_demo`, now at version v16 (execution time 00:00.712s)
