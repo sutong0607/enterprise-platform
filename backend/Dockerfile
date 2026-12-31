@@ -2,7 +2,7 @@
 # Stage 13 multi-stage backend image. Build context: backend/
 # Build: docker build -t enterprise-platform-backend:local backend
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /build
 COPY . .
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
